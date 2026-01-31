@@ -1,49 +1,51 @@
-<section class="relative bg-gray-50 py-16 lg:py-24">
+<section class="relative bg-gray-50 py-12 sm:py-16 md:py-20 lg:py-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid gap-12 lg:grid-cols-2">
+        <div class="grid gap-8 sm:gap-10 lg:gap-12 lg:grid-cols-2">
             <!-- Text Content -->
-            <div class="flex flex-col gap-6">
+            <div class="flex flex-col gap-4 sm:gap-5 lg:gap-6">
                 <div
-                    class="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-primary">
-                    <span class="material-symbols-outlined text-sm">event</span>
-                    July 15-17, 2026
+                    class="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-2.5 py-1 sm:px-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-primary">
+                    <span class="material-symbols-outlined text-xs sm:text-sm">event</span>
+                    <span>July 15-17, 2026</span>
                 </div>
                 <h1
-                    class="font-display text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-                    <span class="font-bold text-5xl sm:text-6xl lg:text-7xl">Welcome</span> to the <br>
-                    2<sup>nd</sup> International Conference on <br> <span class="text-primary">Data Science, AI</span> <br> and <span class="text-primary">Applications</span>
+                    class="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight sm:leading-tight tracking-tight text-gray-900">
+                    <span class="font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl">Welcome</span> to the <br class="hidden sm:block">
+                    <span class="sm:inline">2<sup>nd</sup> International Conference on</span> <br class="hidden sm:block">
+                    <span class="text-primary">Data Science, AI</span> <br class="hidden sm:block">
+                    <span class="sm:inline">and <span class="text-primary">Applications</span></span>
                 </h1>
-                <p class="text-lg text-gray-600 leading-relaxed max-w-lg">
+                <p class="text-base sm:text-lg text-gray-600 leading-relaxed text-justify">
                     We are excited to welcome you to the 2<sup>nd</sup> International Conference on Data Science, AI and Application (ICDSAIA 2026), where experts, researchers, and innovators from around the world will gather to explore the latest advancements in Data Science, Artificial Intelligence, and their real-world applications. Over the course of the conference, you'll engage with thought leaders, collaborate with peers, and discover groundbreaking solutions that are shaping the future of these transformative fields
                 </p>
-                <div class="flex flex-wrap gap-4 pt-2">
-                    <a class="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 text-base font-bold text-white transition-colors hover:bg-primary-dark"
+                <div class="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pt-2">
+                    <a class="inline-flex h-11 sm:h-12 items-center justify-center rounded-lg bg-primary px-5 sm:px-6 text-sm sm:text-base font-bold text-white transition-colors hover:bg-primary-dark w-full sm:w-auto"
                         href="#">
                         Call for Papers
                     </a>
-                    <a class="inline-flex h-12 items-center justify-center rounded-lg border border-gray-300 bg-white px-6 text-base font-bold text-gray-700 transition-colors hover:bg-gray-50"
+                    <a class="inline-flex h-11 sm:h-12 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 sm:px-6 text-sm sm:text-base font-bold text-gray-700 transition-colors hover:bg-gray-50 w-full sm:w-auto"
                         href="#">
                         Download Brochure
                     </a>
                 </div>
             </div>
             <!-- Hero Image -->
-            <div class="relative overflow-hidden rounded-2xl shadow-xl">
-                <div class="aspect-[3/4] w-full bg-cover bg-center"
+            <div class="relative overflow-hidden rounded-xl sm:rounded-2xl shadow-xl">
+                <div class="aspect-square sm:aspect-[4/5] lg:aspect-[3/4] w-full bg-cover bg-center"
                     data-alt="Data science visualization abstract digital network"
                     style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAYDdnsKiPrBPoabGmHZAkBVOp_TM-yRrFYfecWscUcFXAVh827Mxeuk9iTiyHTCcSwuO17Kjvw3vH4s3t3yM307-udTiJjQDG-DKmE4bD0xhFbCUdmmBozUzIcuCJnA1-TcNJKUYcA7KhTjtQOV0LzgS_076J1vkXLo1_ScLzw5gPJVhlNXwkwW62rhX7bEBm8sjDTr4UzNr2E1vpmwvljnJXWjoQK75yAYSheEIeZVj4ntsJDMc44hLJBRHZ_aqKAcJRG-LQzODk');">
                 </div>
                 <!-- Decorative overlay card -->
                 <div
-                    class="absolute bottom-6 left-6 right-6 rounded-lg bg-white/90 p-4 backdrop-blur shadow-lg">
-                    <div class="flex items-center gap-4">
+                    class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 rounded-lg bg-white/90 p-3 sm:p-4 backdrop-blur shadow-lg">
+                    <div class="flex items-center gap-3 sm:gap-4">
                         <div
-                            class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
-                            <span class="material-symbols-outlined">location_on</span>
+                            class="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-primary/20 text-primary flex-shrink-0">
+                            <span class="material-symbols-outlined text-base sm:text-lg">location_on</span>
                         </div>
-                        <div>
-                            <p class="text-sm font-bold text-gray-900">Phan Tay Nhac Street, Xuan Phuong Ward, Hanoi, Vietnam</p>
-                            <p class="text-xs text-gray-600">EAST ASIA UNIVERSITY OF TECHNOLOGY</p>
+                        <div class="min-w-0">
+                            <p class="text-xs sm:text-sm font-bold text-gray-900 leading-tight">Phan Tay Nhac Street, Xuan Phuong Ward, Hanoi, Vietnam</p>
+                            <p class="text-[10px] sm:text-xs text-gray-600 mt-0.5">EAST ASIA UNIVERSITY OF TECHNOLOGY</p>
                         </div>
                     </div>
                 </div>
