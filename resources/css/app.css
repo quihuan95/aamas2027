@@ -21,6 +21,10 @@
     --radius-full: 9999px;
 }
 
+html {
+    scroll-behavior: smooth;
+}
+
 body {
     font-family: 'Space Grotesk', sans-serif;
 }

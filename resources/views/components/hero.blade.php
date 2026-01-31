@@ -10,7 +10,7 @@
                 </div>
                 <h1
                     class="font-display text-4xl font-extrabold leading-tight tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
-                    Welcome to the <br>
+                    <span class="font-bold text-5xl sm:text-6xl lg:text-7xl">Welcome</span> to the <br>
                     2<sup>nd</sup> International Conference on <br> <span class="text-primary">Data Science, AI</span> <br> and <span class="text-primary">Applications</span>
                 </h1>
                 <p class="text-lg text-gray-600 leading-relaxed max-w-lg">

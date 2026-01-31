@@ -28,48 +28,35 @@
         </div>
       </div>
 
-      <!-- Transportation -->
+      <!-- Transportation Quick Links -->
       <div class="mb-16">
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">How to Get There</h2>
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <div class="bg-white rounded-xl p-6 border border-gray-200 hover:shadow-lg transition-shadow">
+        <div class="grid gap-6 md:grid-cols-2">
+          <a href="{{ route('travel.transportation') }}#taxi" class="bg-white rounded-xl p-6 border border-gray-200 hover:shadow-lg transition-shadow">
             <div class="flex items-center gap-4 mb-4">
               <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-                <span class="material-symbols-outlined text-primary text-2xl">flight</span>
+                <span class="material-symbols-outlined text-primary text-2xl">local_taxi</span>
               </div>
-              <h3 class="text-lg font-bold text-gray-900">By Air</h3>
+              <h3 class="text-lg font-bold text-gray-900">Taxi</h3>
             </div>
             <p class="text-gray-600 text-sm">
-              Noi Bai International Airport (HAN) is approximately 30-45 minutes by car from the venue.
-              Taxi and ride-sharing services are readily available.
+              Taxi service is available from Noi Bai International Airport (HAN) to the venue.
+              Taxi fares are calculated according to the meter and should be around 300,000 to 350,000 VND.
             </p>
-          </div>
+          </a>
 
-          <div class="bg-white rounded-xl p-6 border border-gray-200 hover:shadow-lg transition-shadow">
+          <a href="{{ route('travel.transportation') }}#private-car-service" class="bg-white rounded-xl p-6 border border-gray-200 hover:shadow-lg transition-shadow">
             <div class="flex items-center gap-4 mb-4">
               <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
                 <span class="material-symbols-outlined text-primary text-2xl">directions_car</span>
               </div>
-              <h3 class="text-lg font-bold text-gray-900">By Car</h3>
+              <h3 class="text-lg font-bold text-gray-900">Private Car Service</h3>
             </div>
             <p class="text-gray-600 text-sm">
-              Parking facilities are available at the venue. The university is easily accessible
-              via major roads in Hanoi.
+              Hoa Binh Group provides private car service from Noi Bai International Airport to the hotel and vice versa.
+              Professional drivers will meet you at the pick-up area and help with your luggage.
             </p>
-          </div>
-
-          <div class="bg-white rounded-xl p-6 border border-gray-200 hover:shadow-lg transition-shadow">
-            <div class="flex items-center gap-4 mb-4">
-              <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-                <span class="material-symbols-outlined text-primary text-2xl">directions_bus</span>
-              </div>
-              <h3 class="text-lg font-bold text-gray-900">By Public Transport</h3>
-            </div>
-            <p class="text-gray-600 text-sm">
-              Multiple bus routes serve the Xuan Phuong area. Check local transit apps for
-              the most convenient route from your location.
-            </p>
-          </div>
+          </a>
         </div>
       </div>
 
