@@ -1,0 +1,7 @@
+bootstrap
+database
+node_modules
+vendor
+.env
+.well-known
+storage/framework
