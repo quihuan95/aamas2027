@@ -1,0 +1,318 @@
+@extends('layouts.app')
+
+@section('title', 'Committee - ICDSAIA 2026')
+
+@section('content')
+  <section class="bg-white py-20">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h1 class="text-4xl font-bold text-gray-900 mb-4 text-center">Committee</h1>
+      <p class="text-lg text-gray-600 text-center mb-12 max-w-3xl mx-auto">
+        Meet the distinguished members of our organizing committee who are making this conference possible.
+      </p>
+
+      <!-- Honorary Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Honorary Chairs</h2>
+        <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Dinh Van Thanh"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Dinh Van Thanh</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Annalu Waller"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Annalu Waller</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- General Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">General Chairs</h2>
+        <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Mo Saraee"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Mo Saraee</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Dinh Van Thanh"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Dinh Van Thanh</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Umapada Pal"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Umapada Pal</h3>
+              <p class="text-sm text-gray-600">India</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Michael Blumenstein"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Michael Blumenstein</h3>
+              <p class="text-sm text-gray-600">Australia</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Rajesh Palit"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Rajesh Palit</h3>
+              <p class="text-sm text-gray-600">Bangladesh</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Program Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Program Chairs</h2>
+        <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Shivakumara Palaiahnakote"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Shivakumara Palaiahnakote</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Nguyen Nam Hoang"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Nguyen Nam Hoang</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Angelo Cangelosi"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Angelo Cangelosi</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Pradeep K. Atrey"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Pradeep K. Atrey</h3>
+              <p class="text-sm text-gray-600">USA</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Workshop Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Workshop Chairs</h2>
+        <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Azadeh Mohammadi"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Azadeh Mohammadi</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Taha Mansouri"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Taha Mansouri</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Tong Lu"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Tong Lu</h3>
+              <p class="text-sm text-gray-600">China</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Mohammad Rashedur Rahman"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Mohammad Rashedur Rahman</h3>
+              <p class="text-sm text-gray-600">Bangladesh</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Le Duc Huy"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Le Duc Huy</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Award Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Award Chairs</h2>
+        <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Haomin Yu"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Haomin Yu</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Georgios A. Dafoulas"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Georgios A. Dafoulas</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Behrouz Shahgholi"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Behrouz Shahgholi</h3>
+              <p class="text-sm text-gray-600">Iran</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Kaushik Deb"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Kaushik Deb</h3>
+              <p class="text-sm text-gray-600">Bangladesh</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Finance Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Finance Chairs</h2>
+        <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Nguyen Thi Thanh Huyen"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Nguyen Thi Thanh Huyen</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Maybin Muyeba"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Maybin Muyeba</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Nathan Topping"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Nathan Topping</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Publication Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Publication Chairs</h2>
+        <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Nguyen Thi Thanh Nhan"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Nguyen Thi Thanh Nhan</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Muhammad Hammad Saleem"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Muhammad Hammad Saleem</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Wataru Oyama"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Wataru Oyama</h3>
+              <p class="text-sm text-gray-600">Japan</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Publicity Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Publicity Chairs</h2>
+        <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Pham Ngoc Tuyen"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Pham Ngoc Tuyen</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Henry Senior"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Henry Senior</h3>
+              <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Shijian"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Shijian</h3>
+              <p class="text-sm text-gray-600">Singapore</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Saqib Hakak"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Saqib Hakak</h3>
+              <p class="text-sm text-gray-600">Canada</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
+            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Rowani Odum"
+              class="w-full h-full mx-auto mb-4 object-cover">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Rowani Odum</h3>
+              <p class="text-sm text-gray-600">Bahrain</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+@endsection
