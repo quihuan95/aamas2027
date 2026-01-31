@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>ICDSAIA 2026 - International Conference on Data Science, Artificial Intelligence and Applications</title>
+    <!-- Fonts and Icons -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;700&amp;family=Noto+Sans:wght@400;500;700&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <!-- Theme Config -->
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#135bec",
+                        "primary-dark": "#0f4bc2",
+                        "background-light": "#ffffff",
+                        "background-off": "#f8f9fc",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Noto Sans", "sans-serif"],
+                    },
+                    borderRadius: { "DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+    </style>
+</head>
+
+<body class="bg-background-light dark:bg-background-dark text-[#0d121b] dark:text-white">
+    <!-- Top Navigation -->
+    <header
+        class="sticky top-0 z-50 w-full border-b border-[#e7ebf3] bg-background-light/95 backdrop-blur dark:bg-background-dark/95 dark:border-[#2d3748]">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex h-16 items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div class="flex h-8 w-8 items-center justify-center rounded bg-primary text-white">
+                        <span class="material-symbols-outlined">dataset</span>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">ICDSAIA 2026</span>
+                </div>
+                <!-- Desktop Nav -->
+                <nav class="hidden md:flex gap-8">
+                    <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+                        href="#">Home</a>
+                    <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+                        href="#speakers">Speakers</a>
+                    <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+                        href="#committee">Committee</a>
+                    <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+                        href="#submission">Submission</a>
+                    <a class="text-sm font-medium text-gray-600 hover:text-primary dark:text-gray-300 dark:hover:text-primary"
+                        href="#dates">Dates</a>
+                </nav>
+                <!-- CTA Button -->
+                <div class="hidden md:flex">
+                    <a class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+                        href="#">
+                        Register Now
+                    </a>
+                </div>
+                <!-- Mobile Menu Button (Icon only for visual) -->
+                <div class="flex md:hidden">
+                    <button class="text-gray-600 dark:text-gray-300" type="button">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+    <main class="flex flex-col">
+        <!-- Hero Section -->
+        <section class="relative bg-background-off dark:bg-[#151c2a] py-16 lg:py-24">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="grid gap-12 lg:grid-cols-2 lg:items-center">
+                    <!-- Text Content -->
+                    <div class="flex flex-col gap-6">
+                        <div
+                            class="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wide text-primary">
+                            <span class="material-symbols-outlined text-sm">event</span>
+                            July 15-17, 2026
+                        </div>
+                        <h1
+                            class="font-display text-4xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-white sm:text-5xl lg:text-6xl">
+                            Shaping the Future of <span class="text-primary">Data Science</span> &amp; AI
+                        </h1>
+                        <p class="text-lg text-gray-600 dark:text-gray-300 leading-relaxed max-w-lg">
+                            International Conference on Data Science, Artificial Intelligence and Applications. Join
+                            leading researchers and practitioners in Geneva, Switzerland.
+                        </p>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <a class="inline-flex h-12 items-center justify-center rounded-lg bg-primary px-6 text-base font-bold text-white transition-colors hover:bg-primary-dark"
+                                href="#">
+                                Call for Papers
+                            </a>
+                            <a class="inline-flex h-12 items-center justify-center rounded-lg border border-gray-300 bg-white px-6 text-base font-bold text-gray-700 transition-colors hover:bg-gray-50 dark:border-gray-600 dark:bg-transparent dark:text-white dark:hover:bg-white/5"
+                                href="#">
+                                Download Brochure
+                            </a>
+                        </div>
+                    </div>
+                    <!-- Hero Image -->
+                    <div class="relative overflow-hidden rounded-2xl shadow-xl">
+                        <div class="aspect-video w-full bg-cover bg-center"
+                            data-alt="Data science visualization abstract digital network"
+                            style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAYDdnsKiPrBPoabGmHZAkBVOp_TM-yRrFYfecWscUcFXAVh827Mxeuk9iTiyHTCcSwuO17Kjvw3vH4s3t3yM307-udTiJjQDG-DKmE4bD0xhFbCUdmmBozUzIcuCJnA1-TcNJKUYcA7KhTjtQOV0LzgS_076J1vkXLo1_ScLzw5gPJVhlNXwkwW62rhX7bEBm8sjDTr4UzNr2E1vpmwvljnJXWjoQK75yAYSheEIeZVj4ntsJDMc44hLJBRHZ_aqKAcJRG-LQzODk');">
+                        </div>
+                        <!-- Decorative overlay card -->
+                        <div
+                            class="absolute bottom-6 left-6 right-6 rounded-lg bg-white/90 p-4 backdrop-blur shadow-lg dark:bg-gray-800/90">
+                            <div class="flex items-center gap-4">
+                                <div
+                                    class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                                    <span class="material-symbols-outlined">location_on</span>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-bold text-gray-900 dark:text-white">Vietnam</p>
+                                    <p class="text-xs text-gray-600 dark:text-gray-400">Conference Center</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- About / Features Section -->
+        <section class="bg-background-light dark:bg-background-dark py-20">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col gap-12 lg:flex-row lg:gap-16">
+                    <div class="flex flex-col justify-center lg:w-1/2">
+                        <h2 class="mb-4 text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">
+                            About the Conference</h2>
+                        <div class="mb-6 h-1 w-20 rounded bg-primary"></div>
+                        <p class="mb-6 text-lg leading-relaxed text-gray-600 dark:text-gray-300">
+                            ICDSAIA 2026 brings together researchers, engineers, and practitioners to present the latest
+                            accomplishments, innovations, and future directions in Data Science and AI. We invite
+                            submissions of original research papers across a broad spectrum of topics.
+                        </p>
+                        <p class="mb-8 text-base leading-relaxed text-gray-600 dark:text-gray-300">
+                            The conference will feature keynote speeches, technical sessions, workshops, and tutorials.
+                            All accepted papers will be published in the conference proceedings and indexed by major
+                            scientific databases.
+                        </p>
+                        <a class="flex w-fit items-center gap-2 text-primary font-bold hover:text-primary-dark"
+                            href="#">
+                            Read Full Scope <span class="material-symbols-outlined text-sm">arrow_forward</span>
+                        </a>
+                    </div>
+                    <div class="grid gap-6 sm:grid-cols-2 lg:w-1/2">
+                        <div
+                            class="rounded-xl border border-gray-100 bg-background-off p-6 dark:border-gray-700 dark:bg-gray-800">
+                            <span class="material-symbols-outlined mb-4 text-4xl text-primary">database</span>
+                            <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white">Data Science</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Cutting-edge research in big data
+                                analytics, mining, and visualization techniques.</p>
+                        </div>
+                        <div
+                            class="rounded-xl border border-gray-100 bg-background-off p-6 dark:border-gray-700 dark:bg-gray-800">
+                            <span class="material-symbols-outlined mb-4 text-4xl text-primary">psychology</span>
+                            <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white">Artificial Intelligence
+                            </h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Novel algorithms, machine learning
+                                models, deep learning, and ethical AI.</p>
+                        </div>
+                        <div
+                            class="rounded-xl border border-gray-100 bg-background-off p-6 dark:border-gray-700 dark:bg-gray-800">
+                            <span class="material-symbols-outlined mb-4 text-4xl text-primary">memory</span>
+                            <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white">Applications</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Real-world implementations in
+                                healthcare, finance, industry 4.0, and smart cities.</p>
+                        </div>
+                        <div
+                            class="rounded-xl border border-gray-100 bg-background-off p-6 dark:border-gray-700 dark:bg-gray-800">
+                            <span class="material-symbols-outlined mb-4 text-4xl text-primary">groups</span>
+                            <h3 class="mb-2 text-lg font-bold text-gray-900 dark:text-white">Workshops</h3>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Interactive sessions focused on emerging
+                                trends and specialized domains.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Important Dates Timeline -->
+        <section class="bg-primary/5 py-20 dark:bg-white/5" id="dates">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Important
+                        Dates</h2>
+                    <p class="mt-4 text-gray-600 dark:text-gray-400">Don't miss the deadlines for submission and
+                        registration.</p>
+                </div>
+                <div class="grid gap-6 md:grid-cols-4">
+                    <!-- Date Card 1 -->
+                    <div
+                        class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm dark:bg-gray-800 text-center border-t-4 border-primary">
+                        <div class="mb-2 text-sm font-semibold uppercase tracking-wider text-primary">Step 1</div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">Jan 15, 2026</h3>
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Abstract Submission Deadline</p>
+                    </div>
+                    <!-- Date Card 2 -->
+                    <div
+                        class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm dark:bg-gray-800 text-center border-t-4 border-primary/70">
+                        <div class="mb-2 text-sm font-semibold uppercase tracking-wider text-primary">Step 2</div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">Mar 10, 2026</h3>
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Full Paper Submission</p>
+                    </div>
+                    <!-- Date Card 3 -->
+                    <div
+                        class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm dark:bg-gray-800 text-center border-t-4 border-primary/40">
+                        <div class="mb-2 text-sm font-semibold uppercase tracking-wider text-primary">Step 3</div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">May 01, 2026</h3>
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Notification of Acceptance</p>
+                    </div>
+                    <!-- Date Card 4 -->
+                    <div
+                        class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm dark:bg-gray-800 text-center border-t-4 border-primary/20">
+                        <div class="mb-2 text-sm font-semibold uppercase tracking-wider text-primary">Step 4</div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">Jun 01, 2026</h3>
+                        <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">Camera Ready Submission</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Keynote Speakers -->
+        <section class="bg-background-light dark:bg-background-dark py-20" id="speakers">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="mb-12 flex flex-col items-center text-center">
+                    <h2 class="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl">Keynote
+                        Speakers</h2>
+                    <div class="mt-4 h-1 w-20 rounded bg-primary"></div>
+                </div>
+                <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-3">
+                    <!-- Speaker 1 -->
+                    <div class="group flex flex-col items-center">
+                        <div
+                            class="mb-6 h-40 w-40 overflow-hidden rounded-full border-4 border-background-off shadow-lg transition-transform duration-300 group-hover:scale-105">
+                            <div class="h-full w-full bg-cover bg-center"
+                                data-alt="Professional headshot of a woman in business attire"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB6jS4MLo3Uh_hvPjTvamhCyzHsjUSUF5ag_q71LLZqrpAKHJO6Tzyg3pdWU9vg6jJEY410R9wOzxf7IGTC7522_hHuVj9bO09knpVoDs0Np5Sf0tvd0AuFVT1-3r0rwLN21MJII125LeLzhYEP8tbcwZAKB1LQfpjwn85ZG32XjXKtOy8xi-EUCcuC7kQJczX7cczx6Bk9QlKgF3boQJfW7fRFi-2R33xrv9_ije-xZuG-KUU3Rb3T-Y9AIORwhPVev6X1l37iKyg');">
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">Prof. Alice Smith</h3>
+                        <p class="text-sm font-medium text-primary">Stanford University</p>
+                        <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">"The Future of Generative
+                            AI in Healthcare"</p>
+                        <div class="mt-4 flex gap-3 opacity-0 transition-opacity group-hover:opacity-100">
+                            <a class="text-gray-400 hover:text-primary" href="#"><span
+                                    class="material-symbols-outlined text-xl">link</span></a>
+                            <a class="text-gray-400 hover:text-primary" href="#"><span
+                                    class="material-symbols-outlined text-xl">mail</span></a>
+                        </div>
+                    </div>
+                    <!-- Speaker 2 -->
+                    <div class="group flex flex-col items-center">
+                        <div
+                            class="mb-6 h-40 w-40 overflow-hidden rounded-full border-4 border-background-off shadow-lg transition-transform duration-300 group-hover:scale-105">
+                            <div class="h-full w-full bg-cover bg-center"
+                                data-alt="Professional headshot of a man in a suit"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDDT0yTRbeXzshVS2ZCc6bPT8zAvgZtFWslfpgHTznA1g6ur2cJo0s368UmMJfFNdaGWtnHI7yPFxOypqSSejsgEU6sKcUOn3rNFGGcyN78fmTN3uIFnpWUBDynDQOHIM_H3salyny11EGzvvyBprVA-eYDkxL3n_ZTNoMe2nLRBBB9k4QeJNjRZkLOHS8dBZ9zV9lB1_IYcrI_s03bEeRSbHgO1gBaioZZhTu6y6Z22ic73tgI78YgdkF1kmhbP6nGm2-JKy7SK_o');">
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">Dr. James Chen</h3>
+                        <p class="text-sm font-medium text-primary">MIT Media Lab</p>
+                        <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">"Scalable Machine Learning
+                            Systems"</p>
+                        <div class="mt-4 flex gap-3 opacity-0 transition-opacity group-hover:opacity-100">
+                            <a class="text-gray-400 hover:text-primary" href="#"><span
+                                    class="material-symbols-outlined text-xl">link</span></a>
+                            <a class="text-gray-400 hover:text-primary" href="#"><span
+                                    class="material-symbols-outlined text-xl">mail</span></a>
+                        </div>
+                    </div>
+                    <!-- Speaker 3 -->
+                    <div class="group flex flex-col items-center">
+                        <div
+                            class="mb-6 h-40 w-40 overflow-hidden rounded-full border-4 border-background-off shadow-lg transition-transform duration-300 group-hover:scale-105">
+                            <div class="h-full w-full bg-cover bg-center"
+                                data-alt="Professional headshot of a woman smiling"
+                                style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAmMw8kyY0T8pQFKVCNiF9QKLqq49cDgNszxdkGc4Hg0wyZvBSy8A-oMaO1xvR7h2vepVOzcIZF-9ryrhwNQJ3CvLV465tJoMXZpg4BsE2UWkZonZSjrfd4PvzdMEbpQI7JU8sRnmS0NqYhxz3YxoxsF0F82uvyLxtls33BDOAm2SAyJVdAz3484mA-Vt8rCZB4fQYCSny0gWSlziWnAwgj6udtjWr3eqnt9yli8-Q37wygA2ALEDVGc15FrWEu3xyoM3b_jFDNXqQ');">
+                            </div>
+                        </div>
+                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">Dr. Sarah Johnson</h3>
+                        <p class="text-sm font-medium text-primary">DeepMind</p>
+                        <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-400">"Reinforcement Learning in
+                            Robotics"</p>
+                        <div class="mt-4 flex gap-3 opacity-0 transition-opacity group-hover:opacity-100">
+                            <a class="text-gray-400 hover:text-primary" href="#"><span
+                                    class="material-symbols-outlined text-xl">link</span></a>
+                            <a class="text-gray-400 hover:text-primary" href="#"><span
+                                    class="material-symbols-outlined text-xl">mail</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- Sponsors Section -->
+        <section class="bg-background-off dark:bg-[#151c2a] py-16">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-10">
+                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Technical Sponsors &amp; Partners</h2>
+                    <div class="mt-2 h-0.5 w-12 bg-primary mx-auto"></div>
+                </div>
+                <div
+                    class="flex flex-wrap justify-center items-center gap-12 opacity-70 grayscale hover:grayscale-0 transition-all duration-500">
+                    <!-- Placeholder logos representing companies/universities -->
+                    <div class="flex items-center gap-2 text-2xl font-bold text-gray-400">
+                        <span class="material-symbols-outlined text-4xl">school</span> University A
+                    </div>
+                    <div class="flex items-center gap-2 text-2xl font-bold text-gray-400">
+                        <span class="material-symbols-outlined text-4xl">biotech</span> TechLab
+                    </div>
+                    <div class="flex items-center gap-2 text-2xl font-bold text-gray-400">
+                        <span class="material-symbols-outlined text-4xl">hub</span> DataCorp
+                    </div>
+                    <div class="flex items-center gap-2 text-2xl font-bold text-gray-400">
+                        <span class="material-symbols-outlined text-4xl">science</span> AI Institute
+                    </div>
+                </div>
+            </div>
+        </section>
+        <!-- CTA / Registration -->
+        <section class="bg-primary py-16">
+            <div class="mx-auto max-w-4xl px-4 text-center">
+                <h2 class="mb-4 text-3xl font-bold text-white sm:text-4xl">Ready to join us?</h2>
+                <p class="mb-8 text-lg text-white/90">
+                    Registration is now open. Secure your spot for early bird pricing before March 10, 2026.
+                </p>
+                <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+                    <button
+                        class="min-w-[160px] rounded-lg bg-white px-6 py-3 text-base font-bold text-primary transition-colors hover:bg-gray-100">
+                        Register Now
+                    </button>
+                    <button
+                        class="min-w-[160px] rounded-lg border border-white/30 bg-transparent px-6 py-3 text-base font-bold text-white transition-colors hover:bg-white/10">
+                        Contact Committee
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+    <!-- Footer -->
+    <footer
+        class="bg-background-light border-t border-gray-200 dark:bg-background-dark dark:border-gray-800 pt-16 pb-8">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="grid gap-12 md:grid-cols-2 lg:grid-cols-4">
+                <!-- Brand -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-2">
+                        <div class="flex h-6 w-6 items-center justify-center rounded bg-primary text-white">
+                            <span class="material-symbols-outlined text-sm">dataset</span>
+                        </div>
+                        <span class="text-lg font-bold text-gray-900 dark:text-white">ICDSAIA 2026</span>
+                    </div>
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
+                        The Microsoft CMT service was used for managing the peer-reviewing process for this conference.
+                        This service was provided for free by Microsoft and they bore all expenses, including costs for
+                        Azure cloud services as well as for software development and support
+                    </p>
+                </div>
+                <!-- Links 1 -->
+                <div>
+                    <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white">Conference
+                    </h3>
+                    <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                        <li><a class="hover:text-primary" href="#">Call for Papers</a></li>
+                        <li><a class="hover:text-primary" href="#">Committees</a></li>
+                        <li><a class="hover:text-primary" href="#">Keynote Speakers</a></li>
+                        <li><a class="hover:text-primary" href="#">Program Schedule</a></li>
+                    </ul>
+                </div>
+                <!-- Links 2 -->
+                <div>
+                    <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white">
+                        Information</h3>
+                    <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                        <li><a class="hover:text-primary" href="#">Registration</a></li>
+                        <li><a class="hover:text-primary" href="#">Venue &amp; Travel</a></li>
+                        <li><a class="hover:text-primary" href="#">Sponsorship</a></li>
+                        <li><a class="hover:text-primary" href="#">Contact Us</a></li>
+                    </ul>
+                </div>
+                <!-- Contact -->
+                <div>
+                    <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-gray-900 dark:text-white">Contact
+                    </h3>
+                    <ul class="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                        <li class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-base">mail</span>
+                            info@icdsaia2026.org
+                        </li>
+                        <li class="flex items-center gap-2">
+                            <span class="material-symbols-outlined text-base">location_on</span>
+                            Vietnam
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div
+                class="mt-16 border-t border-gray-200 pt-8 text-center text-sm text-gray-500 dark:border-gray-800 dark:text-gray-400">
+                <p>© 2026 ICDSAIA. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>
