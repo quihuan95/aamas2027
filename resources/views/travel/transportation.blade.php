@@ -4,7 +4,7 @@
 
 @section('content')
   <section class="bg-white py-20">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-justify">
       <h1 class="text-4xl font-bold text-gray-900 mb-8">Transportation</h1>
       <div class="prose prose-lg max-w-none">
         <h2 id="local-transportation" class="text-2xl font-bold text-primary mb-4 scroll-mt-20">LOCAL TRANSPORTATION</h2>

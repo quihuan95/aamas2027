@@ -6,7 +6,7 @@
                 <div
                     class="inline-flex items-center gap-2 rounded-lg bg-primary/10 px-2.5 py-1 sm:px-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-primary">
                     <span class="material-symbols-outlined text-xs sm:text-sm">event</span>
-                    <span>July 15-17, 2026</span>
+                    <span>December 09-10, 2026</span>
                 </div>
                 <h1
                     class="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight sm:leading-tight tracking-tight text-gray-900">
