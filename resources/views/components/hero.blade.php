@@ -9,8 +9,8 @@
                     <span>December 09-10, 2026</span>
                 </div>
                 <h1
-                    class="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold leading-tight sm:leading-tight tracking-tight text-gray-900">
-                    <span class="font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl">Welcome</span> to the <br class="hidden sm:block">
+                    class="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-tight sm:leading-tight tracking-tight text-gray-900">
+                    <span class="font-bold text-3xl sm:text-4xl md:text-5xl lg:text-6xl">Welcome</span> to the <br class="hidden sm:block">
                     <span class="sm:inline">2<sup>nd</sup> International Conference on</span> <br class="hidden sm:block">
                     <span class="text-primary">Data Science, AI</span> <br class="hidden sm:block">
                     <span class="sm:inline">and <span class="text-primary">Applications</span></span>

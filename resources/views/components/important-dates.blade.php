@@ -8,28 +8,28 @@
             <!-- Date Card 1 -->
             <div
                 class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm text-center border-t-4 border-primary">
-                <div class="mb-2 text-sm font-semibold uppercase tracking-wider text-primary dateline-counter">Dateline 1</div>
+                <div class="mb-2 text-2xl font-bold uppercase tracking-wider text-primary dateline-counter">Dateline 1</div>
                 <h3 class="text-xl font-bold text-gray-900">June 15, 2026</h3>
                 <p class="mt-2 text-sm text-gray-500">Submission Deadline</p>
             </div>
             <!-- Date Card 2 -->
             <div
                 class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm text-center border-t-4 border-primary/70">
-                <div class="mb-2 text-sm font-semibold uppercase tracking-wider text-primary dateline-counter">Dateline 2</div>
+                <div class="mb-2 text-2xl font-bold uppercase tracking-wider text-primary dateline-counter">Dateline 2</div>
                 <h3 class="text-xl font-bold text-gray-900">September 15, 2026</h3>
                 <p class="mt-2 text-sm text-gray-500">Notification of Acceptance</p>
             </div>
             <!-- Date Card 3 -->
             <div
                 class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm text-center border-t-4 border-primary/40">
-                <div class="mb-2 text-sm font-semibold uppercase tracking-wider text-primary dateline-counter">Dateline 3</div>
+                <div class="mb-2 text-2xl font-bold uppercase tracking-wider text-primary dateline-counter">Dateline 3</div>
                 <h3 class="text-xl font-bold text-gray-900">October 15, 2026</h3>
                 <p class="mt-2 text-sm text-gray-500">Camera-Ready Submission</p>
             </div>
             <!-- Date Card 4 -->
             <div
                 class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm text-center border-t-4 border-primary/20">
-                <div class="mb-2 text-sm font-semibold uppercase tracking-wider text-primary dateline-counter">Dateline 4</div>
+                <div class="mb-2 text-2xl font-bold uppercase tracking-wider text-primary dateline-counter">Dateline 4</div>
                 <h3 class="text-xl font-bold text-gray-900">December 09-10, 2026</h3>
                 <p class="mt-2 text-sm text-gray-500">Conference Date & Place</p>
             </div>
