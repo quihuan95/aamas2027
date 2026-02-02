@@ -28,8 +28,8 @@
       <div>
         <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-gray-900">Information</h3>
         <ul class="space-y-2 text-sm text-gray-600">
-          <li><a href="{{ route('authors.call-for-paper') }}" class="hover:text-primary transition-colors">Registration</a></li>
-          <li><a href="{{ route('travel.visa') }}" class="hover:text-primary transition-colors">Venue &amp; Travel</a></li>
+          <li><a href="{{ route('authors.call-for-paper') }}" class="hover:text-primary transition-colors">Call for Papers</a></li>
+          <li><a href="{{ route('conference.venue') }}" class="hover:text-primary transition-colors">Venue &amp; Travel</a></li>
           <li><a href="{{ route('gallery.photos') }}" class="hover:text-primary transition-colors">Gallery</a></li>
           <li><a href="{{ route('contact') }}" class="hover:text-primary transition-colors">Contact Us</a></li>
         </ul>

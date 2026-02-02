@@ -20,7 +20,7 @@
                 </p>
                 <div class="flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4 pt-2">
                     <a class="inline-flex h-11 sm:h-12 items-center justify-center rounded-lg bg-primary px-5 sm:px-6 text-sm sm:text-base font-bold text-white transition-colors hover:bg-primary-dark w-full sm:w-auto"
-                        href="#">
+                        href="{{ route('authors.call-for-paper') }}">
                         Call for Papers
                     </a>
                     <a class="inline-flex h-11 sm:h-12 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 sm:px-6 text-sm sm:text-base font-bold text-gray-700 transition-colors hover:bg-gray-50 w-full sm:w-auto"

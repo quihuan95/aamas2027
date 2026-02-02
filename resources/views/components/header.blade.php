@@ -107,7 +107,7 @@
                 </div>
 
                 <a class="text-sm font-medium text-gray-600 hover:text-primary {{ request()->routeIs('news') ? 'text-primary' : '' }}"
-                    href="{{ route('news') }}">New</a>
+                    href="{{ route('news') }}">News</a>
                 <a class="text-sm font-medium text-gray-600 hover:text-primary {{ request()->routeIs('contact') ? 'text-primary' : '' }}"
                     href="{{ route('contact') }}">Contact</a>
             </nav>
@@ -144,7 +144,7 @@
                 <a href="{{ route('program.schedule') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Program</a>
                 <a href="{{ route('travel.visa') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Travel Info</a>
                 <a href="{{ route('gallery.photos') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Gallery</a>
-                <a href="{{ route('news') }}" class="text-sm font-medium text-gray-600 hover:text-primary">New</a>
+                <a href="{{ route('news') }}" class="text-sm font-medium text-gray-600 hover:text-primary">News</a>
                 <a href="{{ route('contact') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Contact</a>
             </nav>
         </div>
