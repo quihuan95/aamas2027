@@ -1,3 +1,7 @@
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
+
 <section class="bg-gray-50 py-16">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-10">
@@ -8,10 +12,10 @@
             class="flex flex-wrap justify-center items-center gap-12 opacity-70 transition-all duration-500">
             <!-- Organized by logos -->
             <div class="flex items-center justify-center">
-                <img src="{{ asset('storage/logo/organized_1.png') }}" alt="Organized by 1" class="h-20 w-auto object-contain">
+                <img src="{{ Storage::url('logo/organized_1.png') }}" alt="Organized by 1" class="h-20 w-auto object-contain">
             </div>
             <div class="flex items-center justify-center">
-                <img src="{{ asset('storage/logo/organized_2.png') }}" alt="Organized by 2" class="h-24 w-auto object-contain">
+                <img src="{{ Storage::url('logo/organized_2.png') }}" alt="Organized by 2" class="h-24 w-auto object-contain">
             </div>
         </div>
     </div>
