@@ -73,7 +73,7 @@
         ];
       @endphp
 
-      <x-honorary-chairs-section :members="$honoraryChairs" />
+      <x-chairs-section title="Honorary Chairs" :members="$honoraryChairs" />
       <x-chairs-section title="General Chairs" :members="$generalChairs" />
       <x-chairs-section title="Program Chairs" :members="$programChairs" />
       <x-chairs-section title="Workshop Chairs" :members="$workshopChairs" />
