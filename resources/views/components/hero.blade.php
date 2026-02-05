@@ -1,4 +1,4 @@
-<section class="relative bg-gray-50 py-12 sm:py-16 md:py-20 lg:py-24">
+<section class="relative bg-gray-50 py-12">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="grid gap-8 sm:gap-10 lg:gap-12 lg:grid-cols-2">
             <!-- Text Content -->
