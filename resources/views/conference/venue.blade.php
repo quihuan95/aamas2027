@@ -10,9 +10,21 @@
       <p class="text-lg text-gray-600 max-w-3xl mb-12">
         Phan Tay Nhac Street, Xuan Phuong Ward, Hanoi, Vietnam
       </p>
+      <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Venue Photos</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
+        <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200">
+          <img src="{{ Storage::url('venue/1.jpg') }}" alt="Venue Photo 1" class="w-full h-full object-cover">
+        </div>
+        <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200">
+          <img src="{{ Storage::url('venue/2.jpg') }}" alt="Venue Photo 2" class="w-full h-full object-cover">
+        </div>
+        <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200">
+          <img src="{{ Storage::url('venue/3.jpg') }}" alt="Venue Photo 3" class="w-full h-full object-cover">
+        </div>
+      </div>
       <!-- Google Maps -->
+      <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Location Map</h2>
       <div class="mb-16">
-        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Location Map</h2>
         <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200">
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3723.846341872477!2d105.74115357597!3d21.038833387431133!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3134548b3147edab%3A0x2f7e91d0ef7060ba!2zUGhhbiBUw6J5IE5o4bqhYywgUGjGsMahbmcgQ2FuaCwgTmFtIFThu6sgTGnDqm0sIEjDoCBO4buZaSwgVmlldG5hbQ!5e0!3m2!1sen!2s!4v1770019357544!5m2!1sen!2s"

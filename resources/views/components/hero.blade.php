@@ -29,15 +29,23 @@
                     </a>
                 </div>
             </div>
-            <!-- Hero Image -->
+            <!-- Hero Image Slider -->
             <div class="relative overflow-hidden rounded-xl sm:rounded-2xl shadow-xl">
-                <div class="aspect-square sm:aspect-[4/5] lg:aspect-[3/4] w-full bg-cover bg-center"
-                    data-alt="Data science visualization abstract digital network"
-                    style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAYDdnsKiPrBPoabGmHZAkBVOp_TM-yRrFYfecWscUcFXAVh827Mxeuk9iTiyHTCcSwuO17Kjvw3vH4s3t3yM307-udTiJjQDG-DKmE4bD0xhFbCUdmmBozUzIcuCJnA1-TcNJKUYcA7KhTjtQOV0LzgS_076J1vkXLo1_ScLzw5gPJVhlNXwkwW62rhX7bEBm8sjDTr4UzNr2E1vpmwvljnJXWjoQK75yAYSheEIeZVj4ntsJDMc44hLJBRHZ_aqKAcJRG-LQzODk');">
+                <div class="swiper hero-swiper aspect-square sm:aspect-[4/5] lg:aspect-[3/4] w-full">
+                    <div class="swiper-wrapper">
+                        @for($i = 1; $i <= 6; $i++)
+                            <div class="swiper-slide">
+                                <div class="w-full h-full bg-cover bg-center"
+                                    style="background-image: url('{{ asset('storage/slider_home/' . $i . '.jpg') }}');">
+                                </div>
+                            </div>
+                        @endfor
+                    </div>
+                    <div class="swiper-pagination"></div>
                 </div>
                 <!-- Decorative overlay card -->
                 <div
-                    class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 rounded-lg bg-white/90 p-3 sm:p-4 backdrop-blur shadow-lg">
+                    class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 rounded-lg bg-white/90 p-3 sm:p-4 backdrop-blur shadow-lg z-10">
                     <div class="flex items-center gap-3 sm:gap-4">
                         <div
                             class="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-primary/20 text-primary flex-shrink-0">
@@ -50,6 +58,31 @@
                     </div>
                 </div>
             </div>
+
+            @push('scripts')
+            <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                new window.Swiper('.hero-swiper', {
+                    modules: [window.SwiperModules.Pagination, window.SwiperModules.Autoplay, window.SwiperModules.EffectFade],
+                    effect: 'fade',
+                    fadeEffect: {
+                        crossFade: true
+                    },
+                    autoplay: {
+                        delay: 4000,
+                        disableOnInteraction: false,
+                    },
+                    pagination: {
+                        el: '.hero-swiper .swiper-pagination',
+                        clickable: true,
+                        dynamicBullets: true,
+                    },
+                    loop: true,
+                    speed: 1000,
+                });
+            });
+            </script>
+            @endpush
         </div>
     </div>
 </section>

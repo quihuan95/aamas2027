@@ -73,6 +73,10 @@ Route::prefix('program')->name('program.')->group(function () {
 
 // Travel Info Routes
 Route::prefix('travel')->name('travel.')->group(function () {
+    Route::get('/about-hanoi', function () {
+        return view('travel.about-hanoi');
+    })->name('about-hanoi');
+    
     Route::get('/visa', function () {
         return view('travel.visa');
     })->name('visa');

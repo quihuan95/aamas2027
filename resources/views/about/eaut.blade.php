@@ -19,6 +19,39 @@
           We warmly welcome researchers, scholars, and practitioners from around the world to join us in Hanoi for ICDSAIA 2026, an excellent opportunity to exchange ideas, present
           cutting-edge research, and experience one of Southeast Asia’s most dynamic academic and cultural destinations.
         </p>
+
+        <h2 class="text-2xl font-bold text-gray-900 mb-4 mt-8">EAUT's Library</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
+          @php
+            $images = [
+              '1.jpg',
+              '2.jpg',
+              '3.jpg',
+              '4.jpg',
+              '5.jpg',
+              '6.jpg',
+              '7.jpg',
+              '8.jpg',
+              '9.jpg',
+              '10.jpg',
+              '11.jpg',
+              '12.jpg',
+              '13.jpg',
+              '14.jpg',
+              '15.jpg',
+              '16.jpg',
+              '17.jpg',
+              '18.jpg',
+              '19.jpg',
+              '20.jpg',
+              '21.jpg',
+            ];
+          @endphp
+          @foreach ($images as $image)
+            <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200">
+              <img src="{{ Storage::url('about_eaut/' . $image) }}" alt="EAUT's Library Photo" class="w-full h-full object-cover">
+            </div>
+          @endforeach
       </div>
     </div>
   </section>

@@ -84,6 +84,7 @@
                     </button>
                     <div class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
                         <div class="py-2">
+                            <a href="{{ route('travel.about-hanoi') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">About Hanoi</a>
                             <a href="{{ route('travel.visa') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Vietnam Visa</a>
                             <a href="{{ route('travel.transportation') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Transportation</a>
                             <a href="{{ route('travel.accommodation') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Accommodation</a>
@@ -142,6 +143,7 @@
                 <a href="{{ route('conference.committee') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Conference Info</a>
                 <a href="{{ route('authors.call-for-paper') }}" class="text-sm font-medium text-gray-600 hover:text-primary">For Authors</a>
                 <a href="{{ route('program.schedule') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Program</a>
+                <a href="{{ route('travel.about-hanoi') }}" class="text-sm font-medium text-gray-600 hover:text-primary">About Hanoi</a>
                 <a href="{{ route('travel.visa') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Travel Info</a>
                 <a href="{{ route('gallery.photos') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Gallery</a>
                 <a href="{{ route('news') }}" class="text-sm font-medium text-gray-600 hover:text-primary">News</a>

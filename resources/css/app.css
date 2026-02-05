@@ -28,3 +28,22 @@ html {
 body {
     font-family: 'Space Grotesk', sans-serif;
 }
+
+/* Hero Swiper Custom Styles */
+.hero-swiper .swiper-pagination-bullet {
+    background: rgba(255, 255, 255, 0.5);
+    opacity: 1;
+}
+
+.hero-swiper .swiper-pagination-bullet-active {
+    background: var(--color-primary);
+}
+
+.hero-swiper .swiper-slide {
+    opacity: 0;
+    transition: opacity 1s ease-in-out;
+}
+
+.hero-swiper .swiper-slide-active {
+    opacity: 1;
+}
