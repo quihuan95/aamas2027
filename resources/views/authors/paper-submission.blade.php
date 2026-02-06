@@ -7,7 +7,7 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <h1 class="text-4xl font-bold text-gray-900 mb-8">Paper Submission</h1>
       <div class="prose prose-lg max-w-none text-justify">
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">Authors Guidelines</h2>
+        <h2 class="text-2xl font-bold text-primary mb-4">Authors Guidelines</h2>
         <p class="text-lg text-gray-600 leading-relaxed mb-6">
           Springer LNCS format with a maximum of 15 pages (including references) during paper submission. One page is allowed without any charges during revised camera-ready
           submission to care for the reviewer comments. Submissions must not have been published or be under consideration for publication elsewhere.
@@ -27,7 +27,7 @@
           conference program and the proceedings. Any paper not presented at the conference will be excluded from the conference proceedings.
         </p>
 
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">Where to Submit</h2>
+        <h2 class="text-2xl font-bold text-primary mb-4">Where to Submit</h2>
         <p class="text-lg text-gray-600 leading-relaxed mb-6">
           All contributions to ICDSAIA 2026 have to be submitted electronically in PDF format via CMT. All submissions must be done electronically through the submission service at
           <a class="text-primary hover:text-primary"
@@ -35,7 +35,7 @@
           soon.
         </p>
 
-        <h2 class="text-2xl font-bold text-gray-900 mb-4">How to Submit</h2>
+        <h2 class="text-2xl font-bold text-primary mb-4">How to Submit</h2>
         <p class="text-lg text-gray-600 leading-relaxed mb-6">
           Follow the author's guidelines and prepare your paper in CCIS Format using LaTeX or Microsoft Word and produce a single PDF file. You need to log in to the CMT website to
           upload the paper for submission to the ICDSAIA 2026.

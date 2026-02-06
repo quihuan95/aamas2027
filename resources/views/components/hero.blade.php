@@ -48,7 +48,7 @@
             href="{{ route('authors.call-for-paper') }}">
             Call for Papers
           </a>
-          <a class="inline-flex h-11 sm:h-12 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 sm:px-6 text-sm sm:text-base font-bold text-gray-700 transition-colors hover:bg-gray-50 w-full sm:w-auto"
+          <a class="inline-flex h-11 sm:h-12 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 sm:px-6 text-sm sm:text-base min-w-[180px] font-bold text-gray-700 transition-colors hover:bg-gray-50 w-full sm:w-auto"
             href="#">
             Register
           </a>
