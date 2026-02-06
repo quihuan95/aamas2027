@@ -8,9 +8,9 @@
 
       <!-- Hero Image Slider -->
       <div class="relative overflow-hidden rounded-lg shadow-xl">
-        <div class="swiper hero-swiper aspect-square sm:aspect-[5/3] w-full">
+        <div class="swiper hero-swiper aspect-square sm:aspect-[16/7] w-full">
           <div class="swiper-wrapper">
-            @for ($i = 1; $i <= 6; $i++)
+            @for ($i = 1; $i <= 9; $i++)
               <div class="swiper-slide">
                 <div class="w-full h-full bg-cover bg-center" style="background-image: url('{{ asset('storage/slider_home/' . $i . '.jpg') }}');">
                 </div>
@@ -20,7 +20,7 @@
           <div class="swiper-pagination"></div>
         </div>
         <!-- Decorative overlay card -->
-        <div class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 rounded-lg bg-white/90 p-3 sm:p-4 backdrop-blur shadow-lg z-10">
+        <div class="absolute bottom-1 left-1 right-1 sm:bottom-2 sm:left-2 sm:right-2 rounded-lg bg-white/40 hover:bg-white/80 transition-all duration-300 p-3 sm:p-4 backdrop-blur shadow-lg z-10">
           <div class="flex items-center gap-3 sm:gap-4">
             <div class="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-primary/20 text-primary flex-shrink-0">
               <span class="material-symbols-outlined text-base sm:text-lg">location_on</span>
@@ -50,7 +50,7 @@
           </a>
           <a class="inline-flex h-11 sm:h-12 items-center justify-center rounded-lg border border-gray-300 bg-white px-5 sm:px-6 text-sm sm:text-base font-bold text-gray-700 transition-colors hover:bg-gray-50 w-full sm:w-auto"
             href="#">
-            Download Brochure
+            Register
           </a>
         </div>
       </div>
