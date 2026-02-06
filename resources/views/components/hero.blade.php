@@ -1,6 +1,6 @@
 <section class="relative bg-gray-50 py-12">
   <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="grid gap-8 sm:gap-10 lg:gap-12">
+    <div class="grid gap-8">
       <div class="inline-flex items-center gap-2 rounded-md bg-primary/10 px-2.5 py-1 sm:px-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-primary">
         <span class="material-symbols-outlined text-xs sm:text-sm">event</span>
         <span>December 09-10, 2026</span>
