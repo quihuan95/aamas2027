@@ -246,7 +246,7 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Wataru Oyama"
+            <img src="{{ Storage::url('committees/wataru.jpg') }}" alt="Wataru Oyama"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Wataru Oyama</h3>
