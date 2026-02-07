@@ -6,7 +6,7 @@
   @php
     $speakers = [
       [
-        'image' => '60473.jpg',
+        'image' => '44393.jpg',
         'imageAlt' => 'Prof. Umapada Pal',
         'name' => 'Prof. Umapada Pal',
         'affiliation' => 'Indian Statistical Institute',
