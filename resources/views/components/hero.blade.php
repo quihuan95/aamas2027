@@ -20,14 +20,15 @@
           <div class="swiper-pagination"></div>
         </div>
         <!-- Decorative overlay card -->
-        <div class="absolute bottom-1 left-1 right-1 sm:bottom-2 sm:left-2 sm:right-2 rounded-lg bg-white/40 hover:bg-white/80 transition-all duration-300 p-3 sm:p-4 backdrop-blur shadow-lg z-10">
+        <div
+          class="absolute bottom-1 left-1 right-1 sm:bottom-2 sm:left-2 sm:right-2 rounded-lg bg-white/80 hover:bg-white/80 transition-all duration-300 p-3 sm:p-4 backdrop-blur shadow-lg z-10">
           <div class="flex items-center gap-3 sm:gap-4">
             <div class="flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-full bg-primary/20 text-primary flex-shrink-0">
               <span class="material-symbols-outlined text-base sm:text-lg">location_on</span>
             </div>
             <div class="min-w-0">
               <p class="text-xs sm:text-sm font-bold text-gray-900 leading-tight">Phan Tay Nhac Street, Xuan Phuong Ward, Hanoi, Vietnam</p>
-              <p class="text-[10px] sm:text-xs text-gray-600 mt-0.5">EAST ASIA UNIVERSITY OF TECHNOLOGY</p>
+              <p class="text-[10px] sm:text-xs text-primary-dark font-semibold mt-0.5">EAST ASIA UNIVERSITY OF TECHNOLOGY</p>
             </div>
           </div>
         </div>
@@ -35,7 +36,7 @@
       <!-- Text Content -->
       <div class="flex flex-col gap-4 sm:gap-5 lg:gap-6">
         <h1 class="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-tight sm:leading-tight tracking-tight text-gray-900">
-          Welcome to the 2<sup>nd</sup> International Conference on <br/> <span class="text-primary">Data Science, AI</span> and <span class="text-primary">Applications</span>
+          Welcome to the 2<sup>nd</sup> International Conference on <br /> <span class="text-primary">Data Science, AI</span> and <span class="text-primary">Applications</span>
         </h1>
         <p class="text-base sm:text-lg text-gray-600 leading-relaxed text-justify">
           We are excited to welcome you to the 2<sup>nd</sup> International Conference on Data Science, AI and Application (ICDSAIA 2026), where experts, researchers, and
