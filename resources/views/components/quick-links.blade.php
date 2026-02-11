@@ -49,16 +49,16 @@
                 </div>
             </a>
             
-            <!-- Contact -->
-            <a href="{{ route('contact') }}" 
+            <!-- Accommodation -->
+            <a href="{{ route('travel.accommodation') }}" 
                class="group bg-white/10 backdrop-blur rounded-xl p-6 hover:bg-white/20 transition-all border border-white/20 hover:border-white/40">
                 <div class="flex items-center gap-4">
                     <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-white/20 group-hover:bg-white transition-colors">
                         <span class="material-symbols-outlined text-white text-2xl">mail</span>
                     </div>
                     <div>
-                        <h3 class="font-bold text-white group-hover:text-white transition-colors">Contact Us</h3>
-                        <p class="text-sm text-white/80">Get in touch</p>
+                        <h3 class="font-bold text-white group-hover:text-white transition-colors">Accommodation</h3>
+                        <p class="text-sm text-white/80">Hotel booking details</p>
                     </div>
                 </div>
             </a>
