@@ -17,6 +17,9 @@
             <div class="flex items-center justify-center">
                 <img src="{{ Storage::url('logo/organized_2.png') }}" alt="Organized by 2" class="h-24 w-auto object-contain">
             </div>
+            <div class="flex items-center justify-center">
+                <img src="{{ Storage::url('logo/organized_3.png') }}" alt="Organized by 3" class="h-18 w-auto object-contain">
+            </div>
         </div>
     </div>
 </section>

@@ -15,7 +15,7 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Honorary Chairs</h2>
         <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Dinh Van Thanh"
+            <img src="{{ Storage::url('committees/1. Đinh Văn Thành.jpg') }}" alt="Dinh Van Thanh"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Dinh Van Thanh</h3>
@@ -44,7 +44,7 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Dinh Van Thanh"
+            <img src="{{ Storage::url('committees/1. Đinh Văn Thành.jpg') }}" alt="Dinh Van Thanh"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Dinh Van Thanh</h3>
@@ -87,7 +87,7 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Nguyen Nam Hoang"
+            <img src="{{ Storage::url('committees/2. Nguyễn Nam Hoàng.jpg') }}" alt="Nguyen Nam Hoang"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Nam Hoang</h3>
@@ -144,7 +144,7 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Le Trung Thuc"
+            <img src="{{ Storage::url('committees/4. Lê Trung Thực.jpg') }}" alt="Le Trung Thuc"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Le Trung Thuc</h3>
@@ -152,7 +152,7 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Le Duc Huy"
+            <img src="{{ Storage::url('committees/3. Lê Đức Huy.jpg') }}" alt="Le Duc Huy"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Le Duc Huy</h3>
@@ -202,14 +202,6 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Finance Chairs</h2>
         <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Nguyen Thi Thanh Huyen"
-              class="w-full h-full mx-auto mb-4 object-cover">
-            <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Nguyen Thi Thanh Huyen</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
-            </div>
-          </div>
-          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
             <img src="{{ Storage::url('committees/UK - Maybin Muyeba.jpeg') }}" alt="Maybin Muyeba" class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Maybin Muyeba</h3>
@@ -231,7 +223,7 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Publication Chairs</h2>
         <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Nguyen Thi Thanh Nhan"
+            <img src="{{ Storage::url('committees/7. Nguyen Thi Thanh Nhan.jpg') }}" alt="Nguyen Thi Thanh Nhan"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Thi Thanh Nhan</h3>
@@ -261,7 +253,7 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Publicity Chairs</h2>
         <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Pham Ngoc Tuyen"
+            <img src="{{ Storage::url('committees/6. Phạm Ngọc Tuyển.jpg') }}" alt="Pham Ngoc Tuyen"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Pham Ngoc Tuyen</h3>
@@ -304,7 +296,7 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Organizing Chairs</h2>
         <div class="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Thai The Hung"
+            <img src="{{ Storage::url('committees/8. Thái Thế Hùng.jpg') }}" alt="Thai The Hung"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Thai The Hung</h3>
@@ -312,7 +304,7 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Nguyen Vinh An"
+            <img src="{{ Storage::url('committees/9. Nguyễn Vĩnh An.jpg') }}" alt="Nguyen Vinh An"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Vinh An</h3>
@@ -320,7 +312,7 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Nguyen Thu Ha"
+            <img src="{{ Storage::url('committees/12. Nguyễn Thu Hà.jpg') }}" alt="Nguyen Thu Ha"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Thu Ha</h3>
@@ -328,7 +320,7 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Phan Thi Yen"
+            <img src="{{ Storage::url('committees/10. Phan Thị Yến.jpg') }}" alt="Phan Thi Yen"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Phan Thi Yen</h3>
@@ -336,7 +328,7 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 aspect-[3/4] flex flex-col">
-            <img src="https://cdn.vectorstock.com/i/1000v/44/01/default-avatar-photo-placeholder-icon-grey-vector-38594401.jpg" alt="Tran Thi Thu Trang"
+            <img src="{{ Storage::url('committees/11. Trần Thị Thu Trang.jpg') }}" alt="Tran Thi Thu Trang"
               class="w-full h-full mx-auto mb-4 object-cover">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Tran Thi Thu Trang</h3>

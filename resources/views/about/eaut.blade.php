@@ -20,7 +20,17 @@
           cutting-edge research, and experience one of Southeast Asia’s most dynamic academic and cultural destinations.
         </p>
 
-        <h2 class="text-2xl font-bold text-gray-900 mb-4 mt-8">EAUT's Library</h2>
+        <h2 class="text-2xl font-bold text-gray-900 mb-4 mt-8">EAUT Photo Gallery</h2>
+        <div class="fixed top-0 left-0 w-full h-full bg-black/50 z-50 hidden" id="photo-gallery" onclick="togglePhotoGallery()">
+          <div class="w-full h-full flex items-center justify-center">
+            <div class="w-full h-full flex items-center justify-center">
+              <img id="photo-gallery-image" src="" alt="EAUT's Library Photo" class="w-[80vw] h-auto max-h-[80vh] object-contain">
+              <button class="absolute top-4 right-4 text-white text-2xl cursor-pointer">
+                <span class="material-symbols-outlined">close</span>
+              </button>
+            </div>
+          </div>
+        </div>
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-16">
           @php
             $images = [
@@ -48,11 +58,17 @@
             ];
           @endphp
           @foreach ($images as $image)
-            <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200">
+            <div class="rounded-xl overflow-hidden shadow-lg border border-gray-200 cursor-pointer" onclick="togglePhotoGallery('{{ Storage::url('about_eaut/' . $image) }}')">
               <img src="{{ Storage::url('about_eaut/' . $image) }}" alt="EAUT's Library Photo" class="w-full h-full object-cover">
             </div>
           @endforeach
       </div>
     </div>
   </section>
+  <script>
+    function togglePhotoGallery(image) {
+      document.getElementById('photo-gallery').classList.toggle('hidden');
+      document.getElementById('photo-gallery-image').src = image;
+    }
+  </script>
 @endsection
