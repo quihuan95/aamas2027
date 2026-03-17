@@ -90,6 +90,17 @@ Route::prefix('travel')->name('travel.')->group(function () {
     })->name('accommodation');
 });
 
+// Registration Routes
+Route::prefix('registration')->name('registration.')->group(function () {
+    Route::get('/fees', function () {
+        return view('registration.fees');
+    })->name('fees');
+    
+    Route::get('/register', function () {
+        return view('registration.register');
+    })->name('register');
+});
+
 // Gallery Routes
 Route::prefix('gallery')->name('gallery.')->group(function () {
     Route::get('/photos', function () {

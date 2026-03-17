@@ -9,7 +9,9 @@
     --font-sans: 'Space Grotesk', 'Noto Sans', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Space Grotesk', sans-serif;
     --font-body: 'Noto Sans', sans-serif;
-    
+
+    --max-width-8xl: 96rem;
+
     --color-primary: #9b0107;
     --color-primary-dark: #77060b;
     --color-background-light: #ffffff;

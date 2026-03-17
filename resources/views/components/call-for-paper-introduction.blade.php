@@ -1,16 +1,16 @@
 <div class="prose prose-lg max-w-none text-justify">
   <p class="text-gray-600 leading-relaxed mb-6">
-    The International Conference on Data Science, Artificial Intelligence and Applications (ICDSAIA 2026) is the 2nd conference organized by the University of Salford and East
-    Asia University of Technology from 09-10 December 2026 in Hanoi, Vietnam. This conference aims to provide a platform and opportunity to explore new ideas and share and
-    exchange knowledge to solve unsolved issues and open challenges related to academics and industry. Therefore, the ICDSAIA 2026 invites researchers, practitioners, and
-    industry leaders to submit papers for presentation at this premier event, focusing on the latest developments, challenges, and breakthroughs in Data Science and Artificial
-    Intelligence.
+    The International Conference on Data Science, Artificial Intelligence and Applications (ICDSAIA 2026) is the second edition jointly organized by the University of Salford and
+    East Asia University of Technology, taking place on 09–10 December 2026 in Hanoi, Vietnam. The conference provides a premier forum for researchers, practitioners, and industry
+    leaders to exchange ideas, address challenges, and share advances in Data Science and Artificial Intelligence.
   </p>
-  <p class="text-gray-600 leading-relaxed">
-    The first international conference on Data Science, Artificial Intelligence and Applications was organized successfully in Dhaka, Bangladesh, in 2025. It attracted more
-    than 500 participants from across the world and disciplines, including industries in health care and computer vision, and around 200 paper submissions. The selected
-    high-quality papers (around 40% of accepted papers) were accepted for publication in a special issue of Springer Nature Computer Science (SNCS) and Artificial Intelligence
-    and Applications (AIA), which are Scopus-indexed journals.
+  <p class="text-gray-600 leading-relaxed mb-6">
+    Following the success of ICDSAIA 2025 - with over 500 international participants and nearly 200 submissions - ICDSAIA 2026 continues to invite high-quality paper submissions on
+    cutting-edge research and applications.
   </p>
+  <div class="text-gray-600 leading-relaxed space-y-2">
+    <div class="bg-primary/5 px-2 py-1 rounded-md inline-block"> <span class="font-bold">Date:</span> 09 - 10 December 2026</div>
+  </br>
+    <div class="bg-primary/5 px-2 py-1 rounded-md inline-block"> <span class="font-bold">Location:</span> Hanoi, Vietnam</div>
+  </div>
 </div>
-
