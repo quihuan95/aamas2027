@@ -363,7 +363,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Olayinka Adeboye</h3>
-              <p class="text-sm text-gray-600">---</p>
+              <p class="text-sm text-gray-600">UK</p>
             </div>
           </div>
         </div>
