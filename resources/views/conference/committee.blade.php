@@ -345,6 +345,29 @@
           </div>
         </div>
       </div>
+
+      <!-- Technical Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Technical Chairs</h2>
+        <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
+            <img src="{{ Storage::url('committees/Nguyen Viet Hung.png') }}" alt="Nguyen Viet Hung"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Nguyen Viet Hung</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
+            <img src="{{ Storage::url('committees/Olayinka Adeboye.png') }}" alt="Olayinka Adeboye"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Olayinka Adeboye</h3>
+              <p class="text-sm text-gray-600">---</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 @endsection
