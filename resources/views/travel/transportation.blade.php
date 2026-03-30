@@ -51,10 +51,10 @@
                 <div class="font-bold">Rate</div>
               </div>
               <div class="col-span-6 lg:col-span-3 bg-white flex flex-col items-center justify-center text-center py-3">
-                <div class="font-bold">VND 500.000+/car/way</div>
+                <div class="font-bold text-red-600">VND 600,000+/car/way</div>
               </div>
               <div class="col-span-9 lg:col-span-2 bg-white flex flex-col items-center justify-center text-center py-3">
-                <div class="font-bold underline text-primary"><a target="blank" href="https://vi.bookandpay.vn/book-transport/77">BOOK NOW</a></div>
+                <a class="font-bold text-blue-600 underline hover:text-blue-800" target="_blank" rel="noopener noreferrer" href="https://vi.bookandpay.vn/book-transport/77">BOOK NOW</a>
               </div>
             </div>
             <div class="grid grid-cols-9 gap-[1px]">
@@ -69,10 +69,10 @@
                 <div class="font-bold">Rate</div>
               </div>
               <div class="col-span-6 lg:col-span-3 bg-white flex flex-col items-center justify-center text-center py-3">
-                <div class="font-bold">VND 600.000+/car/way</div>
+                <div class="font-bold text-red-600">VND 700,000+/car/way</div>
               </div>
               <div class="col-span-9 lg:col-span-2 bg-white flex flex-col items-center justify-center text-center py-3">
-                <div class="font-bold underline text-primary"><a target="blank" href="https://vi.bookandpay.vn/book-transport/78">BOOK NOW</a></div>
+                <a class="font-bold text-blue-600 underline hover:text-blue-800" target="_blank" rel="noopener noreferrer" href="https://vi.bookandpay.vn/book-transport/78">BOOK NOW</a>
               </div>
             </div>
             <div class="grid grid-cols-9 gap-[1px]">
@@ -87,10 +87,10 @@
                 <div class="font-bold">Rate</div>
               </div>
               <div class="col-span-6 lg:col-span-3 bg-white flex flex-col items-center justify-center text-center py-3">
-                <div class="font-bold">VND 1.000.000+/car/way</div>
+                <div class="font-bold text-red-600">VND 1,100,000+/car/way</div>
               </div>
               <div class="col-span-9 lg:col-span-2 bg-white flex flex-col items-center justify-center text-center py-3">
-                <div class="font-bold underline text-primary"><a target="blank" href="https://vi.bookandpay.vn/book-transport/79">BOOK NOW</a></div>
+                <a class="font-bold text-blue-600 underline hover:text-blue-800" target="_blank" rel="noopener noreferrer" href="https://vi.bookandpay.vn/book-transport/79">BOOK NOW</a>
               </div>
             </div>
             <div class="grid grid-cols-9 gap-[1px]">
@@ -105,16 +105,16 @@
                 <div class="font-bold">Rate</div>
               </div>
               <div class="col-span-6 lg:col-span-3 bg-white flex flex-col items-center justify-center text-center py-3">
-                <div class="font-bold">VND 1.500.000+/car/way</div>
+                <div class="font-bold text-red-600">VND 1,600,000+/car/way</div>
               </div>
               <div class="col-span-9 lg:col-span-2 bg-white flex flex-col items-center justify-center text-center py-3">
-                <div class="font-bold underline text-primary"><a target="blank" href="https://vi.bookandpay.vn/book-transport/80">BOOK NOW</a></div>
+                <a class="font-bold text-blue-600 underline hover:text-blue-800" target="_blank" rel="noopener noreferrer" href="https://vi.bookandpay.vn/book-transport/80">BOOK NOW</a>
               </div>
             </div>
           </div>
         </div>
-        <div class="text-end italic font-light">
-          Rate excludes 8% VAT
+        <div class="text-end italic font-light text-gray-600 mt-2">
+          Rate excludes 10% VAT
         </div>
       </div>
     </div>
