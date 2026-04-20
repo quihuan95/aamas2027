@@ -17,7 +17,7 @@
       [
         'image' => 'Yasushi Yagi.jpg',
         'imageAlt' => 'Prof. Yasushi Yagi',
-        'name' => 'Wataru Oyama',
+        'name' => 'Prof. Yasushi Yagi',
         'affiliation' => 'Professor of Computer Science, Osaka University',
         'topic' => 'will be updated',
         'biography' => 'Prof. Yasushi Yagi is a Professor in the Department of Intelligent Media at the Institute of Scientific and Industrial Research, Osaka University, Japan. He received his B.Eng., M.Eng., and D.Eng. in Control Engineering from Osaka University. His research interests include computer vision, pattern recognition, image media, and intelligent systems. Over the course of his distinguished career, he has held academic and research positions at Osaka University, Mitsubishi Electric Corporation, and the University of Oxford, and has served in important roles for many leading international conferences and journals in computer vision and related fields. He is also the recipient of the 53rd Best Paper Award from the Institute of Electronics, Information and Communication Engineers.'
