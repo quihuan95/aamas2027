@@ -43,7 +43,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">2,504,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">2,350,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/88?num=1" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -51,7 +51,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">2,504,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">2,350,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/88?num=2" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -59,7 +59,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">3,000,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">2,750,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/88?num=3" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -67,7 +67,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">3,473,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">3,000,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/88?num=4" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -75,7 +75,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">3,473,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">3,000,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/88?num=5" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
               </tbody>
@@ -107,7 +107,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">5,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">4,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/89?num=1" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -115,7 +115,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">5,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">5,000,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/89?num=2" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -123,7 +123,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">5,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">5,000,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/89?num=3" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -131,7 +131,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">6,000,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">5,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/89?num=4" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -139,7 +139,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">6,000,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">5,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/89?num=5" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
               </tbody>
@@ -171,7 +171,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">5,105,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">4,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/90?num=1" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -179,7 +179,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">5,105,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">4,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/90?num=2" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -187,7 +187,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">5,105,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">4,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/90?num=3" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -195,7 +195,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">6,422,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">5,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/90?num=4" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -203,7 +203,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">5,730,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">5,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/90?num=5" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
               </tbody>
@@ -235,7 +235,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">1,967,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">1,900,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/91?num=1" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -243,7 +243,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">2,186,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">1,950,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/91?num=2" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -251,7 +251,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">2,392,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">2,150,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/91?num=3" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -259,7 +259,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">2,151,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">2,000,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/91?num=4" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -267,7 +267,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">2,392,000++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">2,250,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/91?num=5" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
               </tbody>
@@ -298,7 +298,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">3,264,996++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">3,000,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/92?num=1" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -306,7 +306,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">3,672,996++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">3,300,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/92?num=2" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
                 <tr class="border-t border-gray-200">
@@ -314,7 +314,7 @@
                   <td class="px-4 py-3 border !border-primary/10 border-solid">3,672,996++ VND/room/night</td>
                   <td class="px-4 py-3 border font-bold !border-primary/10 border-solid">3,500,000++ VND/room/night</td>
                   <td class="px-4 py-3 border !border-primary/10 border-solid">
-                    <div class="font-bold underline text-[#0056b3]"><a href="#" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
+                    <div class="font-bold underline text-[#0056b3]"><a href="https://vi.bookandpay.vn/book-hotels/92?num=3" target="_blank" rel="noopener noreferrer">BOOK NOW</a></div>
                   </td>
                 </tr>
               </tbody>
