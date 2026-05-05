@@ -10,7 +10,9 @@
         <span class="material-symbols-outlined text-5xl text-primary mb-4">edit_calendar</span>
         <h2 class="text-2xl font-bold text-gray-900 mb-2">Delegate Registration</h2>
         <p class="text-gray-600 leading-relaxed">
-          Online registration for delegates will be available here soon. Please check back later or refer to the <a href="{{ route('registration.fees') }}" class="text-primary hover:text-primary-dark font-medium">Registration Fees</a> page for current information.
+          Online registration for delegates will be available here soon. Please check back later or refer to the <a
+            href="{{ route('registration.fees') }}" class="text-primary hover:text-primary-dark font-medium">Registration
+            Fees</a> page for current information.
         </p>
       </div>
     </div>
