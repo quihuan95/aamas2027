@@ -10,25 +10,29 @@
         The registration fees for ICDSAIA 2026 are as follows:
       </p>
 
-      <div class="overflow-x-auto rounded-lg border border-gray-200 mb-6">
+      <div class="overflow-x-auto border border-gray-200 mb-6">
         <table class="min-w-full divide-y divide-gray-200 text-gray-600">
           <thead class="bg-primary/5">
             <tr>
               <th scope="col" class="px-4 py-3 text-left text-sm font-semibold text-gray-900">Registration Category</th>
+              <th scope="col" class="px-4 py-3 text-left text-sm font-semibold text-gray-900">Deadline</th>
               <th scope="col" class="px-4 py-3 text-left text-sm font-semibold text-gray-900">Fee</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-gray-200 bg-white">
             <tr>
               <td class="px-4 py-3 font-medium text-gray-900">Early Bird Registration</td>
+              <td class="px-4 py-3">15/09 - 22/09/2026</td>
               <td class="px-4 py-3">230 USD</td>
             </tr>
             <tr>
               <td class="px-4 py-3 font-medium text-gray-900">Regular Registration</td>
+              <td class="px-4 py-3">22/09 - 30/09/2026</td>
               <td class="px-4 py-3">250 USD</td>
             </tr>
             <tr>
               <td class="px-4 py-3 font-medium text-gray-900">Late Registration</td>
+              <td class="px-4 py-3">01/10 - 10/10/2026</td>
               <td class="px-4 py-3">270 USD</td>
             </tr>
           </tbody>
