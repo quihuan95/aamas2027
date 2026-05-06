@@ -325,7 +325,7 @@
         <div class="bg-green-100 text-gray-900 px-6 py-4">
           <h3 class="font-bold uppercase mb-2">Useful information</h3>
           <ul class="pl-4 space-y-1 text-sm">
-            <li class="list-disc">All the rates above include breakfast, in-room Wi-Fi, two bottles of mineral water per room per day, and complimentary access to the gym and pool (if any). A 5% service charge and 8% VAT are not included.</li>
+            <li class="list-disc">All the rates above include breakfast, in-room Wi-Fi, two bottles of mineral water per room per day, and complimentary access to the gym and pool (if any). A 5% service charge and 10% VAT are not included.</li>
             <li class="list-disc">
               For urgent help with booking issues or additional directions, please feel free to contact Ms. Lee at:<br>
               Mobile/WhatsApp: +84 328 300 616 | Email: <a href="mailto:dh.qt1@hoabinh-group.com" class="text-blue-600 underline">dh.qt1@hoabinh-group.com</a>
