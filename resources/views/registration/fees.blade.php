@@ -15,7 +15,7 @@
           <thead class="bg-primary/5">
             <tr>
               <th scope="col" class="px-4 py-3 text-left text-sm font-semibold text-gray-900">Registration Category</th>
-              <th scope="col" class="px-4 py-3 text-left text-sm font-semibold text-gray-900">Deadline</th>
+              <th scope="col" class="px-4 py-3 text-left text-sm font-semibold text-gray-900">Dates</th>
               <th scope="col" class="px-4 py-3 text-left text-sm font-semibold text-gray-900">Fee</th>
             </tr>
           </thead>
