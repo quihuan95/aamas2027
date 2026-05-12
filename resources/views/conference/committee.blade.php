@@ -405,10 +405,10 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Le_Nhu_Quynh.png') }}" alt="Le Nhu Quynh"
+            <img src="{{ Storage::url('committees/Le_Nhu_Quynh.png') }}" alt="Luc Nhu Quynh"
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Le Nhu Quynh</h3>
+              <h3 class="font-bold text-gray-900 mb-1">Luc Nhu Quynh</h3>
               <p class="text-sm text-gray-600">Vietnam</p>
             </div>
           </div>
