@@ -23,8 +23,8 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Annalu Waller.jpg') }}" alt="Annalu Waller" 
-            class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Annalu Waller.jpg') }}" alt="Annalu Waller"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Annalu Waller</h3>
               <p class="text-sm text-gray-600">UK</p>
@@ -38,7 +38,8 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">General Chairs</h2>
         <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Prof. Mo Saraee.jpg') }}" alt="Mo Saraee" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Prof. Mo Saraee.jpg') }}" alt="Mo Saraee"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Mo Saraee</h3>
               <p class="text-sm text-gray-600">UK</p>
@@ -53,21 +54,24 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/India - Umapada Pal.jpg') }}" alt="Umapada Pal" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/India - Umapada Pal.jpg') }}" alt="Umapada Pal"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Umapada Pal</h3>
               <p class="text-sm text-gray-600">India</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Australia - Prof. Michael Blumenstein.jpg') }}" alt="Michael Blumenstein" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/Australia - Prof. Michael Blumenstein.jpg') }}"
+              alt="Michael Blumenstein" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Michael Blumenstein</h3>
               <p class="text-sm text-gray-600">Australia</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Bangladesh - Rajeh Palit.jpg') }}" alt="Rajesh Palit" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/Bangladesh - Rajeh Palit.jpg') }}" alt="Rajesh Palit"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Rajesh Palit</h3>
               <p class="text-sm text-gray-600">Bangladesh</p>
@@ -81,7 +85,8 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Program Chairs</h2>
         <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Shivakumara Palaiahnakote.jpeg') }}" alt="Shivakumara Palaiahnakote" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Shivakumara Palaiahnakote.jpeg') }}"
+              alt="Shivakumara Palaiahnakote" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Shivakumara Palaiahnakote</h3>
               <p class="text-sm text-gray-600">UK</p>
@@ -96,14 +101,16 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Angelo Cangelosi_University of Manchester.jpg') }}" alt="Angelo Cangelosi" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Angelo Cangelosi_University of Manchester.jpg') }}"
+              alt="Angelo Cangelosi" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Angelo Cangelosi</h3>
               <p class="text-sm text-gray-600">UK</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/USA - Dr. Pradeep K. Atrey.jpg') }}" alt="Pradeep K. Atrey" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/USA - Dr. Pradeep K. Atrey.jpg') }}" alt="Pradeep K. Atrey"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Pradeep K. Atrey</h3>
               <p class="text-sm text-gray-600">USA</p>
@@ -117,28 +124,32 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Workshop Chairs</h2>
         <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - azaded mohammadi.jpg') }}" alt="Azadeh Mohammadi" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - azaded mohammadi.jpg') }}" alt="Azadeh Mohammadi"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Azadeh Mohammadi</h3>
               <p class="text-sm text-gray-600">UK</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Taha Mansouri.jpeg') }}" alt="Taha Mansouri" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Taha Mansouri.jpeg') }}" alt="Taha Mansouri"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Taha Mansouri</h3>
               <p class="text-sm text-gray-600">UK</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/China - Tong Lu.jpeg') }}" alt="Tong Lu" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/China - Tong Lu.jpeg') }}" alt="Tong Lu"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Tong Lu</h3>
               <p class="text-sm text-gray-600">China</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Bangladesh - Mohammad Rashedur Rahman.jpg') }}" alt="Mohammad Rashedur Rahman" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/Bangladesh - Mohammad Rashedur Rahman.jpg') }}"
+              alt="Mohammad Rashedur Rahman" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Mohammad Rashedur Rahman</h3>
               <p class="text-sm text-gray-600">Bangladesh</p>
@@ -168,28 +179,32 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Award Chairs</h2>
         <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Haomin Yu.jpg') }}" alt="Haomin Yu" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Haomin Yu.jpg') }}" alt="Haomin Yu"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Haomin Yu</h3>
               <p class="text-sm text-gray-600">UK</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Georgios A Dafolulas.jpg') }}" alt="Georgios A. Dafoulas" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Georgios A Dafolulas.jpg') }}" alt="Georgios A. Dafoulas"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Georgios A. Dafoulas</h3>
               <p class="text-sm text-gray-600">UK</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Iran - Behrouz Shahgholi.jpg') }}" alt="Behrouz Shahgholi" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/Iran - Behrouz Shahgholi.jpg') }}" alt="Behrouz Shahgholi"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Behrouz Shahgholi</h3>
               <p class="text-sm text-gray-600">Iran</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Bangladesh - Kaushik Deb.jpg') }}" alt="Kaushik Deb" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/Bangladesh - Kaushik Deb.jpg') }}" alt="Kaushik Deb"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Kaushik Deb</h3>
               <p class="text-sm text-gray-600">Bangladesh</p>
@@ -203,14 +218,16 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Finance Chairs</h2>
         <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Maybin Muyeba.jpeg') }}" alt="Maybin Muyeba" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Maybin Muyeba.jpeg') }}" alt="Maybin Muyeba"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Maybin Muyeba</h3>
               <p class="text-sm text-gray-600">UK</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Nathan Topping.jpg') }}" alt="Nathan Topping" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Nathan Topping.jpg') }}" alt="Nathan Topping"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nathan Topping</h3>
               <p class="text-sm text-gray-600">UK</p>
@@ -232,7 +249,8 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Dr. Muhammad Hammad Salee.jpg') }}" alt="Muhammad Hammad Saleem" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Dr. Muhammad Hammad Salee.jpg') }}" alt="Muhammad Hammad Saleem"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Muhammad Hammad Saleem</h3>
               <p class="text-sm text-gray-600">UK</p>
@@ -262,28 +280,32 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/UK - Henry Senior.jpg') }}" alt="Henry Senior" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/UK - Henry Senior.jpg') }}" alt="Henry Senior"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Henry Senior</h3>
               <p class="text-sm text-gray-600">UK</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Singapore - Dr. Shijian.jpg') }}" alt="Shijian" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/Singapore - Dr. Shijian.jpg') }}" alt="Shijian"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Shijian</h3>
               <p class="text-sm text-gray-600">Singapore</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Canada - Dr. Saqib Hakak.jpg') }}" alt="Saqib Hakak" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/Canada - Dr. Saqib Hakak.jpg') }}" alt="Saqib Hakak"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Saqib Hakak</h3>
               <p class="text-sm text-gray-600">Canada</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Bahrain - Rowani Odum.jpg') }}" alt="Rowani Odum" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/Bahrain - Rowani Odum.jpg') }}" alt="Rowani Odum"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Rowani Odum</h3>
               <p class="text-sm text-gray-600">Bahrain</p>
@@ -337,7 +359,8 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Dr. Kaveh Kiani, UK.jpg') }}" alt="Kaveh Kiani" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <img src="{{ Storage::url('committees/Dr. Kaveh Kiani, UK.jpg') }}" alt="Kaveh Kiani"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Kaveh Kiani</h3>
               <p class="text-sm text-gray-600">UK</p>
@@ -364,6 +387,61 @@
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Olayinka Adeboye</h3>
               <p class="text-sm text-gray-600">UK</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Track Chairs -->
+      <div class="mb-16">
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Track Chairs</h2>
+        <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
+            <img src="{{ Storage::url('committees/Nguyen_Huu_Phat.png') }}" alt="Nguyen Huu Phat"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Nguyen Huu Phat</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
+            <img src="{{ Storage::url('committees/Le_Nhu_Quynh.png') }}" alt="Le Nhu Quynh"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Le Nhu Quynh</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
+            <img src="{{ Storage::url('committees/Bui_Ngoc_Dung.png') }}" alt="Bui Ngoc Dung"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Bui Ngoc Dung</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
+            <img src="{{ Storage::url('committees/Nguyen_Hai_Anh.png') }}" alt="Nguyen Hai Anh"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Nguyen Hai Anh</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
+            <img src="{{ Storage::url('committees/Le_Tung_Cuong.png') }}" alt="Le Tung Cuong"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Le Tung Cuong</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
+            </div>
+          </div>
+          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
+            <img src="{{ Storage::url('committees/Truong_Cong_Doan.png') }}" alt="Truong Cong Doan"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
+            <div class="flex flex-col justify-center">
+              <h3 class="font-bold text-gray-900 mb-1">Truong Cong Doan</h3>
+              <p class="text-sm text-gray-600">Vietnam</p>
             </div>
           </div>
         </div>
