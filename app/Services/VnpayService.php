@@ -49,7 +49,11 @@ class VnpayService
         ];
 
         if ($bankCode !== null && $bankCode !== '') {
-            $inputData['vnp_BankCode'] = $bankCode;
+            $vnpBankCode = $this->resolveVnpBankCode($bankCode);
+
+            if ($vnpBankCode !== null && $vnpBankCode !== '') {
+                $inputData['vnp_BankCode'] = $vnpBankCode;
+            }
         }
 
         return $this->appendSecureHash(config('vnpay.payment_url'), $inputData);
@@ -220,5 +224,16 @@ class VnpayService
         $secureHash = hash_hmac('sha512', $hashData, config('vnpay.hash_secret'));
 
         return rtrim($baseUrl, '?').'?'.$query.'vnp_SecureHash='.$secureHash;
+    }
+
+    private function resolveVnpBankCode(string $bankCode): ?string
+    {
+        $mapped = config('vnpay.payment_type_bank_codes.'.$bankCode);
+
+        if (array_key_exists($bankCode, config('vnpay.payment_type_bank_codes', []))) {
+            return $mapped;
+        }
+
+        return $bankCode;
     }
 }

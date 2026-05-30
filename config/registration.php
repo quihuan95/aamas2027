@@ -8,7 +8,7 @@ return [
     'dietary_requirements' => ['None', 'Halal', 'Vegetarian', 'Other'],
 
     'vnpay_bank_codes' => [
-        'VNPAYQR' => 'VNPAY QR (mobile apps supporting VNPAY-QR)',
+        'VNPAYQR' => 'VNPAY QR — on the next page, choose “Payment app supporting VNPAY-QR”',
         'VNBANK' => 'Domestic ATM / bank account',
         'INTCARD' => 'International credit / debit card',
     ],
