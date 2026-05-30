@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\RegistrationPaymentController;
+use App\Http\Controllers\VnpayCallbackController;
 use Illuminate\Support\Facades\Route;
 
 // Home
@@ -95,10 +97,23 @@ Route::prefix('registration')->name('registration.')->group(function () {
     Route::get('/fees', function () {
         return view('registration.fees');
     })->name('fees');
-    
-    Route::get('/register', function () {
-        return view('registration.register');
-    })->name('register');
+
+    Route::get('/register', fn () => redirect()->route('registration.payment.create'))->name('register');
+
+    Route::prefix('payment')->name('payment.')->group(function () {
+        Route::get('/', [RegistrationPaymentController::class, 'create'])->name('create');
+        Route::post('/', [RegistrationPaymentController::class, 'store'])->name('store');
+        Route::get('/check', [RegistrationPaymentController::class, 'checkForm'])->name('check');
+        Route::post('/check', [RegistrationPaymentController::class, 'check'])->name('check.submit');
+        Route::get('/status/{registration}', [RegistrationPaymentController::class, 'status'])->name('status');
+        Route::get('/status/{registration}/auto-check', [RegistrationPaymentController::class, 'autoCheck'])->name('status.auto-check');
+    });
+});
+
+// VNPAY callbacks (public URLs configured in VNPAY merchant portal)
+Route::prefix('payment/vnpay')->name('payment.vnpay.')->group(function () {
+    Route::get('/return', [VnpayCallbackController::class, 'return'])->name('return');
+    Route::get('/ipn', [VnpayCallbackController::class, 'ipn'])->name('ipn');
 });
 
 // Gallery Routes

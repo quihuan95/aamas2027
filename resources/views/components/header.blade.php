@@ -70,7 +70,8 @@
             class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
             <div class="py-2">
               <a href="{{ route('registration.fees') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Registration Fees</a>
-              <a href="{{ route('registration.register') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Register (Delegates)</a>
+              <a href="{{ route('registration.payment.create') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Register (Delegates)</a>
+              <a href="{{ route('registration.payment.check') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Check Payment Status</a>
             </div>
           </div>
         </div>
