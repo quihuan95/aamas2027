@@ -17,7 +17,7 @@
 
       @if ($registration)
         @if ($registration->status->value === 'paid')
-          <h1 class="text-3xl font-bold text-green-800 mb-4 uppercase">Thank you, your payment has been processed successfully</h1>
+          <h1 class="text-3xl font-bold mb-4 uppercase">Thank you, your payment has been processed successfully</h1>
           <p class="text-gray-700 mb-6">
             You will be receiving an email shortly to confirm the transaction. Please check your Spam to ensure you will receive your Receipt.
             If you require additional assistance, please contact us at
