@@ -147,7 +147,10 @@
           <tbody class="divide-y divide-gray-200 bg-white">
             <tr>
               <td class="px-4 py-3 font-medium text-gray-900">Submission Deadline</td>
-              <td class="px-4 py-3">15 June 2026</td>
+              <td class="px-4 py-3">
+                <span class="line-through text-gray-400">15 June 2026</span>
+                <span class="ml-2 text-gray-900">— Extend to 10 July 2026</span>
+              </td>
             </tr>
             <tr>
               <td class="px-4 py-3 font-medium text-gray-900">Notification of Acceptance</td>
