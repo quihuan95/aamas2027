@@ -19,7 +19,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Dinh Van Thanh</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -27,7 +27,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Annalu Waller</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
         </div>
@@ -42,7 +42,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Mo Saraee</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -50,7 +50,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Dinh Van Thanh</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -58,7 +58,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Umapada Pal</h3>
-              <p class="text-sm text-gray-600">India</p>
+              <p class="text-sm text-gray-600">Indian Statistical Institute (India)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -66,7 +66,7 @@
               alt="Michael Blumenstein" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Michael Blumenstein</h3>
-              <p class="text-sm text-gray-600">Australia</p>
+              <p class="text-sm text-gray-600">University of Technology Sydney, UTS (Australia)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -74,7 +74,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Rajesh Palit</h3>
-              <p class="text-sm text-gray-600">Bangladesh</p>
+              <p class="text-sm text-gray-600">North South University (Bangladesh)</p>
             </div>
           </div>
         </div>
@@ -89,7 +89,7 @@
               alt="Shivakumara Palaiahnakote" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Shivakumara Palaiahnakote</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -97,7 +97,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Nam Hoang</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -105,7 +105,7 @@
               alt="Angelo Cangelosi" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Angelo Cangelosi</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -113,7 +113,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Pradeep K. Atrey</h3>
-              <p class="text-sm text-gray-600">USA</p>
+              <p class="text-sm text-gray-600">University at Albany, State University of New York (USA)</p>
             </div>
           </div>
         </div>
@@ -128,7 +128,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Azadeh Mohammadi</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -136,7 +136,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Taha Mansouri</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -144,7 +144,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Tong Lu</h3>
-              <p class="text-sm text-gray-600">China</p>
+              <p class="text-sm text-gray-600">Nanjing University (China)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -152,7 +152,7 @@
               alt="Mohammad Rashedur Rahman" class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Mohammad Rashedur Rahman</h3>
-              <p class="text-sm text-gray-600">Bangladesh</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -160,7 +160,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Le Trung Thuc</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -168,7 +168,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Le Duc Huy</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
         </div>
@@ -183,7 +183,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Haomin Yu</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -191,7 +191,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Georgios A. Dafoulas</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">Middlesex University (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -199,7 +199,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Behrouz Shahgholi</h3>
-              <p class="text-sm text-gray-600">Iran</p>
+              <p class="text-sm text-gray-600">University of Isfahan, Isfahan (Iran)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -207,7 +207,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Kaushik Deb</h3>
-              <p class="text-sm text-gray-600">Bangladesh</p>
+              <p class="text-sm text-gray-600">Chittagong University of Engineering and Technology (Bangladesh)</p>
             </div>
           </div>
         </div>
@@ -222,7 +222,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Maybin Muyeba</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -230,7 +230,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nathan Topping</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
         </div>
@@ -245,7 +245,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Thi Thanh Nhan</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -253,7 +253,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Muhammad Hammad Saleem</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -261,7 +261,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Wataru Oyama</h3>
-              <p class="text-sm text-gray-600">Japan</p>
+              <p class="text-sm text-gray-600">Tokyo Denki University (Japan)</p>
             </div>
           </div>
         </div>
@@ -276,7 +276,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Pham Ngoc Tuyen</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -284,7 +284,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Henry Senior</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -292,7 +292,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Shijian</h3>
-              <p class="text-sm text-gray-600">Singapore</p>
+              <p class="text-sm text-gray-600">Nanyang Technological University (Singapore)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -300,7 +300,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Saqib Hakak</h3>
-              <p class="text-sm text-gray-600">Canada</p>
+              <p class="text-sm text-gray-600">University of New Brunswick (UNB) (Canada)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -308,7 +308,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Rowani Odum</h3>
-              <p class="text-sm text-gray-600">Bahrain</p>
+              <p class="text-sm text-gray-600">British University of Bahrain (UK)</p>
             </div>
           </div>
         </div>
@@ -323,7 +323,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Thai The Hung</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -331,7 +331,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Vinh An</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -339,7 +339,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Thu Ha</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -347,7 +347,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Phan Thi Yen</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -355,7 +355,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Tran Thi Thu Trang</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -363,7 +363,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Kaveh Kiani</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
         </div>
@@ -378,7 +378,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Viet Hung</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -386,7 +386,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Olayinka Adeboye</h3>
-              <p class="text-sm text-gray-600">UK</p>
+              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
             </div>
           </div>
         </div>
@@ -401,7 +401,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Huu Phat</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">Hanoi University of Science and Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -409,7 +409,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Luc Nhu Quynh</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">Academy of Cryptography Techniques (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -417,7 +417,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Bui Ngoc Dung</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">University of Transport and Communications (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -425,15 +425,15 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Nguyen Hai Anh</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">Institute of Information Technology, Vietnam Academy of Science and Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Le_Tung_Cuong.png') }}" alt="Tuong Le"
+            <img src="{{ Storage::url('committees/Le_Tung_Cuong.png') }}" alt="Le Cung Tuong"
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Tuong Le</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <h3 class="font-bold text-gray-900 mb-1">Le Cung Tuong</h3>
+              <p class="text-sm text-gray-600">Ho Chi Minh City University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
@@ -441,7 +441,7 @@
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Truong Cong Doan</h3>
-              <p class="text-sm text-gray-600">Vietnam</p>
+              <p class="text-sm text-gray-600">International School, Vietnam National University (Vietnam)</p>
             </div>
           </div>
         </div>
