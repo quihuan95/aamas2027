@@ -9,7 +9,7 @@
             <div
                 class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm text-center border-t-4 border-primary">
                 <div class="mb-2 text-2xl font-bold uppercase tracking-wider text-primary dateline-counter">Dateline 1</div>
-                <h3 class="text-xl font-bold text-gray-900">July 10, 2026</h3>
+                <h3 class="text-xl font-bold text-gray-900">July 30, 2026</h3>
                 <p class="mt-2 text-sm text-gray-500">Submission Deadline</p>
             </div>
             <!-- Date Card 2 -->
@@ -41,7 +41,7 @@
     const dates = [
         {
             title: 'Dateline 1',
-            date: 'July 10, 2026',
+            date: 'July 30, 2026',
             description: 'Submission Deadline'
         },
         {
