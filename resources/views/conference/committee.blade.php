@@ -369,24 +369,19 @@
         </div>
       </div>
 
-      <!-- Technical Chairs -->
+      <!-- Technical Chair -->
       <div class="mb-16">
-        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Technical Chairs</h2>
+        <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Technical Chair</h2>
         <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Nguyen Viet Hung.png') }}" alt="Nguyen Viet Hung"
-              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
-            <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Nguyen Viet Hung</h3>
-              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
+            <div class="w-full mx-auto mb-4 aspect-[4/5] bg-gray-200 flex items-center justify-center text-gray-400">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
             </div>
-          </div>
-          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Olayinka Adeboye.png') }}" alt="Olayinka Adeboye"
-              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Olayinka Adeboye</h3>
-              <p class="text-sm text-gray-600">University of Salford, Manchester (UK)</p>
+              <h3 class="font-bold text-gray-900 mb-1">Ta Quang Hung</h3>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
         </div>
@@ -397,51 +392,30 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Track Chairs</h2>
         <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Nguyen_Huu_Phat.png') }}" alt="Nguyen Huu Phat"
+            <img src="{{ Storage::url('committees/2. Nguyễn Nam Hoàng.jpg') }}" alt="Nguyen Nam Hoang"
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Nguyen Huu Phat</h3>
-              <p class="text-sm text-gray-600">Hanoi University of Science and Technology (Vietnam)</p>
+              <h3 class="font-bold text-gray-900 mb-1">Nguyen Nam Hoang</h3>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Le_Nhu_Quynh.png') }}" alt="Luc Nhu Quynh"
+            <img src="{{ Storage::url('committees/Nguyen Viet Hung.png') }}" alt="Nguyen Viet Hung"
               class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Luc Nhu Quynh</h3>
-              <p class="text-sm text-gray-600">Academy of Cryptography Techniques (Vietnam)</p>
+              <h3 class="font-bold text-gray-900 mb-1">Nguyen Viet Hung</h3>
+              <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Bui_Ngoc_Dung.png') }}" alt="Bui Ngoc Dung"
-              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
-            <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Bui Ngoc Dung</h3>
-              <p class="text-sm text-gray-600">University of Transport and Communications (Vietnam)</p>
+            <div class="w-full mx-auto mb-4 aspect-[4/5] bg-gray-200 flex items-center justify-center text-gray-400">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
             </div>
-          </div>
-          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Nguyen_Hai_Anh.png') }}" alt="Nguyen Hai Anh"
-              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Nguyen Hai Anh</h3>
-              <p class="text-sm text-gray-600">Institute of Information Technology, Vietnam Academy of Science and Technology (Vietnam)</p>
-            </div>
-          </div>
-          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Le_Tung_Cuong.png') }}" alt="Le Cung Tuong"
-              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
-            <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Le Cung Tuong</h3>
-              <p class="text-sm text-gray-600">Ho Chi Minh City University of Technology (Vietnam)</p>
-            </div>
-          </div>
-          <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <img src="{{ Storage::url('committees/Truong_Cong_Doan.png') }}" alt="Truong Cong Doan"
-              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
-            <div class="flex flex-col justify-center">
-              <h3 class="font-bold text-gray-900 mb-1">Truong Cong Doan</h3>
-              <p class="text-sm text-gray-600">International School, Vietnam National University (Vietnam)</p>
+              <h3 class="font-bold text-gray-900 mb-1">Vu Khanh Quy</h3>
+              <p class="text-sm text-gray-600">Hung Yen University of Technology and Education (Vietnam)</p>
             </div>
           </div>
         </div>
