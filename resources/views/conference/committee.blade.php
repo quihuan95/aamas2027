@@ -374,11 +374,8 @@
         <h2 class="text-2xl font-bold text-gray-900 mb-6 pb-2 border-b-2 border-primary">Technical Chair</h2>
         <div class="grid gap-6 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <div class="w-full mx-auto mb-4 aspect-[4/5] bg-gray-200 flex items-center justify-center text-gray-400">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
+            <img src="{{ Storage::url('committees/Ta Quang Hung.png') }}" alt="Ta Quang Hung"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Ta Quang Hung</h3>
               <p class="text-sm text-gray-600">East Asia University of Technology (Vietnam)</p>
@@ -408,11 +405,8 @@
             </div>
           </div>
           <div class="bg-gray-50 rounded-xl p-4 text-center border border-gray-200 flex flex-col">
-            <div class="w-full mx-auto mb-4 aspect-[4/5] bg-gray-200 flex items-center justify-center text-gray-400">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-            </div>
+            <img src="{{ Storage::url('committees/Vu Khanh Quy.png') }}" alt="Vu Khanh Quy"
+              class="w-full h-full mx-auto mb-4 object-cover aspect-[4/5]">
             <div class="flex flex-col justify-center">
               <h3 class="font-bold text-gray-900 mb-1">Vu Khanh Quy</h3>
               <p class="text-sm text-gray-600">Hung Yen University of Technology and Education (Vietnam)</p>
