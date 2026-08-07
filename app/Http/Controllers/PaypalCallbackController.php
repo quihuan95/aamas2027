@@ -97,8 +97,42 @@ class PaypalCallbackController extends Controller
                     if ($wasPending && $registration->isPaid()) {
                         $this->registrations->sendConfirmationEmail($registration);
                     }
-                } catch (\Throwable) {
-                    $message = 'Unable to confirm PayPal payment. Please contact support if money was deducted.';
+
+                    // Capture did not complete (e.g. insufficient funds) — mark Failed.
+                    // User cannot reuse this registration; they must submit a new one.
+                    if ($this->shouldMarkPaypalAttemptFailed($registration)) {
+                        $registration = $this->registrations->markAsFailed(
+                            $registration,
+                            $registration->vnp_transaction_status ?: 'CAPTURE_INCOMPLETE',
+                        );
+                    }
+                } catch (\Throwable $e) {
+                    report($e);
+
+                    // Capture API failed — sync from PayPal; if still not paid, mark Failed.
+                    try {
+                        if ($registration->isPending()) {
+                            $registration = $this->paypal->syncRegistrationFromPaypal($registration, $orderId);
+                        }
+
+                        if ($wasPending && $registration->isPaid()) {
+                            $this->registrations->sendConfirmationEmail($registration);
+                            $message = null;
+                        } elseif ($registration->isPaid() || $registration->status === RegistrationStatus::Cancelled) {
+                            $message = null;
+                        } elseif ($this->shouldMarkPaypalAttemptFailed($registration)) {
+                            $reason = $registration->vnp_transaction_status ?: 'CAPTURE_FAILED';
+                            $registration = $this->registrations->markAsFailed($registration, $reason);
+                            $message = 'Your PayPal payment was unsuccessful. Please register again to retry. Contact support if money was deducted.';
+                        } else {
+                            $message = 'Unable to confirm PayPal payment yet. Please contact support if money was deducted.';
+                        }
+                    } catch (\Throwable $syncError) {
+                        report($syncError);
+                        $registration = $this->registrations->markAsFailed($registration, 'CAPTURE_FAILED');
+                        $message = 'Your PayPal payment was unsuccessful. Please register again to retry. Contact support if money was deducted.';
+                    }
+
                     $registration = $registration->fresh();
                 }
             }
@@ -153,5 +187,21 @@ class PaypalCallbackController extends Controller
         }
 
         return null;
+    }
+
+    /**
+     * Pending PayPal attempts that are not still awaiting processor confirmation
+     * should be closed as Failed so the user registers a new submission.
+     */
+    private function shouldMarkPaypalAttemptFailed(?Registration $registration): bool
+    {
+        if (! $registration?->isPending()) {
+            return false;
+        }
+
+        $paypalStatus = strtoupper((string) $registration->vnp_transaction_status);
+
+        // Rare: capture accepted but still processing — keep Pending for admin follow-up.
+        return $paypalStatus !== 'PENDING';
     }
 }

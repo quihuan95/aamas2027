@@ -198,10 +198,16 @@ class RegistrationService
         return $registration;
     }
 
-    public function markAsFailed(Registration $registration): Registration
+    public function markAsFailed(Registration $registration, ?string $reason = null): Registration
     {
+        if ($registration->isPaid()) {
+            return $registration;
+        }
+
         $registration->update([
             'status' => RegistrationStatus::Failed,
+            'vnp_response_code' => '99',
+            'vnp_transaction_status' => $reason ?: ($registration->vnp_transaction_status ?: 'FAILED'),
         ]);
 
         return $registration->fresh();

@@ -151,13 +151,23 @@ class PaypalService
             ->post(config('paypal.base_url')."/v2/checkout/orders/{$orderId}/capture");
 
         if (! $response->successful()) {
+            $body = $response->json() ?? [];
+            $issue = is_array($body)
+                ? (string) ($body['details'][0]['issue'] ?? $body['name'] ?? '')
+                : '';
+
+            // Buyer paid / order already captured — sync from GET order instead.
+            if (in_array($issue, ['ORDER_ALREADY_CAPTURED', 'ORDER_ALREADY_COMPLETED'], true)) {
+                return $this->getOrder($orderId);
+            }
+
             Log::error('PayPal capture failed', [
                 'order_id' => $orderId,
                 'status' => $response->status(),
-                'body' => $response->json() ?? $response->body(),
+                'body' => $body ?: $response->body(),
             ]);
 
-            throw new RuntimeException('Unable to capture PayPal payment.');
+            throw new RuntimeException('Unable to capture PayPal payment ('.$issue.').');
         }
 
         return $response->json();
@@ -178,22 +188,37 @@ class PaypalService
         return $response->json();
     }
 
+    /**
+     * Sync registration status from a PayPal order payload (capture or GET order).
+     */
     public function applyCaptureResult(Registration $registration, array $capture): Registration
     {
         $status = strtoupper((string) ($capture['status'] ?? ''));
         $captureUnit = $capture['purchase_units'][0]['payments']['captures'][0] ?? null;
-        $captureStatus = strtoupper((string) ($captureUnit['status'] ?? $status));
+        $captureStatus = strtoupper((string) ($captureUnit['status'] ?? ''));
 
-        if (in_array($captureStatus, ['COMPLETED', 'APPROVED'], true) || $status === 'COMPLETED') {
-            $registration->status = RegistrationStatus::Paid;
-            $registration->paid_at = now();
-            $registration->vnp_transaction_no = $captureUnit['id'] ?? $capture['id'] ?? $registration->vnp_transaction_no;
-            $registration->vnp_transaction_status = $captureStatus ?: $status;
-            $registration->vnp_response_code = '00';
-            $registration->ipn_confirmed_at = now();
+        if (
+            $status === 'COMPLETED'
+            || in_array($captureStatus, ['COMPLETED', 'PENDING'], true)
+        ) {
+            // PENDING capture can still mean money authorized; treat COMPLETED capture/order as paid.
+            if ($status === 'COMPLETED' || $captureStatus === 'COMPLETED') {
+                $registration->status = RegistrationStatus::Paid;
+                $registration->paid_at = $registration->paid_at ?? now();
+                $registration->vnp_transaction_no = $captureUnit['id'] ?? $capture['id'] ?? $registration->vnp_transaction_no;
+                $registration->vnp_transaction_status = $captureStatus ?: $status;
+                $registration->vnp_response_code = '00';
+                $registration->ipn_confirmed_at = $registration->ipn_confirmed_at ?? now();
+            } else {
+                // Order/capture still pending confirmation — keep registration pending.
+                $registration->vnp_transaction_status = $captureStatus ?: $status;
+            }
         } elseif (in_array($status, ['VOIDED', 'CANCELLED'], true)) {
             $registration->status = RegistrationStatus::Cancelled;
             $registration->vnp_response_code = '24';
+            $registration->vnp_transaction_status = $status;
+        } elseif (in_array($status, ['APPROVED', 'CREATED', 'PAYER_ACTION_REQUIRED', 'SAVED'], true)) {
+            // Buyer returned but capture did not complete — keep pending for retry/admin review.
             $registration->vnp_transaction_status = $status;
         } else {
             $registration->status = RegistrationStatus::Failed;
@@ -204,6 +229,11 @@ class PaypalService
         $registration->save();
 
         return $registration->fresh();
+    }
+
+    public function syncRegistrationFromPaypal(Registration $registration, string $orderId): Registration
+    {
+        return $this->applyCaptureResult($registration, $this->getOrder($orderId));
     }
 
     public function markCancelled(Registration $registration): Registration

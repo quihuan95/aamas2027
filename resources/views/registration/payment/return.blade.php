@@ -6,7 +6,7 @@
   <section class="bg-white py-12">
     <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
       @if ($message)
-        <div class="mb-6 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-800">{{ $message }}</div>
+        <div class="mb-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">{{ $message }}</div>
       @endif
 
       @if ($registration)
@@ -26,13 +26,21 @@
             please feel free to contact us at
             <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>
           </p>
-        @else
+        @elseif ($registration->status->value === 'failed')
           <h1 class="text-3xl font-bold text-red-800 mb-4 uppercase">Unfortunately, your payment has failed</h1>
           <p class="text-gray-700 mb-6">
             Your information was submitted to ICDSAIA 2026’s Secretariat Team.
             If you have any trouble during the registration process and pay the conference fee,
             please feel free to contact us at
             <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>
+          </p>
+        @else
+          <h1 class="text-3xl font-bold text-amber-800 mb-4 uppercase">Your payment is pending confirmation</h1>
+          <p class="text-gray-700 mb-6">
+            Your information was submitted to ICDSAIA 2026’s Secretariat Team.
+            If money was deducted but the status is still pending, please contact us at
+            <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>
+            with your Registration ID.
           </p>
         @endif
 
