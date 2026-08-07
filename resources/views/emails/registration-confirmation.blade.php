@@ -34,7 +34,7 @@
               <h2 style="margin: 0 0 12px; font-size: 16px; color: #111827; border-bottom: 2px solid #9b0107; padding-bottom: 8px;">Registration Details</h2>
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 24px; font-size: 14px;">
                 <tr>
-                  <td style="padding: 8px 0; width: 160px; color: #6b7280; vertical-align: top;">Registration ID</td>
+                  <td style="padding: 8px 0; width: 160px; color: #6b7280; vertical-align: top;">Registration ID.</td>
                   <td style="padding: 8px 0; font-weight: bold;">{{ $registration->registration_id }}</td>
                 </tr>
                 <tr>
@@ -53,32 +53,52 @@
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Email</td>
                   <td style="padding: 8px 0;">{{ $registration->email }}</td>
                 </tr>
-              </table>
-
-              <h2 style="margin: 0 0 12px; font-size: 16px; color: #111827; border-bottom: 2px solid #9b0107; padding-bottom: 8px;">Conference Fee</h2>
-              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-bottom: 24px; font-size: 14px;">
                 <tr>
-                  <td style="padding: 8px 0; width: 160px; color: #6b7280; vertical-align: top;">Conference type</td>
+                  <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Conference fee</td>
+                  <td style="padding: 8px 0;">{{ $registration->amount_usd }} USD</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Conference type</td>
                   <td style="padding: 8px 0;">{{ $registration->participantTypeLabel() }} ({{ $registration->categoryLabel() }})</td>
                 </tr>
                 <tr>
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Total amount</td>
-                  <td style="padding: 8px 0; font-weight: bold;">{{ $registration->amount_usd }} USD / {{ number_format($registration->amount_vnd) }} VND</td>
+                  <td style="padding: 8px 0; font-weight: bold;">
+                    @if ($registration->isPaypal())
+                      {{ number_format($registration->payableUsd(), 2) }} USD
+                    @else
+                      {{ $registration->amount_usd }} USD / {{ number_format($registration->amount_vnd) }} VND
+                    @endif
+                  </td>
                 </tr>
                 <tr>
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Payment type</td>
-                  <td style="padding: 8px 0;">VNPAY</td>
+                  <td style="padding: 8px 0;">{{ $registration->paymentMethodLabel() }}</td>
                 </tr>
-                <tr>
-                  <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Payment status</td>
-                  <td style="padding: 8px 0; font-weight: bold; color: {{ $registration->isPaid() ? '#059669' : '#d97706' }};">{{ $registration->status->emailLabel() }}</td>
-                </tr>
+                @if ($registration->isPaypal())
+                  <tr>
+                    <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Payment status</td>
+                    <td style="padding: 8px 0; font-weight: bold; color: {{ $registration->isPaid() ? '#059669' : '#d97706' }};">{{ $registration->status->emailLabel() }}</td>
+                  </tr>
+                @endif
               </table>
 
-              <p style="margin: 0 0 16px; font-size: 14px;">
-                If you need any further assistance, please contact us at:
-                <a href="mailto:{{ config('registration.support_email') }}" style="color: #9b0107; text-decoration: underline;">{{ config('registration.support_email') }}</a>
-              </p>
+              @if ($registration->isBankTransfer())
+                <p style="margin: 0 0 8px; font-size: 14px;">
+                  Please use this payment reference when making the bank transfer:
+                  <strong>{{ $registration->bankTransferReference() }}</strong>
+                </p>
+                <p style="margin: 0 0 16px; font-size: 14px;">
+                  Please send proof of bank transfer to
+                  <a href="mailto:{{ config('registration.support_email') }}" style="color: #9b0107; text-decoration: underline;">{{ config('registration.support_email') }}</a>.
+                  The receipt will be sent to you after payment completion.
+                </p>
+              @else
+                <p style="margin: 0 0 16px; font-size: 14px;">
+                  If you need any further assistance, please feel free to contact us at:
+                  <a href="mailto:{{ config('registration.support_email') }}" style="color: #9b0107; text-decoration: underline;">{{ config('registration.support_email') }}</a>
+                </p>
+              @endif
 
               <p style="margin: 0 0 8px;">We look forward to seeing you in Hanoi City!</p>
               <p style="margin: 0;">Kind regards,<br><strong>ICDSAIA 2026 Registration Team</strong></p>

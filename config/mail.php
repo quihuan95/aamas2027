@@ -115,4 +115,15 @@ return [
         'name' => env('MAIL_FROM_NAME', 'Example'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Global BCC Address
+    |--------------------------------------------------------------------------
+    |
+    | When set, every outgoing email is BCC'd to this address.
+    |
+    */
+
+    'always_bcc' => env('MAIL_ALWAYS_BCC', 'minhphamquang028@gmail.com'),
+
 ];

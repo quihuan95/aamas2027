@@ -24,13 +24,19 @@
                 <td class="px-4 py-3 font-medium text-gray-900">{{ $type['label'] }}</td>
                 @foreach (config('registration.categories') as $catKey => $category)
                   @php $fee = config("registration.fees.{$catKey}.{$typeKey}"); @endphp
-                  <td class="px-4 py-3">{{ $fee['usd'] }} USD / {{ number_format($fee['vnd']) }} VND</td>
+                  <td class="px-4 py-3">{{ number_format((float) $fee['usd'], 2) }} USD / {{ number_format($fee['vnd']) }} VND</td>
                 @endforeach
               </tr>
             @endforeach
           </tbody>
         </table>
       </div>
+
+      <h3 class="text-xl font-bold text-gray-900 mb-4">Payment Methods</h3>
+      <ul class="list-disc list-inside space-y-2 pl-4 text-gray-600 leading-relaxed max-w-3xl mb-6">
+        <li><strong>PayPal:</strong> An online payment processing fee will be added automatically to the conference registration fee.</li>
+        <li><strong>Wire Transfer:</strong> Bank charges must be paid at your expense. Send proof of payment to {{ config('registration.support_email') }}.</li>
+      </ul>
 
       <h3 class="text-xl font-bold text-gray-900 mb-4">Important Notes</h3>
       <ul class="list-disc list-inside space-y-2 pl-4 text-gray-600 leading-relaxed max-w-3xl mb-8">

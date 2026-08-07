@@ -10,17 +10,16 @@ use App\Models\Registration;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class RegistrationService
 {
     public function __construct(
-        private readonly VnpayService $vnpay,
+        private readonly PaypalService $paypal,
     ) {}
 
     /**
-     * @return array{usd: int, vnd: int}
+     * @return array{usd: float, vnd: int}
      */
     public function calculateFee(string $category, string $participantType): array
     {
@@ -31,9 +30,20 @@ class RegistrationService
         }
 
         return [
-            'usd' => (int) $fee['usd'],
+            'usd' => round((float) $fee['usd'], 2),
             'vnd' => (int) $fee['vnd'],
         ];
+    }
+
+    public function paypalProcessingFee(string $category, string $participantType): float
+    {
+        $fee = config("registration.paypal_fees.{$category}.{$participantType}");
+
+        if ($fee === null) {
+            throw new \InvalidArgumentException('Invalid PayPal fee configuration.');
+        }
+
+        return round((float) $fee, 2);
     }
 
     public function currentCategory(?Carbon $date = null): ?string
@@ -73,14 +83,22 @@ class RegistrationService
             ]);
         }
 
-        $amounts = $this->calculateFee(
-            $category,
-            $request->string('participant_type')->toString(),
-        );
+        $participantType = $request->string('participant_type')->toString();
+        $paymentMethod = PaymentMethod::from($request->string('payment_method')->toString());
+        $amounts = $this->calculateFee($category, $participantType);
+        $processingFee = $paymentMethod === PaymentMethod::Paypal
+            ? $this->paypalProcessingFee($category, $participantType)
+            : 0.0;
+        $totalUsd = round($amounts['usd'] + $processingFee, 2);
+
+        $title = $request->string('title')->toString();
+        if ($title === 'Other') {
+            $title = $request->string('other_title')->toString();
+        }
 
         $registration = Registration::query()->create([
-            'txn_ref' => $this->vnpay->generateTxnRef(),
-            'title' => $request->string('title')->toString(),
+            'txn_ref' => $this->generateTxnRef(),
+            'title' => $title,
             'full_name' => $request->string('full_name')->toString(),
             'email' => $request->string('email')->toString(),
             'phone' => $request->string('phone')->toString(),
@@ -96,10 +114,17 @@ class RegistrationService
             'dietary_requirement' => $request->string('dietary_requirement')->toString(),
             'dietary_other' => $request->string('dietary_other')->toString() ?: null,
             'category' => $category,
-            'participant_type' => $request->string('participant_type')->toString(),
+            'participant_type' => $participantType,
             'amount_usd' => $amounts['usd'],
+            'processing_fee_usd' => $processingFee,
+            'total_amount_usd' => $totalUsd,
             'amount_vnd' => $amounts['vnd'],
-            'payment_method' => PaymentMethod::Online,
+            'payment_method' => $paymentMethod,
+            'invoice_required' => $request->boolean('invoice_required'),
+            'invoice_name' => $request->input('invoice_name'),
+            'invoice_tax_code' => $request->input('invoice_tax_code'),
+            'invoice_address' => $request->input('invoice_address'),
+            'certificate_required' => $request->boolean('certificate_required'),
             'status' => RegistrationStatus::Pending,
             'vnp_order_info' => 'ICDSAIA2026 registration',
         ]);
@@ -123,14 +148,78 @@ class RegistrationService
         return $registration->fresh();
     }
 
+    public function createPaypalCheckout(Registration $registration): string
+    {
+        $order = $this->paypal->createOrder($registration);
+
+        $registration->update([
+            'paypal_order_id' => $order['id'],
+        ]);
+
+        return $order['approve_url'];
+    }
+
     public function formatRegistrationId(int $id): string
     {
         return sprintf('ICDSAIA 2026 - %04d', $id);
     }
 
-    public function sendConfirmationEmail(Registration $registration): void
+    public function sendConfirmationEmail(Registration $registration, bool $force = false): bool
     {
+        if (! $force && $registration->confirmation_email_sent_at) {
+            return false;
+        }
+
         Mail::to($registration->email)->send(new RegistrationConfirmationMail($registration));
+
+        $registration->update([
+            'confirmation_email_sent_at' => now(),
+        ]);
+
+        return true;
+    }
+
+    public function markAsPaid(Registration $registration, bool $sendEmail = true): Registration
+    {
+        $wasPaid = $registration->isPaid();
+
+        $registration->update([
+            'status' => RegistrationStatus::Paid,
+            'paid_at' => $registration->paid_at ?? now(),
+            'ipn_confirmed_at' => $registration->ipn_confirmed_at ?? now(),
+        ]);
+
+        $registration = $registration->fresh();
+
+        if ($sendEmail && ! $wasPaid) {
+            $this->sendConfirmationEmail($registration);
+        }
+
+        return $registration;
+    }
+
+    public function markAsFailed(Registration $registration): Registration
+    {
+        $registration->update([
+            'status' => RegistrationStatus::Failed,
+        ]);
+
+        return $registration->fresh();
+    }
+
+    public function markAsPending(Registration $registration): Registration
+    {
+        $registration->update([
+            'status' => RegistrationStatus::Pending,
+            'paid_at' => null,
+        ]);
+
+        return $registration->fresh();
+    }
+
+    private function generateTxnRef(): string
+    {
+        return 'ICD'.now()->format('ymdHis').random_int(1000, 9999);
     }
 
     private function storeUpload(UploadedFile $file, Registration $registration, string $prefix): string

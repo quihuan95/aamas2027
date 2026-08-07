@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\PaypalCallbackController;
+use App\Http\Controllers\RegistrationFeedbackPreviewController;
 use App\Http\Controllers\RegistrationPaymentController;
 use App\Http\Controllers\VnpayCallbackController;
 use Illuminate\Support\Facades\Route;
@@ -105,12 +107,29 @@ Route::prefix('registration')->name('registration.')->group(function () {
         Route::post('/', [RegistrationPaymentController::class, 'store'])->name('store');
         Route::get('/check', [RegistrationPaymentController::class, 'checkForm'])->name('check');
         Route::post('/check', [RegistrationPaymentController::class, 'check'])->name('check.submit');
+        Route::get('/bank-transfer/{registration}', [RegistrationPaymentController::class, 'bankTransfer'])->name('bank-transfer');
         Route::get('/status/{registration}', [RegistrationPaymentController::class, 'status'])->name('status');
-        Route::get('/status/{registration}/auto-check', [RegistrationPaymentController::class, 'autoCheck'])->name('status.auto-check');
+
+        if (app()->environment('local')) {
+            Route::get('/preview', [RegistrationFeedbackPreviewController::class, 'index'])->name('preview');
+            Route::get('/preview/ui/{scenario}', [RegistrationFeedbackPreviewController::class, 'ui'])->name('preview.ui');
+            Route::get('/preview/email/{scenario}', [RegistrationFeedbackPreviewController::class, 'email'])->name('preview.email');
+        }
     });
 });
 
-// VNPAY callbacks (public URLs configured in VNPAY merchant portal)
+// PayPal callbacks
+Route::prefix('payment/paypal')->name('payment.paypal.')->group(function () {
+    Route::get('/return', [PaypalCallbackController::class, 'return'])->name('return');
+    Route::get('/cancel', [PaypalCallbackController::class, 'cancel'])->name('cancel');
+
+    if (! app()->environment('production')) {
+        Route::get('/mock', [PaypalCallbackController::class, 'mock'])->name('mock');
+        Route::post('/mock', [PaypalCallbackController::class, 'mockComplete'])->name('mock.complete');
+    }
+});
+
+// Legacy VNPAY callbacks (kept for existing sandbox orders)
 Route::prefix('payment/vnpay')->name('payment.vnpay.')->group(function () {
     Route::get('/return', [VnpayCallbackController::class, 'return'])->name('return');
     Route::get('/ipn', [VnpayCallbackController::class, 'ipn'])->name('ipn');

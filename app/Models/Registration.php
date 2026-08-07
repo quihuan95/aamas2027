@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\PaymentMethod;
 use App\Enums\RegistrationStatus;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 
 class Registration extends Model
 {
@@ -31,8 +32,15 @@ class Registration extends Model
         'category',
         'participant_type',
         'amount_usd',
+        'processing_fee_usd',
+        'total_amount_usd',
         'amount_vnd',
         'payment_method',
+        'invoice_required',
+        'invoice_name',
+        'invoice_tax_code',
+        'invoice_address',
+        'certificate_required',
         'status',
         'vnp_response_code',
         'vnp_transaction_status',
@@ -40,8 +48,10 @@ class Registration extends Model
         'vnp_bank_code',
         'vnp_pay_date',
         'vnp_order_info',
+        'paypal_order_id',
         'paid_at',
         'ipn_confirmed_at',
+        'confirmation_email_sent_at',
     ];
 
     protected function casts(): array
@@ -49,8 +59,14 @@ class Registration extends Model
         return [
             'status' => RegistrationStatus::class,
             'payment_method' => PaymentMethod::class,
+            'amount_usd' => 'decimal:2',
+            'processing_fee_usd' => 'decimal:2',
+            'total_amount_usd' => 'decimal:2',
+            'invoice_required' => 'boolean',
+            'certificate_required' => 'boolean',
             'paid_at' => 'datetime',
             'ipn_confirmed_at' => 'datetime',
+            'confirmation_email_sent_at' => 'datetime',
         ];
     }
 
@@ -64,6 +80,16 @@ class Registration extends Model
         return $this->status === RegistrationStatus::Pending;
     }
 
+    public function isPaypal(): bool
+    {
+        return $this->payment_method === PaymentMethod::Paypal;
+    }
+
+    public function isBankTransfer(): bool
+    {
+        return $this->payment_method === PaymentMethod::BankTransfer;
+    }
+
     public function displayName(): string
     {
         return trim($this->title.' '.$this->full_name);
@@ -74,13 +100,9 @@ class Registration extends Model
         return 'txn_ref';
     }
 
-    public function vnpTransactionDate(): string
+    public function payableUsd(): float
     {
-        if ($this->vnp_pay_date) {
-            return $this->vnp_pay_date;
-        }
-
-        return $this->created_at->timezone('Asia/Ho_Chi_Minh')->format('YmdHis');
+        return (float) ($this->total_amount_usd ?? ($this->amount_usd + $this->processing_fee_usd));
     }
 
     public function categoryLabel(): string
@@ -99,4 +121,38 @@ class Registration extends Model
     {
         return $this->payment_method?->label() ?? '';
     }
+
+    public function bankTransferReference(): string
+    {
+        $template = (string) config(
+            'registration.wire_transfer.reference_hint',
+            'Full name – Registration ID - paid for ICDSAIA 2026',
+        );
+
+        return str_replace(
+            ['Full name', 'Registration ID'],
+            [$this->displayName(), (string) $this->registration_id],
+            $template,
+        );
+    }
+
+    public function passportDocumentUrl(): ?string
+    {
+        return $this->documentPublicUrl($this->passport_path);
+    }
+
+    public function studentProofDocumentUrl(): ?string
+    {
+        return $this->documentPublicUrl($this->student_proof_path);
+    }
+
+    public function documentPublicUrl(?string $path): ?string
+    {
+        if (! filled($path)) {
+            return null;
+        }
+
+        return url(Storage::disk('public')->url($path));
+    }
 }
+

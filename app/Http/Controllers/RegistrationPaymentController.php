@@ -2,12 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\RegistrationStatus;
+use App\Enums\PaymentMethod;
 use App\Http\Requests\StoreRegistrationPaymentRequest;
 use App\Models\Registration;
 use App\Services\RegistrationService;
-use App\Services\VnpayService;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,7 +13,6 @@ use Illuminate\View\View;
 class RegistrationPaymentController extends Controller
 {
     public function __construct(
-        private readonly VnpayService $vnpay,
         private readonly RegistrationService $registrations,
     ) {}
 
@@ -27,9 +24,10 @@ class RegistrationPaymentController extends Controller
             'categories' => config('registration.categories'),
             'participantTypes' => config('registration.participant_types'),
             'fees' => config('registration.fees'),
+            'paypalFees' => config('registration.paypal_fees'),
             'titles' => config('registration.titles'),
             'dietaryRequirements' => config('registration.dietary_requirements'),
-            'vnpayBankCodes' => config('registration.vnpay_bank_codes'),
+            'wireTransfer' => config('registration.wire_transfer'),
             'supportEmail' => config('registration.support_email'),
             'currentCategory' => $currentCategory,
             'registrationOpen' => $currentCategory !== null,
@@ -40,13 +38,40 @@ class RegistrationPaymentController extends Controller
     {
         $registration = $this->registrations->createFromRequest($request);
 
-        $paymentUrl = $this->vnpay->buildPaymentUrl(
-            $registration,
-            $request->string('language')->toString(),
-            $request->string('bank_code')->toString(),
-        );
+        if ($registration->payment_method === PaymentMethod::BankTransfer) {
+            $this->registrations->sendConfirmationEmail($registration);
 
-        return redirect()->away($paymentUrl);
+            return redirect()->route('registration.payment.bank-transfer', $registration);
+        }
+
+        try {
+            $approveUrl = $this->registrations->createPaypalCheckout($registration);
+        } catch (\Throwable $e) {
+            report($e);
+
+            $message = 'Unable to start PayPal checkout. Please try again or use bank transfer.';
+
+            if (app()->hasDebugModeEnabled()) {
+                $message .= ' ('.$e->getMessage().')';
+            }
+
+            return redirect()
+                ->route('registration.payment.status', $registration)
+                ->with('error', $message);
+        }
+
+        return redirect()->away($approveUrl);
+    }
+
+    public function bankTransfer(Registration $registration): View
+    {
+        abort_unless($registration->isBankTransfer(), 404);
+
+        return view('registration.payment.bank-transfer', [
+            'registration' => $registration,
+            'wireTransfer' => config('registration.wire_transfer'),
+            'supportEmail' => config('registration.support_email'),
+        ]);
     }
 
     public function status(Registration $registration): View
@@ -54,58 +79,7 @@ class RegistrationPaymentController extends Controller
         return view('registration.payment.status', [
             'registration' => $registration,
             'supportEmail' => config('registration.support_email'),
-        ]);
-    }
-
-    public function autoCheck(Registration $registration): JsonResponse
-    {
-        if (! $registration->isPending()) {
-            return response()->json([
-                'status' => $registration->status->value,
-                'label' => $registration->status->label(),
-                'paid_at' => $registration->paid_at?->toIso8601String(),
-                'ipn_confirmed_at' => $registration->ipn_confirmed_at?->toIso8601String(),
-            ]);
-        }
-
-        $query = $this->vnpay->queryTransaction($registration);
-        $responseCode = $query['data']['vnp_ResponseCode'] ?? null;
-        $transactionStatus = $query['data']['vnp_TransactionStatus'] ?? null;
-        $wasPending = $registration->isPending();
-
-        if ($responseCode === '00' && $transactionStatus === '00') {
-            $registration->status = RegistrationStatus::Paid;
-            $registration->paid_at = now();
-            $registration->vnp_response_code = $responseCode;
-            $registration->vnp_transaction_status = $transactionStatus;
-            $registration->vnp_transaction_no = $query['data']['vnp_TransactionNo'] ?? $registration->vnp_transaction_no;
-            $registration->vnp_pay_date = $query['data']['vnp_PayDate'] ?? $registration->vnp_pay_date;
-            $registration->save();
-            $registration->refresh();
-
-            if ($wasPending) {
-                $this->registrations->sendConfirmationEmail($registration);
-            }
-        } elseif ($responseCode === '24' && $registration->isPending()) {
-            $registration->status = RegistrationStatus::Cancelled;
-            $registration->vnp_response_code = $responseCode;
-            $registration->save();
-            $registration->refresh();
-        } elseif ($responseCode !== null && $responseCode !== '00' && $registration->isPending()) {
-            $registration->status = RegistrationStatus::Failed;
-            $registration->vnp_response_code = $responseCode;
-            $registration->vnp_transaction_status = $transactionStatus;
-            $registration->save();
-            $registration->refresh();
-        }
-
-        return response()->json([
-            'status' => $registration->status->value,
-            'label' => $registration->status->label(),
-            'paid_at' => $registration->paid_at?->toIso8601String(),
-            'ipn_confirmed_at' => $registration->ipn_confirmed_at?->toIso8601String(),
-            'vnp_response_code' => $query['data']['vnp_ResponseCode'] ?? $registration->vnp_response_code,
-            'vnp_transaction_status' => $query['data']['vnp_TransactionStatus'] ?? $registration->vnp_transaction_status,
+            'wireTransfer' => config('registration.wire_transfer'),
         ]);
     }
 
@@ -121,7 +95,6 @@ class RegistrationPaymentController extends Controller
     {
         $validated = $request->validate([
             'txn_ref' => ['required', 'string', 'max:64'],
-            'query_vnpay' => ['nullable', 'boolean'],
         ]);
 
         $registration = Registration::query()
@@ -131,30 +104,9 @@ class RegistrationPaymentController extends Controller
             })
             ->first();
 
-        $vnpayQuery = null;
-
-        if ($registration && $request->boolean('query_vnpay')) {
-            $vnpayQuery = $this->vnpay->queryTransaction($registration);
-
-            $transactionStatus = $vnpayQuery['data']['vnp_TransactionStatus'] ?? null;
-            $responseCode = $vnpayQuery['data']['vnp_ResponseCode'] ?? null;
-            $wasPending = $registration->isPending();
-
-            if ($responseCode === '00' && $transactionStatus === '00' && $wasPending) {
-                $registration->status = RegistrationStatus::Paid;
-                $registration->paid_at = now();
-                $registration->vnp_response_code = $responseCode;
-                $registration->vnp_transaction_status = $transactionStatus;
-                $registration->save();
-                $registration->refresh();
-                $this->registrations->sendConfirmationEmail($registration);
-            }
-        }
-
         return view('registration.payment.check', [
             'txnRef' => $validated['txn_ref'],
             'registration' => $registration,
-            'vnpayQuery' => $vnpayQuery,
             'supportEmail' => config('registration.support_email'),
         ]);
     }

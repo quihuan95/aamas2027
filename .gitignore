@@ -28,3 +28,5 @@ Thumbs.db
 /database/*.sqlite-journal
 .well-known
 storage/framework
+/.cursor
+/AI
