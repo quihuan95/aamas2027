@@ -16,7 +16,7 @@
             <div
                 class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm text-center border-t-4 border-primary/70">
                 <div class="mb-2 text-2xl font-bold uppercase tracking-wider text-primary dateline-counter">Dateline 2</div>
-                <h3 class="text-xl font-bold text-gray-900">September 15, 2026</h3>
+                <h3 class="text-xl font-bold text-gray-900">September 24, 2026</h3>
                 <p class="mt-2 text-sm text-gray-500">Notification of Acceptance</p>
             </div>
             <!-- Date Card 3 -->
@@ -46,7 +46,7 @@
         },
         {
             title: 'Dateline 2',
-            date: 'September 15, 2026',
+            date: 'September 24, 2026',
             description: 'Notification of Acceptance'
         },
         {
