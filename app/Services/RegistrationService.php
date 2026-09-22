@@ -145,6 +145,12 @@ class RegistrationService
             ]);
         }
 
+        if ($request->hasFile('bank_transfer_proof')) {
+            $registration->update([
+                'bank_transfer_proof_path' => $this->storeUpload($request->file('bank_transfer_proof'), $registration, 'bank_transfer_proof'),
+            ]);
+        }
+
         return $registration->fresh();
     }
 

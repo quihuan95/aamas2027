@@ -14,7 +14,13 @@
       <div class="mb-6 rounded-lg border px-4 py-3 {{ $registration->isPaid() ? 'border-green-200 bg-green-50 text-green-900' : ($registration->status->value === 'failed' ? 'border-red-200 bg-red-50 text-red-900' : ($registration->status->value === 'cancelled' ? 'border-amber-200 bg-amber-50 text-amber-900' : 'border-blue-200 bg-blue-50 text-blue-900')) }}">
         <p class="font-semibold text-lg">{{ $registration->status->label() }}</p>
         @if ($registration->isBankTransfer() && $registration->isPending())
-          <p class="text-sm mt-1">Awaiting bank transfer confirmation. Please send proof of payment to {{ $supportEmail }}.</p>
+          <p class="text-sm mt-1">
+            @if ($registration->bank_transfer_proof_path)
+              Awaiting bank transfer confirmation. Your proof of payment has been received.
+            @else
+              Awaiting bank transfer confirmation. Please send proof of payment to {{ $supportEmail }}.
+            @endif
+          </p>
         @elseif ($registration->isPaid() && $registration->paid_at)
           <p class="text-sm mt-1">Paid at {{ $registration->paid_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}.</p>
         @endif

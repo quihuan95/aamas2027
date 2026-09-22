@@ -29,9 +29,13 @@
       </div>
 
       <p class="text-sm text-gray-700 mb-8">
-        Please use the payment reference above (includes your Registration ID) when making the transfer,
-        and send proof of bank transfer to
-        <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>
+        Please use the payment reference above (includes your Registration ID) when making the transfer.
+        @if ($registration->bank_transfer_proof_path)
+          Your proof of bank transfer has been received and is awaiting confirmation.
+        @else
+          Please send proof of bank transfer to
+          <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>.
+        @endif
       </p>
 
       <div class="flex flex-wrap gap-4">

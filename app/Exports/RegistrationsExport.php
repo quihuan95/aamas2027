@@ -21,6 +21,8 @@ class RegistrationsExport implements FromCollection, ShouldAutoSize, WithEvents,
 
     private const STUDENT_PROOF_COLUMN = 'Z';
 
+    private const BANK_TRANSFER_PROOF_COLUMN = 'AA';
+
     /**
      * @param  Collection<int, Registration>  $registrations
      */
@@ -62,6 +64,7 @@ class RegistrationsExport implements FromCollection, ShouldAutoSize, WithEvents,
             'Certificate required',
             'Passport',
             'Student proof',
+            'Bank transfer proof',
             'PayPal order ID',
             'Transaction / capture ID',
             'Submitted at',
@@ -101,6 +104,7 @@ class RegistrationsExport implements FromCollection, ShouldAutoSize, WithEvents,
             $registration->certificate_required ? 'Yes' : 'No',
             $registration->passportDocumentUrl() ? 'View passport' : '',
             $registration->studentProofDocumentUrl() ? 'View student proof' : '',
+            $registration->bankTransferProofDocumentUrl() ? 'View bank transfer proof' : '',
             $registration->paypal_order_id,
             $registration->vnp_transaction_no,
             $registration->created_at?->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i'),
@@ -136,6 +140,13 @@ class RegistrationsExport implements FromCollection, ShouldAutoSize, WithEvents,
                         self::STUDENT_PROOF_COLUMN.$row,
                         $registration->studentProofDocumentUrl(),
                         'View student proof',
+                    );
+
+                    $this->applyDocumentHyperlink(
+                        $sheet,
+                        self::BANK_TRANSFER_PROOF_COLUMN.$row,
+                        $registration->bankTransferProofDocumentUrl(),
+                        'View bank transfer proof',
                     );
                 });
             },

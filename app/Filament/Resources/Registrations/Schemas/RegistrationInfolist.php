@@ -100,6 +100,12 @@ class RegistrationInfolist
                                     ->url(fn (?string $state): ?string => $state ? Storage::disk('public')->url($state) : null)
                                     ->openUrlInNewTab()
                                     ->placeholder('-'),
+                                TextEntry::make('bank_transfer_proof_path')
+                                    ->label('Bank transfer proof')
+                                    ->formatStateUsing(fn (?string $state): string => $state ? 'Download' : '-')
+                                    ->url(fn (?string $state): ?string => $state ? Storage::disk('public')->url($state) : null)
+                                    ->openUrlInNewTab()
+                                    ->placeholder('-'),
                                 TextEntry::make('paypal_order_id')->placeholder('-'),
                             ]),
                     ]),

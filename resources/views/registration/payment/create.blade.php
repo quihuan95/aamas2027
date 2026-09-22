@@ -304,13 +304,32 @@
                 <span class="block text-sm text-gray-600 mt-2">
                   After submitting, you will receive a Registration ID. Please use
                   "{{ $wireTransfer['reference_hint'] }}" as the transfer reference
-                  (with your actual name and Registration ID), then send proof of payment to
+                  (with your actual name and Registration ID), and upload your proof of payment below.
+                  You may also email proof to
                   <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>
+                  if needed.
                 </span>
               </span>
             </label>
           </div>
           @error('payment_method')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+
+          <div x-show="payment_method === 'bank_transfer'" x-cloak
+            class="rounded-lg border border-green-200 bg-green-50 p-4 space-y-2">
+            <label for="bank_transfer_proof" class="block text-sm font-semibold text-green-900">
+              Upload Proof of Bank Transfer (receipt / screenshot) *
+            </label>
+            <p class="text-sm text-green-800/80">
+              Please upload your payment receipt or screenshot before submitting.
+            </p>
+            <input type="file" name="bank_transfer_proof" id="bank_transfer_proof"
+              accept=".jpg,.jpeg,.png,.pdf"
+              class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-green-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-green-700"
+              :required="payment_method === 'bank_transfer'"
+              :disabled="payment_method !== 'bank_transfer'">
+            <p class="text-xs text-green-700/70">Allowed file formats: .jpg, .jpeg, .png, .pdf (max 5 MB)</p>
+            @error('bank_transfer_proof')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+          </div>
 
           <div x-show="payment_method === 'paypal'" x-cloak class="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-2 text-sm">
             @if (config('registration.test_fees.enabled') || config('paypal.mock'))
@@ -409,10 +428,6 @@
             class="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed">
             <span x-text="submitting ? 'Submitting…' : 'Register Now'">Register Now</span>
           </button>
-          <a href="{{ route('registration.payment.check') }}"
-            class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-6 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
-            Check payment status
-          </a>
         </div>
       </form>
     </div>

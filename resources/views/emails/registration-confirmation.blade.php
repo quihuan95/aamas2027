@@ -89,9 +89,13 @@
                   <strong>{{ $registration->bankTransferReference() }}</strong>
                 </p>
                 <p style="margin: 0 0 16px; font-size: 14px;">
-                  Please send proof of bank transfer to
-                  <a href="mailto:{{ config('registration.support_email') }}" style="color: #9b0107; text-decoration: underline;">{{ config('registration.support_email') }}</a>.
-                  The receipt will be sent to you after payment completion.
+                  @if ($registration->bank_transfer_proof_path)
+                    Your proof of bank transfer has been received. The receipt will be sent to you after payment confirmation.
+                  @else
+                    Please send proof of bank transfer to
+                    <a href="mailto:{{ config('registration.support_email') }}" style="color: #9b0107; text-decoration: underline;">{{ config('registration.support_email') }}</a>.
+                    The receipt will be sent to you after payment completion.
+                  @endif
                 </p>
               @else
                 <p style="margin: 0 0 16px; font-size: 14px;">

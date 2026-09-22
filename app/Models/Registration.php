@@ -27,6 +27,7 @@ class Registration extends Model
         'passport_number',
         'passport_path',
         'student_proof_path',
+        'bank_transfer_proof_path',
         'dietary_requirement',
         'dietary_other',
         'category',
@@ -144,6 +145,11 @@ class Registration extends Model
     public function studentProofDocumentUrl(): ?string
     {
         return $this->documentPublicUrl($this->student_proof_path);
+    }
+
+    public function bankTransferProofDocumentUrl(): ?string
+    {
+        return $this->documentPublicUrl($this->bank_transfer_proof_path);
     }
 
     public function documentPublicUrl(?string $path): ?string
