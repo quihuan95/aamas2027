@@ -122,7 +122,7 @@
       </p>
       <p class="text-gray-600 leading-relaxed mb-8 max-w-4xl">
         Camera-Ready Submission Portal:
-        <a href="https://cmt3.research.microsoft.com/ICDSAIA2026" target="_blank" rel="noopener noreferrer" class="text-primary underline">
+        <a href="https://cmt3.research.microsoft.com/ICDSAIA2026/Submission/Manage" target="_blank" rel="noopener noreferrer" class="text-primary underline">
           CMT – ICDSAIA 2026 Manage Submissions
         </a>
       </p>
