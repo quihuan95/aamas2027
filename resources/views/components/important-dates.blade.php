@@ -2,7 +2,7 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="text-center mb-16">
             <h2 class="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Important
-                Dates</h2>
+                Dates <span class="text-primary">(GMT+7)</span></h2>
         </div>
         <div class="grid gap-6 md:grid-cols-4 dateline-container">
             <!-- Date Card 1 -->

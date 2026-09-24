@@ -33,7 +33,7 @@
         <a href="{{ $springerGuidelines }}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Springer Conference Proceedings Guidelines</a>
       </p>
 
-      <h2 class="text-2xl font-bold text-primary mb-4">2. Important Dates</h2>
+      <h2 class="text-2xl font-bold text-primary mb-4">2. Important Dates (GMT+7)</h2>
       <div class="overflow-x-auto border border-gray-200 mb-8 max-w-3xl">
         <table class="min-w-full divide-y divide-gray-200 text-sm text-gray-600">
           <thead class="bg-primary/5">

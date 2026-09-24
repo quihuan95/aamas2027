@@ -135,7 +135,7 @@
         </div>
       </div>
 
-      <h3 class="text-2xl font-bold text-primary mb-4 mt-8">Important Dates</h3>
+      <h3 class="text-2xl font-bold text-primary mb-4 mt-8">Important Dates (GMT+7)</h3>
       <div class="overflow-x-auto rounded-lg border border-gray-200">
         <table class="min-w-full divide-y divide-gray-200 text-gray-600">
           <thead class="bg-primary/5">
