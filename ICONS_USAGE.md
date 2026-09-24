@@ -1,17 +1,17 @@
-# Icon Component Usage Guide
+﻿# Icon Component Usage Guide
 
-Dự án đã được tích hợp Heroicons thông qua component Blade `<x-icon>`.
+Dự án đã được tích hợp Heroicons thông qua component Blade `<x-site-icon>` (không dùng `<x-icon>` vì trùng với component của Blade Icons/Filament).
 
 ## Cách sử dụng
 
 ### Cơ bản
 ```blade
-<x-icon name="user" />
+<x-site-icon name="user" />
 ```
 
 ### Với class tùy chỉnh
 ```blade
-<x-icon name="envelope" class="w-6 h-6 text-primary" />
+<x-site-icon name="envelope" class="w-6 h-6 text-primary" />
 ```
 
 ### Các icon có sẵn
@@ -63,7 +63,7 @@ Dự án đã được tích hợp Heroicons thông qua component Blade `<x-icon
 ### Trong button
 ```blade
 <button class="flex items-center gap-2">
-    <x-icon name="download" class="w-5 h-5" />
+    <x-site-icon name="download" class="w-5 h-5" />
     Download
 </button>
 ```
@@ -71,7 +71,7 @@ Dự án đã được tích hợp Heroicons thông qua component Blade `<x-icon
 ### Trong link
 ```blade
 <a href="#" class="flex items-center gap-2">
-    <x-icon name="envelope" class="w-4 h-4" />
+    <x-site-icon name="envelope" class="w-4 h-4" />
     Contact Us
 </a>
 ```
@@ -79,14 +79,14 @@ Dự án đã được tích hợp Heroicons thông qua component Blade `<x-icon
 ### Với text
 ```blade
 <div class="flex items-center gap-2">
-    <x-icon name="map-pin" class="w-5 h-5 text-primary" />
+    <x-site-icon name="map-pin" class="w-5 h-5 text-primary" />
     <span>123 Main Street</span>
 </div>
 ```
 
 ## Thêm icon mới
 
-Để thêm icon mới, chỉnh sửa file `resources/views/components/icon.blade.php` và thêm path SVG vào mảng `$icons`.
+Để thêm icon mới, chỉnh sửa file `resources/views/components/site-icon.blade.php` và thêm path SVG vào mảng `$icons`.
 
 Bạn có thể tìm icon tại: https://heroicons.com/
 

@@ -21,7 +21,7 @@
       <p class="mt-2 text-center text-sm text-gray-600">"{{ $topic }}"</p>
     @endif
     <p class="mt-2 text-center text-sm translate-x-2 text-primary biography-link hover:text-primary-dark cursor-pointer">
-      Biography <x-icon name="chevron-down" class="w-4 h-4 inline-block icon-down" />
+      Biography <x-site-icon name="chevron-down" class="w-4 h-4 inline-block icon-down" />
     </p>
   </div>
   <div class="bio-container text-justify mt-4 hidden">
@@ -30,18 +30,18 @@
     @endif
     @if ($googleScholar)
       <p class="text-sm text-gray-600 text-left mt-4 flex items-center gap-2">
-        <x-icon name="academic-cap" class="w-5 h-5 text-primary" />
+        <x-site-icon name="academic-cap" class="w-5 h-5 text-primary" />
         <span>Google Scholar:</span>
         <a class="text-primary hover:text-primary-dark underline flex items-center gap-1" href="{{ $googleScholar }}" target="_blank">
           <span>View Profile</span>
-          <x-icon name="arrow-right" class="w-4 h-4" />
+          <x-site-icon name="arrow-right" class="w-4 h-4" />
         </a>
       </p>
     @endif
   </div>
   @if ($abstract)
     <p class="mt-4 text-center text-sm translate-x-2 text-primary abstract-link hover:text-primary-dark cursor-pointer">
-      Abstract <x-icon name="chevron-down" class="w-4 h-4 inline-block icon-down" />
+      Abstract <x-site-icon name="chevron-down" class="w-4 h-4 inline-block icon-down" />
     </p>
   @endif
   @if ($abstract)
