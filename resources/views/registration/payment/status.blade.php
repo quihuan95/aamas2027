@@ -58,10 +58,7 @@
       <p class="text-sm text-gray-600 mb-6">Need help? Contact <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a></p>
 
       <div class="flex flex-wrap gap-4">
-        <a href="{{ route('registration.payment.check', ['txn_ref' => $registration->registration_id]) }}" class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">Check another registration</a>
-        @unless ($registration->isPaid())
-          <a href="{{ route('registration.payment.create') }}" class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-dark">Register again</a>
-        @endunless
+        <a href="{{ route('home') }}" class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-dark">Back to home</a>
       </div>
     </div>
   </section>

@@ -75,12 +75,10 @@
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Payment type</td>
                   <td style="padding: 8px 0;">{{ $registration->paymentMethodLabel() }}</td>
                 </tr>
-                @if ($registration->isPaypal())
-                  <tr>
-                    <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Payment status</td>
-                    <td style="padding: 8px 0; font-weight: bold; color: {{ $registration->isPaid() ? '#059669' : '#d97706' }};">{{ $registration->status->emailLabel() }}</td>
-                  </tr>
-                @endif
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Payment status</td>
+                  <td style="padding: 8px 0; font-weight: bold; color: {{ $registration->isPaid() ? '#059669' : '#d97706' }};">{{ $registration->status->emailLabel() }}</td>
+                </tr>
               </table>
 
               @if ($registration->isBankTransfer())
@@ -90,11 +88,11 @@
                 </p>
                 <p style="margin: 0 0 16px; font-size: 14px;">
                   @if ($registration->bank_transfer_proof_path)
-                    Your proof of bank transfer has been received. The receipt will be sent to you after payment confirmation.
+                    Your proof of bank transfer has been received. Payment status will be updated after the accounting team confirms the transfer.
                   @else
                     Please send proof of bank transfer to
                     <a href="mailto:{{ config('registration.support_email') }}" style="color: #9b0107; text-decoration: underline;">{{ config('registration.support_email') }}</a>.
-                    The receipt will be sent to you after payment completion.
+                    Payment status will be updated after the accounting team confirms the transfer.
                   @endif
                 </p>
               @else

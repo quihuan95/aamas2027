@@ -105,7 +105,7 @@ Route::prefix('registration')->name('registration.')->group(function () {
     Route::prefix('payment')->name('payment.')->group(function () {
         Route::get('/', [RegistrationPaymentController::class, 'create'])->name('create');
         Route::post('/', [RegistrationPaymentController::class, 'store'])->name('store');
-        Route::get('/check', [RegistrationPaymentController::class, 'checkForm'])->name('check');
+        Route::get('/check', [RegistrationPaymentController::class, 'check'])->name('check');
         Route::post('/check', [RegistrationPaymentController::class, 'check'])->name('check.submit');
         Route::get('/bank-transfer/{registration}', [RegistrationPaymentController::class, 'bankTransfer'])->name('bank-transfer');
         Route::get('/status/{registration}', [RegistrationPaymentController::class, 'status'])->name('status');

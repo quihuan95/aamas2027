@@ -20,7 +20,7 @@ enum PaymentMethod: string implements HasLabel
     {
         return match ($this) {
             self::Paypal, self::Online => 'Online Payment',
-            self::BankTransfer => 'Bank transfer',
+            self::BankTransfer => 'International Bank Transfer (SWIFT)',
         };
     }
 }

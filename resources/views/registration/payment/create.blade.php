@@ -20,7 +20,7 @@
       'email' => '',
       'dietary_requirement' => '',
       'participant_type' => '',
-      'payment_method' => 'paypal',
+      'payment_method' => 'bank_transfer',
       'invoice_required' => '0',
       'certificate_required' => '0',
     ] : [
@@ -39,7 +39,7 @@
       'email' => 'test@example.com',
       'dietary_requirement' => 'None',
       'participant_type' => 'delegate',
-      'payment_method' => 'paypal',
+      'payment_method' => 'bank_transfer',
       'invoice_required' => '0',
       'certificate_required' => '0',
     ];
@@ -50,7 +50,6 @@
       x-data="{
         title: '{{ old('title', $defaults['title']) }}',
         dietary_requirement: '{{ old('dietary_requirement', $defaults['dietary_requirement']) }}',
-        payment_method: '{{ old('payment_method', $defaults['payment_method']) }}',
         invoice_required: '{{ old('invoice_required', $defaults['invoice_required']) }}',
         submitting: false
       }">
@@ -271,51 +270,28 @@
         {{-- 3. Payment Method --}}
         <div class="rounded-xl border border-gray-200 p-6 space-y-4">
           <h2 class="text-xl font-bold text-gray-900">3. Payment Method</h2>
+          <input type="hidden" name="payment_method" value="bank_transfer">
 
-          <div class="space-y-3">
-            <label class="flex items-start gap-3 cursor-pointer rounded-lg border border-gray-200 p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-              <input type="radio" name="payment_method" value="paypal" class="mt-1" x-model="payment_method"
-                @checked(old('payment_method', $defaults['payment_method']) === 'paypal')>
-              <span>
-                <span class="block text-sm font-semibold text-gray-900">Paypal (Pay securely online through PayPal)</span>
-                <span class="block text-sm text-gray-600 mt-1">
-                  Please note: An online payment processing fee will be added to the conference registration fee.
-                  The applicable processing fee will be automatically calculated and displayed by the registration system before payment.
-                </span>
-                <span class="block text-sm text-gray-600 mt-1">
-                  Payment amount via PayPal = Conference Registration Fee + Online Payment Processing Fee
-                </span>
-              </span>
-            </label>
-
-            <label class="flex items-start gap-3 cursor-pointer rounded-lg border border-gray-200 p-4 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
-              <input type="radio" name="payment_method" value="bank_transfer" class="mt-1" x-model="payment_method"
-                @checked(old('payment_method', $defaults['payment_method']) === 'bank_transfer')>
-              <span>
-                <span class="block text-sm font-semibold text-gray-900">Wire Transfer (Bank charges must be paid at your expense)</span>
-                <span class="block text-sm text-gray-600 mt-2 space-y-1">
-                  <span class="block"><strong>Account Holder:</strong> {{ $wireTransfer['account_holder'] }}</span>
-                  <span class="block"><strong>Account Number:</strong> {{ $wireTransfer['account_number'] }}</span>
-                  <span class="block"><strong>Bank:</strong> {{ $wireTransfer['bank'] }}</span>
-                  <span class="block"><strong>Bank Address:</strong> {{ $wireTransfer['bank_address'] }}</span>
-                  <span class="block"><strong>Bank code:</strong> {{ $wireTransfer['bank_code'] }}</span>
-                  <span class="block"><strong>SWIFT code:</strong> {{ $wireTransfer['swift_code'] }}</span>
-                </span>
-                <span class="block text-sm text-gray-600 mt-2">
-                  After submitting, you will receive a Registration ID. Please use
-                  "{{ $wireTransfer['reference_hint'] }}" as the transfer reference
-                  (with your actual name and Registration ID), and upload your proof of payment below.
-                  You may also email proof to
-                  <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>
-                  if needed.
-                </span>
-              </span>
-            </label>
+          <div class="rounded-lg border border-gray-200 p-4 space-y-2 text-sm text-gray-700">
+            <p class="text-sm font-semibold text-gray-900">International Bank Transfer (SWIFT)</p>
+            <p class="text-sm text-gray-600">Bank charges must be paid at your expense.</p>
+            <p><strong>Account Holder:</strong> {{ $wireTransfer['account_holder'] }}</p>
+            <p><strong>Account Number:</strong> {{ $wireTransfer['account_number'] }}</p>
+            <p><strong>Bank:</strong> {{ $wireTransfer['bank'] }}</p>
+            <p><strong>Bank Address:</strong> {{ $wireTransfer['bank_address'] }}</p>
+            <p><strong>SWIFT Code:</strong> {{ $wireTransfer['swift_code'] }}</p>
+            <p class="pt-2 text-gray-600">
+              After submitting, you will receive a Registration ID by email. Please use
+              "{{ $wireTransfer['reference_hint'] }}" as the transfer reference
+              (with your actual name and Registration ID), and upload your proof of payment below.
+              You may also email proof to
+              <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>
+              if needed.
+            </p>
           </div>
           @error('payment_method')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
 
-          <div x-show="payment_method === 'bank_transfer'" x-cloak
-            class="rounded-lg border border-green-200 bg-green-50 p-4 space-y-2">
+          <div class="rounded-lg border border-green-200 bg-green-50 p-4 space-y-2">
             <label for="bank_transfer_proof" class="block text-sm font-semibold text-green-900">
               Upload Proof of Bank Transfer (receipt / screenshot) *
             </label>
@@ -323,29 +299,10 @@
               Please upload your payment receipt or screenshot before submitting.
             </p>
             <input type="file" name="bank_transfer_proof" id="bank_transfer_proof"
-              accept=".jpg,.jpeg,.png,.pdf"
-              class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-green-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-green-700"
-              :required="payment_method === 'bank_transfer'"
-              :disabled="payment_method !== 'bank_transfer'">
+              accept=".jpg,.jpeg,.png,.pdf" required
+              class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-green-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-green-700">
             <p class="text-xs text-green-700/70">Allowed file formats: .jpg, .jpeg, .png, .pdf (max 5 MB)</p>
             @error('bank_transfer_proof')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-          </div>
-
-          <div x-show="payment_method === 'paypal'" x-cloak class="rounded-lg border border-primary/20 bg-primary/5 p-4 space-y-2 text-sm">
-            @if (config('registration.test_fees.enabled') || config('paypal.mock'))
-              <p class="text-xs font-semibold text-amber-800">
-                @if (config('paypal.mock') && ! app()->environment('production'))
-                  PayPal mock mode is ON (no real charge).
-                @endif
-                @if (config('registration.test_fees.enabled'))
-                  Test fee: {{ number_format((float) ($fees[$currentCategory]['delegate']['usd'] ?? 0.01), 2) }} USD / {{ number_format((int) ($fees[$currentCategory]['delegate']['vnd'] ?? 100)) }} VND.
-                @endif
-              </p>
-            @endif
-            <div class="flex justify-between gap-4"><span>Conference Registration Fee:</span><span id="paypal-conference-fee" class="font-semibold">—</span></div>
-            <div class="flex justify-between gap-4"><span>Online Payment Processing Fee:</span><span id="paypal-processing-fee" class="font-semibold">—</span></div>
-            <div class="flex justify-between gap-4 border-t border-primary/20 pt-2"><span class="font-semibold">Total Amount Payable:</span><span id="paypal-total-fee" class="font-bold text-primary">—</span></div>
-            <p class="text-xs text-gray-500 pt-1">PayPal Business Account: {{ config('paypal.business_name') }}</p>
           </div>
         </div>
 
@@ -437,23 +394,12 @@
     <script>
       (function () {
         const fees = @json($fees);
-        const paypalFees = @json($paypalFees);
         const currentCategory = @json($currentCategory);
-        const testFeesEnabled = @json((bool) config('registration.test_fees.enabled'));
-        const paypalCurrency = @json(config('registration.test_fees.enabled') ? config('registration.test_fees.paypal_currency', 'VND') : 'USD');
         const countryEl = document.getElementById('country');
         const participantEl = document.getElementById('participant_type');
         const passportSection = document.getElementById('passport-section');
         const studentSection = document.getElementById('student-proof-section');
         const selectedFeeEl = document.getElementById('selected-fee');
-        const conferenceFeeEl = document.getElementById('paypal-conference-fee');
-        const processingFeeEl = document.getElementById('paypal-processing-fee');
-        const totalFeeEl = document.getElementById('paypal-total-fee');
-
-        const money = (value) => Number(value).toLocaleString('en-US', {
-          minimumFractionDigits: Number.isInteger(Number(value)) ? 0 : 2,
-          maximumFractionDigits: 2,
-        });
 
         const togglePassport = () => {
           const show = countryEl.value && countryEl.value !== 'Vietnam';
@@ -481,19 +427,11 @@
           const category = currentCategory;
           const type = participantEl.value;
           const fee = category ? fees[category]?.[type] : null;
-          const processing = category ? Number(paypalFees[category]?.[type] ?? 0) : 0;
 
           if (fee) {
             selectedFeeEl.textContent = `Selected conference fee: ${fee.usd} USD / ${new Intl.NumberFormat('en-US').format(fee.vnd)} VND`;
-            if (testFeesEnabled && paypalCurrency === 'VND') {
-              conferenceFeeEl.textContent = `${new Intl.NumberFormat('vi-VN').format(fee.vnd)} VND`;
-              processingFeeEl.textContent = `0 VND`;
-              totalFeeEl.textContent = `${new Intl.NumberFormat('vi-VN').format(fee.vnd)} VND`;
-            } else {
-              conferenceFeeEl.textContent = `USD ${money(fee.usd)}`;
-              processingFeeEl.textContent = `USD ${money(processing)}`;
-              totalFeeEl.textContent = `USD ${money(fee.usd + processing)}`;
-            }
+          } else {
+            selectedFeeEl.textContent = '';
           }
         };
 

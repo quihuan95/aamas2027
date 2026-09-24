@@ -10,8 +10,7 @@
         Enter your Registration ID from the confirmation email (e.g. ICDSAIA 2026 - 0001).
       </p>
 
-      <form action="{{ route('registration.payment.check.submit') }}" method="post" class="rounded-xl border border-gray-200 p-6 space-y-4 mb-8">
-        @csrf
+      <form action="{{ route('registration.payment.check') }}" method="get" class="rounded-xl border border-gray-200 p-6 space-y-4 mb-8">
         <div>
           <label for="txn_ref" class="block text-sm font-medium text-gray-700 mb-1">Registration ID *</label>
           <input type="text" name="txn_ref" id="txn_ref" value="{{ old('txn_ref', $txnRef ?? '') }}" required

@@ -38,9 +38,9 @@ class RegistrationPaymentController extends Controller
     {
         $registration = $this->registrations->createFromRequest($request);
 
-        if ($registration->payment_method === PaymentMethod::BankTransfer) {
-            $this->registrations->sendConfirmationEmail($registration);
+        $this->registrations->sendConfirmationEmail($registration);
 
+        if ($registration->payment_method === PaymentMethod::BankTransfer) {
             return redirect()->route('registration.payment.bank-transfer', $registration);
         }
 
@@ -83,29 +83,45 @@ class RegistrationPaymentController extends Controller
         ]);
     }
 
-    public function checkForm(Request $request): View
+    public function check(Request $request): View|RedirectResponse
     {
-        return view('registration.payment.check', [
-            'txnRef' => $request->query('txn_ref', ''),
-            'supportEmail' => config('registration.support_email'),
-        ]);
-    }
+        // Prefer PRG: POST lookups redirect to GET so refresh never re-posts (avoids 419).
+        if ($request->isMethod('post')) {
+            $validated = $request->validate([
+                'txn_ref' => ['required', 'string', 'max:64'],
+            ]);
 
-    public function check(Request $request): View
-    {
-        $validated = $request->validate([
-            'txn_ref' => ['required', 'string', 'max:64'],
-        ]);
+            return redirect()->route('registration.payment.check', [
+                'txn_ref' => $validated['txn_ref'],
+            ]);
+        }
+
+        $txnRef = trim((string) $request->query('txn_ref', ''));
+
+        if ($txnRef === '') {
+            return view('registration.payment.check', [
+                'txnRef' => '',
+                'supportEmail' => config('registration.support_email'),
+            ]);
+        }
+
+        if (strlen($txnRef) > 64) {
+            return view('registration.payment.check', [
+                'txnRef' => $txnRef,
+                'registration' => null,
+                'supportEmail' => config('registration.support_email'),
+            ]);
+        }
 
         $registration = Registration::query()
-            ->where(function ($query) use ($validated) {
-                $query->where('txn_ref', $validated['txn_ref'])
-                    ->orWhere('registration_id', $validated['txn_ref']);
+            ->where(function ($query) use ($txnRef) {
+                $query->where('txn_ref', $txnRef)
+                    ->orWhere('registration_id', $txnRef);
             })
             ->first();
 
         return view('registration.payment.check', [
-            'txnRef' => $validated['txn_ref'],
+            'txnRef' => $txnRef,
             'registration' => $registration,
             'supportEmail' => config('registration.support_email'),
         ]);

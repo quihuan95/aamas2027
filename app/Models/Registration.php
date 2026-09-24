@@ -131,8 +131,8 @@ class Registration extends Model
         );
 
         return str_replace(
-            ['Full name', 'Registration ID'],
-            [$this->displayName(), (string) $this->registration_id],
+            ['Full Name', 'Full name', 'Registration ID'],
+            [$this->displayName(), $this->displayName(), (string) $this->registration_id],
             $template,
         );
     }

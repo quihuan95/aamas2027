@@ -31,20 +31,18 @@
       <p class="text-sm text-gray-700 mb-8">
         Please use the payment reference above (includes your Registration ID) when making the transfer.
         @if ($registration->bank_transfer_proof_path)
-          Your proof of bank transfer has been received and is awaiting confirmation.
+          Your proof of bank transfer has been received. The EAUT accounting team will confirm the payment and update your Payment Status afterward.
         @else
           Please send proof of bank transfer to
           <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>.
+          The EAUT accounting team will confirm the payment and update your Payment Status afterward.
         @endif
+        A confirmation email with your Registration ID has also been sent to your registered email address.
       </p>
 
       <div class="flex flex-wrap gap-4">
-        <a href="{{ route('registration.payment.status', $registration) }}"
-          class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-dark">
-          View registration status
-        </a>
         <a href="{{ route('home') }}"
-          class="inline-flex items-center justify-center rounded-lg border border-gray-300 px-5 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+          class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-dark">
           Back to home
         </a>
       </div>

@@ -68,28 +68,28 @@ return [
     'categories' => [
         'early_bird' => [
             'label' => 'Early Bird Registration',
-            'dates' => '15/09 – 22/09/2026',
-            'start' => '2026-05-15',
-            'end' => '2026-09-21',
+            'dates' => '15/09 – 25/09/2026',
+            'start' => '2026-09-15',
+            'end' => '2026-09-25',
         ],
         'regular' => [
             'label' => 'Regular Registration',
-            'dates' => '22/09 – 30/09/2026',
-            'start' => '2026-09-22',
-            'end' => '2026-09-30',
+            'dates' => '26/09 – 05/10/2026',
+            'start' => '2026-09-26',
+            'end' => '2026-10-05',
         ],
         'late' => [
             'label' => 'Late Registration',
-            'dates' => '01/10 – 10/10/2026',
-            'start' => '2026-10-01',
-            'end' => '2026-10-10',
+            'dates' => '06/10 – 15/10/2026',
+            'start' => '2026-10-06',
+            'end' => '2026-10-15',
         ],
     ],
 
     'participant_types' => [
         'delegate' => ['label' => 'Delegates'],
-        'industry' => ['label' => 'Industry participants'],
-        'student' => ['label' => 'Student participants (need to submit Student ID)'],
+        'industry' => ['label' => 'Industry Participants'],
+        'student' => ['label' => 'Student Participants (Valid Student ID required)'],
     ],
 
     'fees' => $fees,
@@ -107,6 +107,6 @@ return [
         'bank_address' => 'BIDV My Dinh Branch, Hanoi City, Vietnam',
         'bank_code' => 'BIDVVNVX',
         'swift_code' => 'BIDVVNVX',
-        'reference_hint' => 'Full name – Registration ID - paid for ICDSAIA 2026',
+        'reference_hint' => 'Full Name – Registration ID – ICDSAIA 2026',
     ],
 ];

@@ -5,7 +5,6 @@ namespace App\Http\Requests;
 use App\Enums\PaymentMethod;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Validator;
 
 class StoreRegistrationPaymentRequest extends FormRequest
 {
@@ -53,7 +52,7 @@ class StoreRegistrationPaymentRequest extends FormRequest
             'dietary_other' => [Rule::requiredIf($this->input('dietary_requirement') === 'Other'), 'nullable', 'string', 'max:255'],
             'participant_type' => ['required', Rule::in(array_keys(config('registration.participant_types')))],
             'student_proof' => [$isStudent ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
-            'payment_method' => ['required', Rule::enum(PaymentMethod::class)],
+            'payment_method' => ['required', Rule::in([PaymentMethod::BankTransfer->value])],
             'bank_transfer_proof' => [$isBankTransfer ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'invoice_required' => ['required', 'boolean'],
             'invoice_name' => [$needsInvoice ? 'required' : 'nullable', 'string', 'max:255'],
@@ -62,20 +61,6 @@ class StoreRegistrationPaymentRequest extends FormRequest
             'certificate_required' => ['required', 'boolean'],
             'consent' => ['accepted'],
         ];
-    }
-
-    public function withValidator(Validator $validator): void
-    {
-        $validator->after(function (Validator $validator): void {
-            if ($this->input('payment_method') === PaymentMethod::Paypal->value) {
-                $mockEnabled = (bool) config('paypal.mock') && ! app()->environment('production');
-                $configured = filled(config('paypal.client_id')) && filled(config('paypal.client_secret'));
-
-                if (! $mockEnabled && ! $configured) {
-                    $validator->errors()->add('payment_method', 'PayPal payment is not available at the moment. Please use bank transfer or contact support.');
-                }
-            }
-        });
     }
 
     /**
@@ -87,6 +72,7 @@ class StoreRegistrationPaymentRequest extends FormRequest
             'consent.accepted' => 'You must agree that your information may be used for conference organization purposes.',
             'passport_number.required' => 'Passport number is required.',
             'bank_transfer_proof.required' => 'Please upload proof of bank transfer.',
+            'payment_method.in' => 'Only international bank transfer is available at this time.',
         ];
     }
 }
