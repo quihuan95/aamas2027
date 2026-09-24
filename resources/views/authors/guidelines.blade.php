@@ -7,6 +7,7 @@
     $springerGuidelines = 'https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines';
     $cmtSubmit = 'https://cmt3.research.microsoft.com/ICDSAIA2026/Submission/Index';
     $cmtManage = 'https://cmt3.research.microsoft.com/ICDSAIA2026/Submission/Manage';
+    $licenseToPublish = 'https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fcms-resources.apps.public.k8s.springernature.io%2Fspringer-cms%2Frest%2Fv1%2Fcontent%2F27851900%2Fdata%2FLicense-to-Publish%2520Form%2C%2520Default%2520Word%2520Switzerland&wdOrigin=BROWSELINK';
     $supportEmail = config('registration.support_email');
   @endphp
   <section class="bg-white py-12">
@@ -56,7 +57,10 @@
         <strong>Camera-ready deadline:</strong> 05 October 2026
       </p>
       <ul class="list-disc list-inside space-y-2 pl-1 text-gray-600 leading-relaxed mb-4 max-w-4xl">
-        <li>The camera-ready manuscript must be written in English and follow the official Springer proceedings format.</li>
+        <li>
+          The camera-ready manuscript must be written in English and follow the official
+          <a href="{{ $springerGuidelines }}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Springer proceedings format</a>.
+        </li>
         <li>Use the official Springer Microsoft Word or LaTeX template.</li>
         <li>Incorporate all required reviewer revisions.</li>
         <li>Include the final and complete list of authors and affiliations.</li>
@@ -69,7 +73,9 @@
       <ul class="list-disc list-inside space-y-2 pl-1 text-gray-600 leading-relaxed mb-4 max-w-4xl">
         <li>Final PDF file.</li>
         <li>Source file: the corresponding Microsoft Word file or complete LaTeX source package.</li>
-        <li>Springer License-to-Publish form, completed and signed as required.</li>
+        <li>
+          <a href="{{ $licenseToPublish }}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Springer License-to-Publish form</a>, completed and signed as required.
+        </li>
         <li>Proof of conference registration/payment.</li>
       </ul>
       <p class="text-gray-600 leading-relaxed mb-8 max-w-4xl">
@@ -88,7 +94,11 @@
 
       <h2 class="text-2xl font-bold text-primary mb-4">4. Copyright and License-to-Publish</h2>
       <ul class="list-disc list-inside space-y-2 pl-1 text-gray-600 leading-relaxed mb-4 max-w-4xl">
-        <li>The corresponding author should complete the applicable Springer License-to-Publish form on behalf of the authors, following Springer’s instructions.</li>
+        <li>
+          The corresponding author should complete the applicable
+          <a href="{{ $licenseToPublish }}" target="_blank" rel="noopener noreferrer" class="text-primary underline">Springer License-to-Publish form</a>
+          on behalf of the authors, following Springer’s instructions.
+        </li>
         <li>The paper title and author list in the License-to-Publish form must correspond exactly to the final camera-ready paper.</li>
         <li>Once the files have been submitted to Springer, changes to authorship may no longer be possible.</li>
       </ul>

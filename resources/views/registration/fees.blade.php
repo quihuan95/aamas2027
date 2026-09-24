@@ -112,7 +112,10 @@
         <li>Proof of registration/payment</li>
         <li>Final camera-ready manuscript in PDF format</li>
         <li>Source file (Microsoft Word or complete LaTeX source package)</li>
-        <li>Springer License-to-Publish form</li>
+        <li>
+          <a href="https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fcms-resources.apps.public.k8s.springernature.io%2Fspringer-cms%2Frest%2Fv1%2Fcontent%2F27851900%2Fdata%2FLicense-to-Publish%2520Form%2C%2520Default%2520Word%2520Switzerland&wdOrigin=BROWSELINK"
+            target="_blank" rel="noopener noreferrer" class="text-primary underline">Springer License-to-Publish form</a>
+        </li>
         <li>Response to Reviewers document, if the paper was accepted after revision</li>
       </ul>
 
