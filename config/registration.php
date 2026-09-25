@@ -68,14 +68,14 @@ return [
     'categories' => [
         'early_bird' => [
             'label' => 'Early Bird Registration',
-            'dates' => '15/09 – 25/09/2026',
-            'start' => '2026-09-15',
-            'end' => '2026-09-25',
+            'dates' => '24/09 – 26/09/2026',
+            'start' => '2026-09-24',
+            'end' => '2026-09-26',
         ],
         'regular' => [
             'label' => 'Regular Registration',
-            'dates' => '26/09 – 05/10/2026',
-            'start' => '2026-09-26',
+            'dates' => '27/09 – 05/10/2026',
+            'start' => '2026-09-27',
             'end' => '2026-10-05',
         ],
         'late' => [

@@ -55,7 +55,7 @@
               <a href="{{ route('authors.call-for-paper') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Call For Paper</a>
               <a href="{{ route('authors.important-dates') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Important Dates</a>
               <a href="{{ route('authors.paper-submission') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Paper Submission</a>
-              <a href="{{ route('authors.guidelines') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Submission Guidelines</a>
+              <a href="{{ route('authors.guidelines') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Camera-Ready Submission Guidelines</a>
             </div>
           </div>
         </div>
