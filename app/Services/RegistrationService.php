@@ -10,6 +10,7 @@ use App\Models\Registration;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 class RegistrationService
@@ -145,11 +146,19 @@ class RegistrationService
             ]);
         }
 
-        if ($request->hasFile('bank_transfer_proof')) {
-            $registration->update([
-                'bank_transfer_proof_path' => $this->storeUpload($request->file('bank_transfer_proof'), $registration, 'bank_transfer_proof'),
-            ]);
+        return $registration->fresh();
+    }
+
+    public function attachBankTransferProof(Registration $registration, UploadedFile $file): Registration
+    {
+        $oldPath = $registration->bank_transfer_proof_path;
+        $newPath = $this->storeUpload($file, $registration, 'bank_transfer_proof');
+
+        if ($oldPath && $oldPath !== $newPath) {
+            Storage::disk('public')->delete($oldPath);
         }
+
+        $registration->update(['bank_transfer_proof_path' => $newPath]);
 
         return $registration->fresh();
     }
@@ -236,7 +245,7 @@ class RegistrationService
 
     private function storeUpload(UploadedFile $file, Registration $registration, string $prefix): string
     {
-        $extension = $file->getClientOriginalExtension();
+        $extension = strtolower($file->guessExtension() ?: $file->getClientOriginalExtension());
 
         return $file->storeAs(
             "registrations/{$registration->id}",

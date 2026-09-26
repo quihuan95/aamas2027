@@ -90,11 +90,23 @@
                   @if ($registration->bank_transfer_proof_path)
                     Your proof of bank transfer has been received. Payment status will be updated after the accounting team confirms the transfer.
                   @else
-                    Please send proof of bank transfer to
-                    <a href="mailto:{{ config('registration.support_email') }}" style="color: #9b0107; text-decoration: underline;">{{ config('registration.support_email') }}</a>.
+                    After making the transfer, please upload your proof of payment (receipt or screenshot) using the button below.
                     Payment status will be updated after the accounting team confirms the transfer.
                   @endif
                 </p>
+                @unless ($registration->isPaid())
+                  <p style="margin: 0 0 16px;">
+                    <a href="{{ $registration->bankTransferProofUploadUrl() }}" style="display: inline-block; background-color: #16a34a; color: #ffffff; text-decoration: none; font-weight: bold; font-size: 14px; padding: 10px 20px; border-radius: 6px;">
+                      {{ $registration->bank_transfer_proof_path ? 'Replace proof of payment' : 'Upload proof of payment' }}
+                    </a>
+                  </p>
+                  <p style="margin: 0 0 16px; font-size: 12px; color: #6b7280;">
+                    This link does not expire. You can also upload later on
+                    <a href="{{ route('registration.payment.proof.find') }}" style="color: #9b0107; text-decoration: underline;">{{ route('registration.payment.proof.find') }}</a>
+                    using your Registration ID and email, or email your proof to
+                    <a href="mailto:{{ config('registration.support_email') }}" style="color: #9b0107; text-decoration: underline;">{{ config('registration.support_email') }}</a>.
+                  </p>
+                @endunless
               @else
                 <p style="margin: 0 0 16px; font-size: 14px;">
                   If you need any further assistance, please feel free to contact us at:

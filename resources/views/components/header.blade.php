@@ -72,6 +72,7 @@
               <a href="{{ route('registration.fees') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Registration Information</a>
               <a href="{{ route('registration.payment.create') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Register (Delegates)</a>
               <a href="{{ route('registration.payment.check') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Check Payment Status</a>
+              <a href="{{ route('registration.payment.proof.find') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Upload Payment Proof</a>
             </div>
           </div>
         </div>

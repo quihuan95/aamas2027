@@ -109,6 +109,14 @@ Route::prefix('registration')->name('registration.')->group(function () {
         Route::post('/check', [RegistrationPaymentController::class, 'check'])->name('check.submit');
         Route::get('/bank-transfer/{registration}', [RegistrationPaymentController::class, 'bankTransfer'])->name('bank-transfer');
         Route::get('/status/{registration}', [RegistrationPaymentController::class, 'status'])->name('status');
+        Route::get('/upload-proof', [RegistrationPaymentController::class, 'proofFind'])->name('proof.find');
+        Route::post('/upload-proof', [RegistrationPaymentController::class, 'proofLookup'])
+            ->middleware('throttle:10,1')
+            ->name('proof.lookup');
+        Route::middleware('signed')->group(function () {
+            Route::get('/proof/{registration}', [RegistrationPaymentController::class, 'proofForm'])->name('proof');
+            Route::post('/proof/{registration}', [RegistrationPaymentController::class, 'proofStore'])->name('proof.store');
+        });
 
         if (app()->environment('local')) {
             Route::get('/preview', [RegistrationFeedbackPreviewController::class, 'index'])->name('preview');

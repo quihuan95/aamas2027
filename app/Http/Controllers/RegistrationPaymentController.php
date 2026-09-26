@@ -74,6 +74,70 @@ class RegistrationPaymentController extends Controller
         ]);
     }
 
+    public function proofForm(Registration $registration): View
+    {
+        abort_unless($registration->isBankTransfer(), 404);
+
+        return view('registration.payment.proof', [
+            'registration' => $registration,
+            'wireTransfer' => config('registration.wire_transfer'),
+            'supportEmail' => config('registration.support_email'),
+        ]);
+    }
+
+    public function proofStore(Request $request, Registration $registration): RedirectResponse
+    {
+        abort_unless($registration->isBankTransfer(), 404);
+
+        if ($registration->isPaid()) {
+            return back()->with('error', 'This registration has already been confirmed as paid.');
+        }
+
+        $request->validate([
+            'bank_transfer_proof' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+        ], [
+            'bank_transfer_proof.required' => 'Please upload proof of bank transfer.',
+        ]);
+
+        $this->registrations->attachBankTransferProof($registration, $request->file('bank_transfer_proof'));
+
+        return back()
+            ->with('success', 'Thank you. Your proof of bank transfer has been received. The EAUT accounting team will confirm the payment and update your Payment Status.');
+    }
+
+    public function proofFind(): View
+    {
+        return view('registration.payment.proof-find', [
+            'supportEmail' => config('registration.support_email'),
+        ]);
+    }
+
+    public function proofLookup(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'registration_id' => ['required', 'string', 'max:64'],
+            'email' => ['required', 'email', 'max:255'],
+        ]);
+
+        $registrationId = trim($validated['registration_id']);
+
+        $registration = Registration::query()
+            ->where(function ($query) use ($registrationId) {
+                $query->where('registration_id', $registrationId)
+                    ->orWhere('txn_ref', $registrationId);
+            })
+            ->whereRaw('LOWER(email) = ?', [mb_strtolower(trim($validated['email']))])
+            ->first();
+
+        if (! $registration || ! $registration->isBankTransfer()) {
+            return back()->withInput()->withErrors([
+                'registration_id' => 'No bank transfer registration matches this Registration ID and email.',
+            ]);
+        }
+
+        return redirect()->to($registration->bankTransferProofUploadUrl());
+    }
+
     public function status(Registration $registration): View
     {
         return view('registration.payment.status', [

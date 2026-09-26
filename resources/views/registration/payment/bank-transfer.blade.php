@@ -5,6 +5,8 @@
 @section('content')
   <section class="bg-white py-12">
     <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+      @include('registration.payment.partials.flash')
+
       <h1 class="text-3xl font-bold text-gray-900 mb-4">Thank you for registering for ICDSAIA 2026.</h1>
 
       <p class="text-gray-700 mb-2">
@@ -33,12 +35,16 @@
         @if ($registration->bank_transfer_proof_path)
           Your proof of bank transfer has been received. The EAUT accounting team will confirm the payment and update your Payment Status afterward.
         @else
-          Please send proof of bank transfer to
-          <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>.
+          After making the transfer, please upload your proof of payment below.
+          If you transfer later, use the upload link in your confirmation email or the
+          <a href="{{ route('registration.payment.proof.find') }}" class="text-primary underline">Upload Payment Proof</a> page
+          (with your Registration ID and email).
           The EAUT accounting team will confirm the payment and update your Payment Status afterward.
         @endif
         A confirmation email with your Registration ID has also been sent to your registered email address.
       </p>
+
+      @include('registration.payment.partials.proof-upload-form')
 
       <div class="flex flex-wrap gap-4">
         <a href="{{ route('home') }}"

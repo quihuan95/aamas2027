@@ -106,6 +106,13 @@ class RegistrationInfolist
                                     ->url(fn (?string $state): ?string => $state ? Storage::disk('public')->url($state) : null)
                                     ->openUrlInNewTab()
                                     ->placeholder('-'),
+                                TextEntry::make('proof_upload_link')
+                                    ->label('Proof upload link (send to registrant)')
+                                    ->state(fn (Registration $record): ?string => $record->isBankTransfer() ? $record->bankTransferProofUploadUrl() : null)
+                                    ->copyable()
+                                    ->limit(60)
+                                    ->placeholder('-')
+                                    ->columnSpanFull(),
                                 TextEntry::make('paypal_order_id')->placeholder('-'),
                             ]),
                     ]),

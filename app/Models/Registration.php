@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Enums\RegistrationStatus;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class Registration extends Model
 {
@@ -150,6 +151,11 @@ class Registration extends Model
     public function bankTransferProofDocumentUrl(): ?string
     {
         return $this->documentPublicUrl($this->bank_transfer_proof_path);
+    }
+
+    public function bankTransferProofUploadUrl(): string
+    {
+        return URL::signedRoute('registration.payment.proof', $this);
     }
 
     public function documentPublicUrl(?string $path): ?string

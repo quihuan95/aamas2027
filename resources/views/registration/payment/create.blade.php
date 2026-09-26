@@ -287,29 +287,14 @@
             <p><strong>Bank Address:</strong> {{ $wireTransfer['bank_address'] }}</p>
             <p><strong>SWIFT Code:</strong> {{ $wireTransfer['swift_code'] }}</p>
             <p class="pt-2 text-gray-600">
-              After submitting, you will receive a Registration ID by email. Please use
-              "{{ $wireTransfer['reference_hint'] }}" as the transfer reference
-              (with your actual name and Registration ID), and upload your proof of payment below.
-              You may also email proof to
-              <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a>
-              if needed.
+              After submitting, you will receive your Registration ID on the next screen and by email.
+              Please make the transfer using "{{ $wireTransfer['reference_hint'] }}" as the transfer reference
+              (with your actual name and Registration ID), then upload your proof of payment on the
+              registration result screen, via the link in the confirmation email, or on the
+              <a href="{{ route('registration.payment.proof.find') }}" class="text-primary underline">Upload Payment Proof</a> page.
             </p>
           </div>
           @error('payment_method')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
-
-          <div class="rounded-lg border border-green-200 bg-green-50 p-4 space-y-2">
-            <label for="bank_transfer_proof" class="block text-sm font-semibold text-green-900">
-              Upload Proof of Bank Transfer (receipt / screenshot) *
-            </label>
-            <p class="text-sm text-green-800/80">
-              Please upload your payment receipt or screenshot before submitting.
-            </p>
-            <input type="file" name="bank_transfer_proof" id="bank_transfer_proof"
-              accept=".jpg,.jpeg,.png,.pdf" required
-              class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-green-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-green-700">
-            <p class="text-xs text-green-700/70">Allowed file formats: .jpg, .jpeg, .png, .pdf (max 5 MB)</p>
-            @error('bank_transfer_proof')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
-          </div>
         </div>
 
         {{-- 4. Invoice & Certificate --}}

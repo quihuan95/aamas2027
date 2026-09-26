@@ -1,0 +1,24 @@
+@if (session('success'))
+  <div role="status" class="mb-8 flex items-start gap-3 rounded-xl border-2 border-green-500 bg-green-50 px-5 py-4 text-green-900 shadow-sm">
+    <span class="material-symbols-outlined text-3xl text-green-600">check_circle</span>
+    <div>
+      <p class="text-lg font-bold">Upload successful</p>
+      <p class="text-sm">{{ session('success') }}</p>
+    </div>
+  </div>
+@endif
+@if (session('error'))
+  <div role="alert" class="mb-8 flex items-start gap-3 rounded-xl border-2 border-red-500 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
+    <span class="material-symbols-outlined text-3xl text-red-600">error</span>
+    <p class="text-sm font-medium pt-1">{{ session('error') }}</p>
+  </div>
+@endif
+@if ($errors->has('bank_transfer_proof'))
+  <div role="alert" class="mb-8 flex items-start gap-3 rounded-xl border-2 border-red-500 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
+    <span class="material-symbols-outlined text-3xl text-red-600">error</span>
+    <div>
+      <p class="text-lg font-bold">Upload failed</p>
+      <p class="text-sm">{{ $errors->first('bank_transfer_proof') }}</p>
+    </div>
+  </div>
+@endif
