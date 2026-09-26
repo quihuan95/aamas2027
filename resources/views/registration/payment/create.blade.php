@@ -175,7 +175,7 @@
             </div>
             <div>
               <label for="passport" class="block text-sm font-medium text-gray-700 mb-1">Upload your Passport *</label>
-              <input type="file" name="passport" id="passport" accept=".jpg,.jpeg,.png,.pdf" class="w-full text-sm" disabled>
+              <x-file-input name="passport" variant="gray" disabled />
               <p class="text-xs text-gray-500 mt-1">Allowed file formats: .jpg, .jpeg, .png, .pdf</p>
               @error('passport')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
@@ -266,8 +266,7 @@
             <p class="text-sm text-green-800/80">
               Required for student participants. Please upload a valid Student ID or enrollment certificate.
             </p>
-            <input type="file" name="student_proof" id="student_proof" accept=".jpg,.jpeg,.png,.pdf"
-              class="block w-full text-sm file:mr-3 file:rounded-md file:border-0 file:bg-green-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white hover:file:bg-green-700">
+            <x-file-input name="student_proof" />
             <p class="text-xs text-green-700/70">Allowed file formats: .jpg, .jpeg, .png, .pdf (max 5 MB)</p>
             @error('student_proof')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
           </div>

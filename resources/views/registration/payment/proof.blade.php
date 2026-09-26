@@ -32,7 +32,15 @@
 
       <p class="text-sm text-gray-600 mb-6">Need help? Contact <a href="mailto:{{ $supportEmail }}" class="text-primary underline">{{ $supportEmail }}</a></p>
 
-      <a href="{{ route('home') }}" class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-dark">Back to home</a>
+      <div class="flex flex-wrap gap-4">
+        @unless ($registration->isPaid())
+          <button type="submit" form="proof-upload-form"
+            class="inline-flex items-center justify-center rounded-lg bg-green-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-green-700">
+            Upload proof
+          </button>
+        @endunless
+        <a href="{{ route('home') }}" class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-dark">Back to home</a>
+      </div>
     </div>
   </section>
 @endsection

@@ -28,5 +28,17 @@ window.SwiperModules = {
     EffectCoverflow
 };
 
+document.addEventListener('change', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches('[data-file-input]')) {
+        return;
+    }
+
+    const label = input.closest('label')?.querySelector('[data-file-name]');
+    if (label) {
+        label.textContent = input.files?.length ? input.files[0].name : 'No file chosen';
+    }
+});
+
 window.Alpine = Alpine;
 Alpine.start();
