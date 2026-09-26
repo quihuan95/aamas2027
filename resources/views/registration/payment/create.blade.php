@@ -285,7 +285,7 @@
             <p><strong>Bank:</strong> {{ $wireTransfer['bank'] }}</p>
             <p><strong>Bank Address:</strong> {{ $wireTransfer['bank_address'] }}</p>
             <p><strong>SWIFT Code:</strong> {{ $wireTransfer['swift_code'] }}</p>
-            <p class="pt-2 text-gray-600">
+            <p class="pt-2 font-bold text-gray-900">
               After submitting, you will receive your Registration ID on the next screen and by email.
               Please make the transfer using "{{ $wireTransfer['reference_hint'] }}" as the transfer reference
               (with your actual name and Registration ID), then upload your proof of payment on the
@@ -373,7 +373,7 @@
           <button type="submit" @disabled(!$registrationOpen)
             :disabled="submitting"
             class="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed">
-            <span x-text="submitting ? 'Submitting…' : 'Register Now'">Register Now</span>
+            <span x-text="submitting ? 'Submitting…' : 'Proceed to Payment'">Proceed to Payment</span>
           </button>
         </div>
       </form>

@@ -50,7 +50,7 @@
         @unless ($registration->isPaid())
           <button type="submit" form="proof-upload-form"
             class="inline-flex items-center justify-center rounded-lg bg-green-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-green-700">
-            Upload proof
+            {{ $registration->bank_transfer_proof_path ? 'Replace Proof' : 'Complete Registration' }}
           </button>
         @endunless
         <a href="{{ route('home') }}"
