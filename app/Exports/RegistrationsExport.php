@@ -32,7 +32,7 @@ class RegistrationsExport implements FromCollection, ShouldAutoSize, WithEvents,
 
     public function collection(): Collection
     {
-        return $this->registrations->values();
+        return $this->registrations->sortBy('id')->values();
     }
 
     public function headings(): array
