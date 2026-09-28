@@ -17,6 +17,22 @@
         The registration number is required for all communications with ICDSAIA 2026 regarding this registration.
       </p>
 
+      @if ($registration->isFree())
+      <div class="mb-8 rounded-xl border border-green-200 bg-green-50 p-6 text-sm text-green-900">
+        <p class="font-semibold">No payment is required.</p>
+        <p class="mt-1">
+          Your registration as {{ $registration->participantTypeLabel() }} has been confirmed.
+          A confirmation email with your Registration ID has been sent to your registered email address.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-4">
+        <a href="{{ route('home') }}"
+          class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-bold text-white hover:bg-primary-dark">
+          Back to home
+        </a>
+      </div>
+      @else
       <h2 class="text-xl font-bold text-gray-900 mb-3">Please transfer the conference fee:</h2>
       <div class="rounded-xl border border-gray-200 p-6 space-y-2 text-sm text-gray-700 mb-6">
         <p class="font-semibold text-gray-900">Wire Transfer (Bank charges must be paid at your expense)</p>
@@ -58,6 +74,7 @@
           Back to home
         </a>
       </div>
+      @endif
     </div>
   </section>
 @endsection

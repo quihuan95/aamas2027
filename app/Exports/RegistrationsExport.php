@@ -17,11 +17,11 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class RegistrationsExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping, WithStyles
 {
-    private const PASSPORT_COLUMN = 'Y';
+    private const PASSPORT_COLUMN = 'Z';
 
-    private const STUDENT_PROOF_COLUMN = 'Z';
+    private const STUDENT_PROOF_COLUMN = 'AA';
 
-    private const BANK_TRANSFER_PROOF_COLUMN = 'AA';
+    private const BANK_TRANSFER_PROOF_COLUMN = 'AB';
 
     /**
      * @param  Collection<int, Registration>  $registrations
@@ -42,6 +42,7 @@ class RegistrationsExport implements FromCollection, ShouldAutoSize, WithEvents,
             'Title',
             'Full name',
             'Email',
+            'Paper ID',
             'Phone',
             'Affiliation',
             'Country',
@@ -82,6 +83,7 @@ class RegistrationsExport implements FromCollection, ShouldAutoSize, WithEvents,
             $registration->title,
             $registration->full_name,
             $registration->email,
+            $registration->paper_id,
             $registration->phone,
             $registration->affiliation,
             $registration->country,

@@ -41,6 +41,10 @@ class RegistrationsTable
                 TextColumn::make('email')
                     ->searchable()
                     ->toggleable(),
+                TextColumn::make('paper_id')
+                    ->label('Paper ID')
+                    ->searchable()
+                    ->toggleable(),
                 TextColumn::make('country')
                     ->searchable()
                     ->toggleable(),

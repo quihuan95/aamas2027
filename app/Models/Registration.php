@@ -16,6 +16,7 @@ class Registration extends Model
         'title',
         'full_name',
         'email',
+        'paper_id',
         'phone',
         'affiliation',
         'home_address',
@@ -90,6 +91,11 @@ class Registration extends Model
     public function isBankTransfer(): bool
     {
         return $this->payment_method === PaymentMethod::BankTransfer;
+    }
+
+    public function isFree(): bool
+    {
+        return $this->payableUsd() <= 0 && (int) $this->amount_vnd <= 0;
     }
 
     public function displayName(): string

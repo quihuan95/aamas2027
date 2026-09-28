@@ -24,6 +24,7 @@ class RegistrationForm
                         TextInput::make('title'),
                         TextInput::make('full_name')->required(),
                         TextInput::make('email')->email()->required(),
+                        TextInput::make('paper_id')->label('Paper ID')->maxLength(100),
                         TextInput::make('phone'),
                         TextInput::make('affiliation'),
                         TextInput::make('country'),

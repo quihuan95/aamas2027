@@ -10,16 +10,19 @@ $fees = [
         'delegate' => ['usd' => 230, 'vnd' => 6095000],
         'industry' => ['usd' => 280, 'vnd' => 7420000],
         'student' => ['usd' => 180, 'vnd' => 4770000],
+        'eaut_staff' => ['usd' => 0, 'vnd' => 0],
     ],
     'regular' => [
         'delegate' => ['usd' => 250, 'vnd' => 6625000],
         'industry' => ['usd' => 300, 'vnd' => 7950000],
         'student' => ['usd' => 200, 'vnd' => 5300000],
+        'eaut_staff' => ['usd' => 0, 'vnd' => 0],
     ],
     'late' => [
         'delegate' => ['usd' => 270, 'vnd' => 7115000],
         'industry' => ['usd' => 320, 'vnd' => 8840000],
         'student' => ['usd' => 220, 'vnd' => 5830000],
+        'eaut_staff' => ['usd' => 0, 'vnd' => 0],
     ],
 ];
 
@@ -28,22 +31,29 @@ $paypalFees = [
         'delegate' => 10.59,
         'industry' => 12.88,
         'student' => 8.68,
+        'eaut_staff' => 0,
     ],
     'regular' => [
         'delegate' => 11.50,
         'industry' => 13.80,
         'student' => 9.60,
+        'eaut_staff' => 0,
     ],
     'late' => [
         'delegate' => 12.42,
         'industry' => 14.71,
         'student' => 10.52,
+        'eaut_staff' => 0,
     ],
 ];
 
 if ($useTestFees) {
     foreach ($fees as $category => $types) {
         foreach ($types as $type => $amount) {
+            if ((float) $amount['usd'] <= 0) {
+                continue;
+            }
+
             $fees[$category][$type] = [
                 'usd' => $testFeeUsd,
                 'vnd' => $testFeeVnd,
@@ -90,7 +100,10 @@ return [
         'delegate' => ['label' => 'Delegates'],
         'industry' => ['label' => 'Industry Participants'],
         'student' => ['label' => 'Student Participants (Valid Student ID required)'],
+        'eaut_staff' => ['label' => 'EAUT Staffs (Staff code required)'],
     ],
+
+    'eaut_staff_code' => env('REGISTRATION_EAUT_STAFF_CODE', 'ICDSAIA2026 - EAUT - 2026'),
 
     'fees' => $fees,
 

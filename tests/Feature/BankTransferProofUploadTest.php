@@ -38,6 +38,7 @@ class BankTransferProofUploadTest extends TestCase
             'country' => 'Vietnam',
             'phone' => '0900000000',
             'email' => 'Test@Example.com',
+            'paper_id' => '101',
             'dietary_requirement' => 'None',
             'participant_type' => 'delegate',
             'payment_method' => 'bank_transfer',

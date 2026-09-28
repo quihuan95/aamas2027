@@ -41,6 +41,7 @@ class RegistrationInfolist
                                     ->label('Full name')
                                     ->formatStateUsing(fn (Registration $record): string => $record->displayName()),
                                 TextEntry::make('email'),
+                                TextEntry::make('paper_id')->label('Paper ID')->placeholder('-'),
                                 TextEntry::make('phone')->placeholder('-'),
                                 TextEntry::make('affiliation')->placeholder('-'),
                                 TextEntry::make('country')->placeholder('-'),
@@ -108,7 +109,7 @@ class RegistrationInfolist
                                     ->placeholder('-'),
                                 TextEntry::make('proof_upload_link')
                                     ->label('Proof upload link (send to registrant)')
-                                    ->state(fn (Registration $record): ?string => $record->isBankTransfer() ? $record->bankTransferProofUploadUrl() : null)
+                                    ->state(fn (Registration $record): ?string => $record->isBankTransfer() && ! $record->isFree() ? $record->bankTransferProofUploadUrl() : null)
                                     ->copyable()
                                     ->limit(60)
                                     ->placeholder('-')

@@ -53,6 +53,12 @@
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Email</td>
                   <td style="padding: 8px 0;">{{ $registration->email }}</td>
                 </tr>
+                @if (filled($registration->paper_id))
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Paper ID</td>
+                  <td style="padding: 8px 0;">{{ $registration->paper_id }}</td>
+                </tr>
+                @endif
                 <tr>
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Conference fee</td>
                   <td style="padding: 8px 0;">{{ $registration->amount_usd }} USD</td>
@@ -71,17 +77,24 @@
                     @endif
                   </td>
                 </tr>
+                @unless ($registration->isFree())
                 <tr>
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Payment type</td>
                   <td style="padding: 8px 0;">{{ $registration->paymentMethodLabel() }}</td>
                 </tr>
+                @endunless
                 <tr>
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Payment status</td>
                   <td style="padding: 8px 0; font-weight: bold; color: {{ $registration->isPaid() ? '#059669' : '#d97706' }};">{{ $registration->status->emailLabel() }}</td>
                 </tr>
               </table>
 
-              @if ($registration->isBankTransfer())
+              @if ($registration->isFree())
+                <p style="margin: 0 0 16px; font-size: 14px;">
+                  No payment is required for your registration. If you need any further assistance, please contact us at:
+                  <a href="mailto:{{ config('registration.support_email') }}" style="color: #9b0107; text-decoration: underline;">{{ config('registration.support_email') }}</a>
+                </p>
+              @elseif ($registration->isBankTransfer())
                 <p style="margin: 0 0 8px; font-size: 14px;">
                   Please use this payment reference when making the bank transfer:
                   <strong>{{ $registration->bankTransferReference() }}</strong>

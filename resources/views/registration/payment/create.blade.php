@@ -18,6 +18,7 @@
       'passport_number' => '',
       'phone' => '',
       'email' => '',
+      'paper_id' => '',
       'dietary_requirement' => '',
       'participant_type' => '',
       'payment_method' => 'bank_transfer',
@@ -37,6 +38,7 @@
       'passport_number' => 'B12345678',
       'phone' => '+84 912 345 678',
       'email' => 'test@example.com',
+      'paper_id' => '123',
       'dietary_requirement' => 'None',
       'participant_type' => 'delegate',
       'payment_method' => 'bank_transfer',
@@ -51,8 +53,43 @@
         title: '{{ old('title', $defaults['title']) }}',
         dietary_requirement: '{{ old('dietary_requirement', $defaults['dietary_requirement']) }}',
         invoice_required: '{{ old('invoice_required', $defaults['invoice_required']) }}',
+        participant_type: '{{ old('participant_type', $defaults['participant_type']) }}',
+        staff_code: @js(old('staff_code', '')),
+        staff_verified: false,
+        staff_checking: false,
+        staff_message: '',
+        async verifyStaffCode() {
+          if (!this.staff_code.trim()) {
+            this.staff_verified = false;
+            this.staff_message = 'Please enter your EAUT staff code.';
+            return;
+          }
+          this.staff_checking = true;
+          try {
+            const response = await fetch(@js(route('registration.payment.verify-staff-code')), {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value,
+              },
+              body: JSON.stringify({ staff_code: this.staff_code }),
+            });
+            const data = await response.json();
+            this.staff_verified = response.ok && data.valid === true;
+            this.staff_message = response.status === 429
+              ? 'Too many attempts. Please wait a minute and try again.'
+              : (data.message || 'The EAUT staff code is invalid.');
+          } catch (e) {
+            this.staff_verified = false;
+            this.staff_message = 'Unable to verify the staff code. Please try again.';
+          } finally {
+            this.staff_checking = false;
+          }
+        },
         submitting: false
-      }">
+      }"
+      x-init="if (participant_type === 'eaut_staff' && staff_code) verifyStaffCode()">
       <h1 class="text-4xl font-bold text-gray-900 mb-2">Registration Form</h1>
       <p class="text-gray-600 mb-8">
         Complete the form below to register for ICDSAIA 2026. Fields marked with * are required.
@@ -60,7 +97,14 @@
 
       <form action="{{ route('registration.payment.store') }}" method="post" enctype="multipart/form-data"
         class="space-y-8"
-        @submit="if (submitting) { $event.preventDefault(); return; } submitting = true">
+        @submit="if (submitting) { $event.preventDefault(); return; }
+          if (participant_type === 'eaut_staff' && !staff_verified) {
+            $event.preventDefault();
+            staff_message = staff_message || 'Please verify your EAUT staff code before submitting.';
+            $refs.staffCode.focus();
+            return;
+          }
+          submitting = true">
         @csrf
         @if ($registrationOpen)
           <input type="hidden" name="category" id="category" value="{{ $currentCategory }}">
@@ -198,6 +242,15 @@
 
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
+              <label for="paper_id" class="block text-sm font-medium text-gray-700 mb-1">Paper ID *</label>
+              <input type="text" name="paper_id" id="paper_id" value="{{ old('paper_id', $defaults['paper_id']) }}" required maxlength="100"
+                class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+              @error('paper_id')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+          </div>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <div>
               <label for="dietary_requirement" class="block text-sm font-medium text-gray-700 mb-1">Special dietary requirement *</label>
               <select x-model="dietary_requirement" name="dietary_requirement" id="dietary_requirement" required
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
@@ -237,7 +290,11 @@
                     <td class="px-3 py-4 font-medium">{{ $type['label'] }}</td>
                     @foreach ($categories as $catKey => $category)
                       @php $fee = $fees[$catKey][$typeKey]; @endphp
-                      <td class="px-3 py-2">{{ number_format((float) $fee['usd'], 2) }} USD<br><span class="text-xs text-gray-500">({{ number_format($fee['vnd'], 0, ',', '.') }} VND)</span></td>
+                      @if ((float) $fee['usd'] <= 0)
+                        <td class="px-3 py-2 font-semibold text-green-700">Free</td>
+                      @else
+                        <td class="px-3 py-2">{{ number_format((float) $fee['usd'], 2) }} USD<br><span class="text-xs text-gray-500">({{ number_format($fee['vnd'], 0, ',', '.') }} VND)</span></td>
+                      @endif
                     @endforeach
                   </tr>
                 @endforeach
@@ -248,12 +305,30 @@
           <div class="grid gap-4 sm:grid-cols-2">
             <div>
               <label for="participant_type" class="block text-sm font-medium text-gray-700 mb-1">Participant type *</label>
-              <select name="participant_type" id="participant_type" required
+              <select name="participant_type" id="participant_type" required x-model="participant_type"
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
                 @foreach ($participantTypes as $key => $item)
                   <option value="{{ $key }}" @selected(old('participant_type', $defaults['participant_type']) === $key)>{{ $item['label'] }}</option>
                 @endforeach
               </select>
+            </div>
+            <div x-show="participant_type === 'eaut_staff'" x-cloak>
+              <label for="staff_code" class="block text-sm font-medium text-gray-700 mb-1">EAUT staff code *</label>
+              <div class="flex gap-2">
+                <input type="text" name="staff_code" id="staff_code" x-ref="staffCode" x-model="staff_code"
+                  @input="staff_verified = false; staff_message = ''"
+                  @keydown.enter.prevent="verifyStaffCode()"
+                  :required="participant_type === 'eaut_staff'" :disabled="participant_type !== 'eaut_staff'"
+                  autocomplete="off"
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                <button type="button" @click="verifyStaffCode()" :disabled="staff_checking"
+                  class="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50">
+                  <span x-text="staff_checking ? 'Verifying…' : 'Verify'">Verify</span>
+                </button>
+              </div>
+              <p x-show="staff_message" x-text="staff_message"
+                :class="staff_verified ? 'text-green-700' : 'text-red-600'" class="mt-1 text-sm"></p>
+              @error('staff_code')<p class="mt-1 text-sm text-red-600" x-show="!staff_message">{{ $message }}</p>@enderror
             </div>
           </div>
 
@@ -273,9 +348,9 @@
         </div>
 
         {{-- 3. Payment Method --}}
-        <div class="rounded-xl border border-gray-200 p-6 space-y-4">
+        <div class="rounded-xl border border-gray-200 p-6 space-y-4" x-show="participant_type !== 'eaut_staff'">
           <h2 class="text-xl font-bold text-gray-900">3. Payment Method</h2>
-          <input type="hidden" name="payment_method" value="bank_transfer">
+          <input type="hidden" name="payment_method" value="bank_transfer" :disabled="participant_type === 'eaut_staff'">
 
           <div class="rounded-lg border border-gray-200 p-4 space-y-2 text-sm text-gray-700">
             <p class="text-sm font-semibold text-gray-900">International Bank Transfer (SWIFT)</p>
@@ -296,44 +371,44 @@
           @error('payment_method')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
 
-        {{-- 4. Invoice & Certificate --}}
+        {{-- 4. Invoice & Certificate (EAUT staff: Certificate only) --}}
         <div class="rounded-xl border border-gray-200 p-6 space-y-4">
-          <h2 class="text-xl font-bold text-gray-900">4. Invoice & Certificate</h2>
+          <h2 class="text-xl font-bold text-gray-900" x-text="participant_type === 'eaut_staff' ? '3. Certificate' : '4. Invoice & Certificate'">4. Invoice & Certificate</h2>
 
-          <div>
+          <div x-show="participant_type !== 'eaut_staff'">
             <p class="text-sm font-medium text-gray-700 mb-2">Do you require an Invoice?</p>
             <div class="flex flex-wrap gap-6">
               <label class="inline-flex items-center gap-2 text-sm">
-                <input type="radio" name="invoice_required" value="1" x-model="invoice_required">
+                <input type="radio" name="invoice_required" value="1" x-model="invoice_required" :disabled="participant_type === 'eaut_staff'">
                 Yes
               </label>
               <label class="inline-flex items-center gap-2 text-sm">
-                <input type="radio" name="invoice_required" value="0" x-model="invoice_required">
+                <input type="radio" name="invoice_required" value="0" x-model="invoice_required" :disabled="participant_type === 'eaut_staff'">
                 No
               </label>
             </div>
             @error('invoice_required')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
           </div>
 
-          <div class="grid gap-4 sm:grid-cols-2" x-show="invoice_required === '1'" x-cloak>
+          <div class="grid gap-4 sm:grid-cols-2" x-show="invoice_required === '1' && participant_type !== 'eaut_staff'" x-cloak>
             <div>
               <label for="invoice_name" class="block text-sm font-medium text-gray-700 mb-1">Invoice Name *</label>
               <input type="text" name="invoice_name" id="invoice_name" value="{{ old('invoice_name') }}"
-                :required="invoice_required === '1'" :disabled="invoice_required !== '1'"
+                :required="invoice_required === '1' && participant_type !== 'eaut_staff'" :disabled="invoice_required !== '1' || participant_type === 'eaut_staff'"
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
               @error('invoice_name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <div>
               <label for="invoice_tax_code" class="block text-sm font-medium text-gray-700 mb-1">Tax Code *</label>
               <input type="text" name="invoice_tax_code" id="invoice_tax_code" value="{{ old('invoice_tax_code') }}"
-                :required="invoice_required === '1'" :disabled="invoice_required !== '1'"
+                :required="invoice_required === '1' && participant_type !== 'eaut_staff'" :disabled="invoice_required !== '1' || participant_type === 'eaut_staff'"
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
               @error('invoice_tax_code')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2">
               <label for="invoice_address" class="block text-sm font-medium text-gray-700 mb-1">Address *</label>
               <textarea name="invoice_address" id="invoice_address" rows="2"
-                :required="invoice_required === '1'" :disabled="invoice_required !== '1'"
+                :required="invoice_required === '1' && participant_type !== 'eaut_staff'" :disabled="invoice_required !== '1' || participant_type === 'eaut_staff'"
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">{{ old('invoice_address') }}</textarea>
               @error('invoice_address')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
@@ -359,7 +434,7 @@
 
         {{-- 5. Consent --}}
         <div class="rounded-xl border border-gray-200 p-6 space-y-4">
-          <h2 class="text-xl font-bold text-gray-900">5. Consent *</h2>
+          <h2 class="text-xl font-bold text-gray-900" x-text="(participant_type === 'eaut_staff' ? '4' : '5') + '. Consent *'">5. Consent *</h2>
           <p class="text-sm text-gray-700">I agree that my information may be used for conference organization purposes.</p>
           <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-900">
             <input type="checkbox" name="consent" value="1" @checked(old('consent')) required
@@ -373,7 +448,7 @@
           <button type="submit" @disabled(!$registrationOpen)
             :disabled="submitting"
             class="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed">
-            <span x-text="submitting ? 'Submitting…' : 'Proceed to Payment'">Proceed to Payment</span>
+            <span x-text="submitting ? 'Submitting…' : (participant_type === 'eaut_staff' ? 'Complete Registration' : 'Proceed to Payment')">Proceed to Payment</span>
           </button>
         </div>
       </form>
@@ -418,7 +493,9 @@
           const type = participantEl.value;
           const fee = category ? fees[category]?.[type] : null;
 
-          if (fee) {
+          if (fee && Number(fee.usd) <= 0) {
+            selectedFeeEl.textContent = 'Selected conference fee: Free (no payment required)';
+          } else if (fee) {
             selectedFeeEl.textContent = `Selected conference fee: ${fee.usd} USD / ${new Intl.NumberFormat('en-US').format(fee.vnd)} VND`;
           } else {
             selectedFeeEl.textContent = '';

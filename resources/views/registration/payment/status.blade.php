@@ -21,6 +21,8 @@
               Awaiting bank transfer confirmation. Please send proof of payment to {{ $supportEmail }}.
             @endif
           </p>
+        @elseif ($registration->isFree())
+          <p class="text-sm mt-1">No payment is required for this registration.</p>
         @elseif ($registration->isPaid() && $registration->paid_at)
           <p class="text-sm mt-1">Paid at {{ $registration->paid_at->timezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}.</p>
         @endif
@@ -30,6 +32,9 @@
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Registration ID</dt><dd class="font-medium text-right">{{ $registration->registration_id }}</dd></div>
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Name</dt><dd class="font-medium text-right">{{ $registration->displayName() }}</dd></div>
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Email</dt><dd class="font-medium text-right">{{ $registration->email }}</dd></div>
+        @if (filled($registration->paper_id))
+          <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Paper ID</dt><dd class="font-medium text-right">{{ $registration->paper_id }}</dd></div>
+        @endif
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Country</dt><dd class="font-medium text-right">{{ $registration->country }}</dd></div>
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Conference type</dt><dd class="font-medium text-right">{{ $registration->participantTypeLabel() }}</dd></div>
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Registration period</dt><dd class="font-medium text-right">{{ $registration->categoryLabel() }}</dd></div>
@@ -38,8 +43,12 @@
           <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">PayPal processing fee</dt><dd class="font-medium text-right">{{ number_format((float) $registration->processing_fee_usd, 2) }} USD</dd></div>
           <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Total amount</dt><dd class="font-medium text-right">{{ number_format($registration->payableUsd(), 2) }} USD</dd></div>
         @endif
-        <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Payment type</dt><dd class="font-medium text-right">{{ $registration->paymentMethodLabel() }}</dd></div>
-        <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Invoice</dt><dd class="font-medium text-right">{{ $registration->invoice_required ? 'Yes' : 'No' }}</dd></div>
+        @unless ($registration->isFree())
+          <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Payment type</dt><dd class="font-medium text-right">{{ $registration->paymentMethodLabel() }}</dd></div>
+        @endunless
+        @unless ($registration->isFree())
+          <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Invoice</dt><dd class="font-medium text-right">{{ $registration->invoice_required ? 'Yes' : 'No' }}</dd></div>
+        @endunless
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Certificate</dt><dd class="font-medium text-right">{{ $registration->certificate_required ? 'Yes' : 'No' }}</dd></div>
       </dl>
 

@@ -47,6 +47,14 @@ class RegistrationService
         return round((float) $fee, 2);
     }
 
+    public function isValidStaffCode(?string $code): bool
+    {
+        $normalize = fn (?string $value): string => strtoupper((string) preg_replace('/\s+/u', '', (string) $value));
+        $expected = $normalize(config('registration.eaut_staff_code'));
+
+        return $expected !== '' && hash_equals($expected, $normalize($code));
+    }
+
     public function currentCategory(?Carbon $date = null): ?string
     {
         $date ??= now()->timezone('Asia/Ho_Chi_Minh');
@@ -85,12 +93,13 @@ class RegistrationService
         }
 
         $participantType = $request->string('participant_type')->toString();
-        $paymentMethod = PaymentMethod::from($request->string('payment_method')->toString());
+        $paymentMethod = PaymentMethod::tryFrom($request->string('payment_method')->toString()) ?? PaymentMethod::BankTransfer;
         $amounts = $this->calculateFee($category, $participantType);
         $processingFee = $paymentMethod === PaymentMethod::Paypal
             ? $this->paypalProcessingFee($category, $participantType)
             : 0.0;
         $totalUsd = round($amounts['usd'] + $processingFee, 2);
+        $isFree = $totalUsd <= 0 && $amounts['vnd'] <= 0;
 
         $title = $request->string('title')->toString();
         if ($title === 'Other') {
@@ -102,6 +111,7 @@ class RegistrationService
             'title' => $title,
             'full_name' => $request->string('full_name')->toString(),
             'email' => $request->string('email')->toString(),
+            'paper_id' => $request->string('paper_id')->trim()->toString(),
             'phone' => $request->string('phone')->toString(),
             'affiliation' => $request->string('affiliation')->toString(),
             'home_address' => $request->string('home_address')->toString(),
@@ -121,12 +131,13 @@ class RegistrationService
             'total_amount_usd' => $totalUsd,
             'amount_vnd' => $amounts['vnd'],
             'payment_method' => $paymentMethod,
-            'invoice_required' => $request->boolean('invoice_required'),
-            'invoice_name' => $request->input('invoice_name'),
-            'invoice_tax_code' => $request->input('invoice_tax_code'),
-            'invoice_address' => $request->input('invoice_address'),
+            'invoice_required' => $needsInvoice = $request->boolean('invoice_required'),
+            'invoice_name' => $needsInvoice ? $request->input('invoice_name') : null,
+            'invoice_tax_code' => $needsInvoice ? $request->input('invoice_tax_code') : null,
+            'invoice_address' => $needsInvoice ? $request->input('invoice_address') : null,
             'certificate_required' => $request->boolean('certificate_required'),
-            'status' => RegistrationStatus::Pending,
+            'status' => $isFree ? RegistrationStatus::Paid : RegistrationStatus::Pending,
+            'paid_at' => $isFree ? now() : null,
             'vnp_order_info' => 'ICDSAIA2026 registration',
         ]);
 

@@ -6,6 +6,7 @@ use App\Enums\PaymentMethod;
 use App\Http\Requests\StoreRegistrationPaymentRequest;
 use App\Models\Registration;
 use App\Services\RegistrationService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -63,6 +64,20 @@ class RegistrationPaymentController extends Controller
         return redirect()->away($approveUrl);
     }
 
+    public function verifyStaffCode(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'staff_code' => ['required', 'string', 'max:100'],
+        ]);
+
+        $valid = $this->registrations->isValidStaffCode($validated['staff_code']);
+
+        return response()->json([
+            'valid' => $valid,
+            'message' => $valid ? 'Staff code verified.' : 'The EAUT staff code is invalid.',
+        ]);
+    }
+
     public function bankTransfer(Registration $registration): View
     {
         abort_unless($registration->isBankTransfer(), 404);
@@ -76,7 +91,7 @@ class RegistrationPaymentController extends Controller
 
     public function proofForm(Registration $registration): View
     {
-        abort_unless($registration->isBankTransfer(), 404);
+        abort_unless($registration->isBankTransfer() && ! $registration->isFree(), 404);
 
         return view('registration.payment.proof', [
             'registration' => $registration,
@@ -87,7 +102,7 @@ class RegistrationPaymentController extends Controller
 
     public function proofStore(Request $request, Registration $registration): RedirectResponse
     {
-        abort_unless($registration->isBankTransfer(), 404);
+        abort_unless($registration->isBankTransfer() && ! $registration->isFree(), 404);
 
         if ($registration->isPaid()) {
             return back()->with('error', 'This registration has already been confirmed as paid.');
@@ -132,6 +147,12 @@ class RegistrationPaymentController extends Controller
         if (! $registration || ! $registration->isBankTransfer()) {
             return back()->withInput()->withErrors([
                 'registration_id' => 'No bank transfer registration matches this Registration ID and email.',
+            ]);
+        }
+
+        if ($registration->isFree()) {
+            return back()->withInput()->withErrors([
+                'registration_id' => 'No payment is required for this registration.',
             ]);
         }
 

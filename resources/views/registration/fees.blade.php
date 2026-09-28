@@ -36,10 +36,14 @@
                 <td class="px-4 py-3 font-medium text-gray-900">{{ $type['label'] }}</td>
                 @foreach (config('registration.categories') as $catKey => $category)
                   @php $fee = config("registration.fees.{$catKey}.{$typeKey}"); @endphp
-                  <td class="px-4 py-3">
-                    {{ number_format((float) $fee['usd'], 0) }} USD<br>
-                    <span class="text-gray-500">({{ number_format($fee['vnd'], 0, ',', '.') }} VND)</span>
-                  </td>
+                  @if ((float) $fee['usd'] <= 0)
+                    <td class="px-4 py-3 font-semibold text-green-700">Free</td>
+                  @else
+                    <td class="px-4 py-3">
+                      {{ number_format((float) $fee['usd'], 0) }} USD<br>
+                      <span class="text-gray-500">({{ number_format($fee['vnd'], 0, ',', '.') }} VND)</span>
+                    </td>
+                  @endif
                 @endforeach
               </tr>
             @endforeach
