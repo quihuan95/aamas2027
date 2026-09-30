@@ -35,8 +35,30 @@ document.addEventListener('change', (event) => {
     }
 
     const label = input.closest('label')?.querySelector('[data-file-name]');
+    const file = input.files?.[0];
+    const maxBytes = 5 * 1024 * 1024;
+    const allowed = (input.getAttribute('accept') || '')
+        .split(',')
+        .map((ext) => ext.trim().toLowerCase())
+        .filter(Boolean);
+    const extension = file ? `.${file.name.split('.').pop().toLowerCase()}` : '';
+
+    let error = '';
+    if (file && file.size > maxBytes) {
+        error = `"${file.name}" is larger than 5 MB. Please choose a smaller file.`;
+    } else if (file && allowed.length && !allowed.includes(extension)) {
+        error = `"${file.name}" is not allowed. Please upload a JPG, PNG or PDF file.`;
+    }
+
+    if (error) {
+        input.value = '';
+        window.alert(error);
+    }
+
     if (label) {
-        label.textContent = input.files?.length ? input.files[0].name : 'No file chosen';
+        label.textContent = error ? error : (input.files?.length ? input.files[0].name : 'No file chosen');
+        label.classList.toggle('text-red-600', Boolean(error));
+        label.classList.toggle('text-gray-600', !error);
     }
 });
 

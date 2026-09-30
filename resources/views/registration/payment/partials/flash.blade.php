@@ -13,6 +13,15 @@
     <p class="text-sm font-medium pt-1">{{ session('error') }}</p>
   </div>
 @endif
+@if (request('upload_error') === 'too_large')
+  <div role="alert" class="mb-8 flex items-start gap-3 rounded-xl border-2 border-red-500 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
+    <span class="material-symbols-outlined text-3xl text-red-600">error</span>
+    <div>
+      <p class="text-lg font-bold">Upload failed</p>
+      <p class="text-sm">The uploaded file is too large. Each file must be a JPG, PNG or PDF of at most 5 MB. Please choose a smaller file and submit again.</p>
+    </div>
+  </div>
+@endif
 @if ($errors->has('bank_transfer_proof'))
   <div role="alert" class="mb-8 flex items-start gap-3 rounded-xl border-2 border-red-500 bg-red-50 px-5 py-4 text-red-900 shadow-sm">
     <span class="material-symbols-outlined text-3xl text-red-600">error</span>

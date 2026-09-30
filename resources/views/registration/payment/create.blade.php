@@ -89,7 +89,20 @@
         },
         submitting: false
       }"
-      x-init="if (participant_type === 'eaut_staff' && staff_code) verifyStaffCode()">
+      x-init="
+        const syncRestoredFields = () => {
+          const type = document.getElementById('participant_type');
+          const code = document.getElementById('staff_code');
+          if (type && type.value && type.value !== participant_type) participant_type = type.value;
+          if (code && code.value !== staff_code) staff_code = code.value;
+        };
+        syncRestoredFields();
+        setTimeout(syncRestoredFields, 0);
+        window.addEventListener('pageshow', syncRestoredFields);
+        $nextTick(() => { if (participant_type === 'eaut_staff' && staff_code) verifyStaffCode(); });
+      ">
+      @include('registration.payment.partials.flash')
+
       <h1 class="text-4xl font-bold text-gray-900 mb-2">Registration Form</h1>
       <p class="text-gray-600 mb-8">
         Complete the form below to register for ICDSAIA 2026. Fields marked with * are required.

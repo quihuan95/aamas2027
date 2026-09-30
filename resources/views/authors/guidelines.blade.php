@@ -7,7 +7,7 @@
     $springerGuidelines = 'https://www.springer.com/gp/computer-science/lncs/conference-proceedings-guidelines';
     $cmtSubmit = 'https://cmt3.research.microsoft.com/ICDSAIA2026/Submission/Index';
     $cmtManage = 'https://cmt3.research.microsoft.com/ICDSAIA2026/Submission/Manage';
-    $licenseToPublish = 'https://view.officeapps.live.com/op/view.aspx?src=https%3A%2F%2Fcms-resources.apps.public.k8s.springernature.io%2Fspringer-cms%2Frest%2Fv1%2Fcontent%2F27851900%2Fdata%2FLicense-to-Publish%2520Form%2C%2520Default%2520Word%2520Switzerland&wdOrigin=BROWSELINK';
+    $licenseToPublish = 'https://docs.google.com/document/d/11uY3Tx2y6NNpgg-PwW-PivSKDh_6968P/edit';
     $supportEmail = config('registration.support_email');
   @endphp
   <section class="bg-white py-12">
