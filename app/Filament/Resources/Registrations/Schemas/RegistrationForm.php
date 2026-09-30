@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Registrations\Schemas;
 
 use App\Enums\PaymentMethod;
 use App\Enums\RegistrationStatus;
+use App\Models\Registration;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
@@ -28,7 +30,16 @@ class RegistrationForm
                         TextInput::make('phone'),
                         TextInput::make('affiliation'),
                         TextInput::make('country'),
-                        TextInput::make('passport_number'),
+                        TextInput::make('passport_number')->label('Citizen ID / Passport number'),
+                        FileUpload::make('passport_path')
+                            ->label('Citizen ID / Passport file')
+                            ->disk('public')
+                            ->directory(fn (?Registration $record): string => 'registrations/'.($record?->id ?? 'admin'))
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'application/pdf'])
+                            ->maxSize(5120)
+                            ->openable()
+                            ->downloadable()
+                            ->columnSpanFull(),
                         Textarea::make('home_address')->columnSpanFull(),
                         TextInput::make('dietary_requirement'),
                         TextInput::make('dietary_other'),

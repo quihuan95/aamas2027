@@ -45,7 +45,7 @@ class RegistrationInfolist
                                 TextEntry::make('phone')->placeholder('-'),
                                 TextEntry::make('affiliation')->placeholder('-'),
                                 TextEntry::make('country')->placeholder('-'),
-                                TextEntry::make('passport_number')->placeholder('-'),
+                                TextEntry::make('passport_number')->label('Citizen ID / Passport number')->placeholder('-'),
                                 TextEntry::make('home_address')->placeholder('-')->columnSpanFull(),
                                 TextEntry::make('dietary_requirement')->placeholder('-'),
                                 TextEntry::make('dietary_other')->placeholder('-'),
@@ -90,7 +90,7 @@ class RegistrationInfolist
                             ->columns(2)
                             ->schema([
                                 TextEntry::make('passport_path')
-                                    ->label('Passport')
+                                    ->label('Citizen ID / Passport')
                                     ->formatStateUsing(fn (?string $state): string => $state ? 'Download' : '-')
                                     ->url(fn (?string $state): ?string => $state ? Storage::disk('public')->url($state) : null)
                                     ->openUrlInNewTab()

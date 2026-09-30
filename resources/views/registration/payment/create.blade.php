@@ -196,31 +196,31 @@
               class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
           </div>
 
-          <div>
-            <label for="country" class="block text-sm font-medium text-gray-700 mb-1">Country / Region *</label>
-            <select name="country" id="country" required
-              class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm sm:max-w-md">
-              <option value="">Select country</option>
-              @foreach (['Vietnam', 'Australia', 'Bangladesh', 'Canada', 'China', 'France', 'Germany', 'India', 'Japan', 'Singapore', 'South Korea', 'Thailand', 'United Kingdom', 'United States', 'Other'] as $country)
-                <option value="{{ $country }}" @selected(old('country', $defaults['country']) === $country)>{{ $country }}</option>
-              @endforeach
-            </select>
-            @error('country')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
-          </div>
-
-          <div id="passport-section" class="hidden space-y-4">
+          <div id="passport-section" class="space-y-4">
             <div class="grid gap-4 sm:grid-cols-2">
               <div>
-                <label for="passport_number" class="block text-sm font-medium text-gray-700 mb-1">Passport Number *</label>
+                <label for="country" class="block text-sm font-medium text-gray-700 mb-1">Country / Region *</label>
+                <select name="country" id="country" required
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                  <option value="">Select country</option>
+                  @foreach (['Vietnam', 'Australia', 'Bangladesh', 'Canada', 'China', 'France', 'Germany', 'India', 'Japan', 'Singapore', 'South Korea', 'Thailand', 'United Kingdom', 'United States', 'Other'] as $country)
+                    <option value="{{ $country }}" @selected(old('country', $defaults['country']) === $country)>{{ $country }}</option>
+                  @endforeach
+                </select>
+                @error('country')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
+              </div>
+              <div>
+                <label for="passport_number" class="block text-sm font-medium text-gray-700 mb-1">Citizen ID (CCCD) / Passport Number *</label>
                 <input type="text" name="passport_number" id="passport_number" value="{{ old('passport_number', $defaults['passport_number']) }}"
-                  class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" disabled>
+                  required maxlength="50"
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
                 @error('passport_number')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
               </div>
             </div>
             <div>
-              <label for="passport" class="block text-sm font-medium text-gray-700 mb-1">Upload your Passport *</label>
-              <x-file-input name="passport" variant="gray" disabled />
-              <p class="text-xs text-gray-500 mt-1">Allowed file formats: .jpg, .jpeg, .png, .pdf</p>
+              <label for="passport" class="block text-sm font-medium text-gray-700 mb-1">Upload your Citizen ID (CCCD) / Passport *</label>
+              <x-file-input name="passport" variant="gray" accept=".jpg,.jpeg,.png,.pdf" required />
+              <p class="text-xs text-gray-500 mt-1">Vietnamese participants may upload their Citizen ID (CCCD); international participants please upload their Passport. Allowed file formats: .jpg, .jpeg, .png, .pdf (max 5 MB)</p>
               @error('passport')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
           </div>
@@ -362,9 +362,9 @@
             <p><strong>SWIFT Code:</strong> {{ $wireTransfer['swift_code'] }}</p>
             <p class="pt-2 font-bold text-gray-900">
               After submitting, you will receive your Registration ID on the next screen and by email.
-              Please make the transfer using "{{ $wireTransfer['reference_hint'] }}" as the transfer reference
-              (with your actual name and Registration ID), then upload your proof of payment on the
-              registration result screen, via the link in the confirmation email, or on the
+              Please keep this ID for conference check-in.
+              Make the transfer using “{{ $wireTransfer['reference_hint'] }}” as the reference,
+              then upload your proof of payment on the result screen, via the confirmation email link, or on the
               <a href="{{ route('registration.payment.proof.find') }}" class="text-primary underline">Upload Payment Proof</a> page.
             </p>
           </div>
@@ -460,25 +460,9 @@
       (function () {
         const fees = @json($fees);
         const currentCategory = @json($currentCategory);
-        const countryEl = document.getElementById('country');
         const participantEl = document.getElementById('participant_type');
-        const passportSection = document.getElementById('passport-section');
         const studentSection = document.getElementById('student-proof-section');
         const selectedFeeEl = document.getElementById('selected-fee');
-
-        const togglePassport = () => {
-          const show = countryEl.value && countryEl.value !== 'Vietnam';
-          passportSection.classList.toggle('hidden', !show);
-          const passportInput = document.getElementById('passport');
-          const passportNumberInput = document.getElementById('passport_number');
-          passportInput.required = show;
-          passportInput.disabled = !show;
-          passportNumberInput.required = show;
-          passportNumberInput.disabled = !show;
-          if (!show) {
-            passportNumberInput.value = '';
-          }
-        };
 
         const toggleStudentProof = () => {
           const show = participantEl.value === 'student';
@@ -502,10 +486,8 @@
           }
         };
 
-        countryEl.addEventListener('change', togglePassport);
         participantEl.addEventListener('change', () => { toggleStudentProof(); updateFee(); });
 
-        togglePassport();
         toggleStudentProof();
         updateFee();
       })();

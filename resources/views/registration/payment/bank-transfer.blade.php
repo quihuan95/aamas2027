@@ -47,7 +47,7 @@
       </div>
 
       <p class="text-sm text-gray-700 mb-8">
-        Please use the payment reference above (includes your Registration ID) when making the transfer.
+        Please use the payment reference above (includes your Paper ID) when making the transfer.
         @if ($registration->bank_transfer_proof_path)
           Your proof of bank transfer has been received. The EAUT accounting team will confirm the payment and update your Payment Status afterward.
         @else

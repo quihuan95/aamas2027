@@ -30,7 +30,6 @@ class StoreRegistrationPaymentRequest extends FormRequest
      */
     public function rules(): array
     {
-        $isVietnam = $this->input('country') === 'Vietnam';
         $isStudent = $this->input('participant_type') === 'student';
         $isEautStaff = $this->input('participant_type') === 'eaut_staff';
         $needsInvoice = $this->boolean('invoice_required');
@@ -47,8 +46,8 @@ class StoreRegistrationPaymentRequest extends FormRequest
             'account_holder_name' => ['required', 'string', 'max:255'],
             'iban' => ['nullable', 'string', 'max:50'],
             'country' => ['required', 'string', 'max:100'],
-            'passport_number' => [$isVietnam ? 'nullable' : 'required', 'string', 'max:50'],
-            'passport' => [$isVietnam ? 'nullable' : 'required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
+            'passport_number' => ['required', 'string', 'max:50'],
+            'passport' => ['required', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'phone' => ['required', 'string', 'max:50'],
             'email' => ['required', 'email', 'max:255'],
             'paper_id' => ['required', 'string', 'max:100'],
@@ -83,7 +82,10 @@ class StoreRegistrationPaymentRequest extends FormRequest
     {
         return [
             'consent.accepted' => 'You must agree that your information may be used for conference organization purposes.',
-            'passport_number.required' => 'Passport number is required.',
+            'passport_number.required' => 'Citizen ID (CCCD) / Passport number is required.',
+            'passport.required' => 'Please upload your Citizen ID (CCCD) or Passport.',
+            'passport.mimes' => 'The Citizen ID / Passport file must be a JPG, PNG or PDF.',
+            'passport.max' => 'The Citizen ID / Passport file must not be larger than 5 MB.',
             'staff_code.required' => 'Please enter your EAUT staff code.',
             'paper_id.required' => 'Please enter your Paper ID.',
             'payment_method.in' => 'Only international bank transfer is available at this time.',

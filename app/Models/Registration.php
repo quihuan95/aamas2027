@@ -134,12 +134,14 @@ class Registration extends Model
     {
         $template = (string) config(
             'registration.wire_transfer.reference_hint',
-            'Full name – Registration ID - paid for ICDSAIA 2026',
+            'Full Name – Paper ID – ICDSAIA 2026',
         );
 
+        $paperId = filled($this->paper_id) ? (string) $this->paper_id : (string) $this->registration_id;
+
         return str_replace(
-            ['Full Name', 'Full name', 'Registration ID'],
-            [$this->displayName(), $this->displayName(), (string) $this->registration_id],
+            ['Full Name', 'Full name', 'Paper ID', 'Registration ID'],
+            [$this->displayName(), $this->displayName(), $paperId, (string) $this->registration_id],
             $template,
         );
     }

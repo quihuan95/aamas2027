@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Enums\RegistrationStatus;
 use App\Models\Registration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class EautStaffRegistrationTest extends TestCase
@@ -17,16 +19,19 @@ class EautStaffRegistrationTest extends TestCase
         parent::setUp();
 
         Mail::fake();
+        Storage::fake('public');
         $this->travelTo(now('Asia/Ho_Chi_Minh')->setDate(2026, 9, 28)->setTime(10, 0));
     }
 
     /**
-     * @param  array<string, string>  $overrides
-     * @return array<string, string>
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
      */
     private function payload(array $overrides = []): array
     {
         return array_merge([
+            'passport_number' => '001090012345',
+            'passport' => UploadedFile::fake()->create('cccd.jpg', 200, 'image/jpeg'),
             'title' => 'Dr.',
             'full_name' => 'Staff User',
             'affiliation' => 'EAUT',
@@ -154,6 +159,50 @@ class EautStaffRegistrationTest extends TestCase
 
         $this->get(route('registration.payment.status', $registration))->assertSee('Paper ID')->assertSee('157');
         $this->assertStringContainsString('Paper ID', (new \App\Mail\RegistrationConfirmationMail($registration))->render());
+    }
+
+    public function test_bank_transfer_reference_uses_paper_id(): void
+    {
+        $this->post(route('registration.payment.store'), $this->payload([
+            'participant_type' => 'delegate',
+            'paper_id' => '157',
+        ]))->assertSessionHasNoErrors();
+
+        $registration = Registration::query()->sole();
+        $this->assertSame('Dr. Staff User – 157 – ICDSAIA 2026', $registration->bankTransferReference());
+
+        $this->get(route('registration.payment.bank-transfer', $registration))
+            ->assertSee('Dr. Staff User – 157 – ICDSAIA 2026');
+
+        $registration->paper_id = null;
+        $this->assertSame("Dr. Staff User – {$registration->registration_id} – ICDSAIA 2026", $registration->bankTransferReference());
+    }
+
+    public function test_citizen_id_or_passport_is_required_for_everyone(): void
+    {
+        $this->get(route('registration.payment.create'))->assertOk()
+            ->assertSee('Citizen ID (CCCD) / Passport Number *')
+            ->assertSee('Upload your Citizen ID (CCCD) / Passport *');
+
+        $this->post(route('registration.payment.store'), $this->payload(['passport_number' => '']))
+            ->assertSessionHasErrors('passport_number');
+
+        $payload = $this->payload();
+        unset($payload['passport']);
+        $this->post(route('registration.payment.store'), $payload)->assertSessionHasErrors('passport');
+
+        $this->post(route('registration.payment.store'), $this->payload([
+            'passport' => UploadedFile::fake()->create('id.docx', 10, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'),
+        ]))->assertSessionHasErrors('passport');
+
+        $this->assertSame(0, Registration::query()->count());
+
+        $this->post(route('registration.payment.store'), $this->payload())->assertSessionHasNoErrors();
+
+        $registration = Registration::query()->sole();
+        $this->assertSame('001090012345', $registration->passport_number);
+        $this->assertSame("registrations/{$registration->id}/passport.jpg", $registration->passport_path);
+        Storage::disk('public')->assertExists($registration->passport_path);
     }
 
     public function test_missing_or_invalid_code_is_rejected(): void

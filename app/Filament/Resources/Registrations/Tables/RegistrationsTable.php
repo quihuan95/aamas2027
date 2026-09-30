@@ -45,6 +45,13 @@ class RegistrationsTable
                     ->label('Paper ID')
                     ->searchable()
                     ->toggleable(),
+                TextColumn::make('passport_number')
+                    ->label('Citizen ID / Passport')
+                    ->searchable()
+                    ->placeholder('-')
+                    ->url(fn (Registration $record): ?string => $record->passportDocumentUrl())
+                    ->openUrlInNewTab()
+                    ->toggleable(),
                 TextColumn::make('country')
                     ->searchable()
                     ->toggleable(),

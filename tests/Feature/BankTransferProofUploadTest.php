@@ -39,6 +39,8 @@ class BankTransferProofUploadTest extends TestCase
             'phone' => '0900000000',
             'email' => 'Test@Example.com',
             'paper_id' => '101',
+            'passport_number' => '001090012345',
+            'passport' => UploadedFile::fake()->create('cccd.png', 200, 'image/png'),
             'dietary_requirement' => 'None',
             'participant_type' => 'delegate',
             'payment_method' => 'bank_transfer',
@@ -181,5 +183,26 @@ class BankTransferProofUploadTest extends TestCase
             ->get('/admin/registrations/'.$registration->txn_ref)
             ->assertOk()
             ->assertSee('Proof upload link');
+    }
+
+    public function test_admin_shows_citizen_id_or_passport_in_list_view_and_edit(): void
+    {
+        $registration = $this->register();
+        $admin = User::factory()->create();
+
+        $this->actingAs($admin)->get('/admin/registrations')
+            ->assertOk()
+            ->assertSee('Citizen ID / Passport')
+            ->assertSee('001090012345');
+
+        $this->actingAs($admin)->get('/admin/registrations/'.$registration->txn_ref)
+            ->assertOk()
+            ->assertSee('Citizen ID / Passport number')
+            ->assertSee('001090012345');
+
+        $this->actingAs($admin)->get('/admin/registrations/'.$registration->txn_ref.'/edit')
+            ->assertOk()
+            ->assertSee('Citizen ID / Passport number')
+            ->assertSee('Citizen ID / Passport file');
     }
 }

@@ -60,7 +60,7 @@
           <p><strong>Bank:</strong> {{ $wireTransfer['bank'] }}</p>
           <p><strong>SWIFT code:</strong> {{ $wireTransfer['swift_code'] }}</p>
           <p><strong>Payment reference:</strong> {{ $registration->bankTransferReference() }}</p>
-          <p class="text-xs text-gray-500">Use this reference (includes your Registration ID) so we can match your payment.</p>
+          <p class="text-xs text-gray-500">Use this reference (includes your Paper ID) so we can match your payment.</p>
         </div>
       @endif
 

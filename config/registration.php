@@ -120,6 +120,6 @@ return [
         'bank_address' => 'BIDV My Dinh Branch, Hanoi City, Vietnam',
         'bank_code' => 'BIDVVNVX',
         'swift_code' => 'BIDVVNVX',
-        'reference_hint' => 'Full Name – Registration ID – ICDSAIA 2026',
+        'reference_hint' => 'Full Name – Paper ID – ICDSAIA 2026',
     ],
 ];
