@@ -26,13 +26,16 @@ class RegistrationsExport implements FromCollection, ShouldAutoSize, WithEvents,
     /**
      * @param  Collection<int, Registration>  $registrations
      */
-    public function __construct(
-        private readonly Collection $registrations,
-    ) {}
+    private readonly Collection $registrations;
+
+    public function __construct(Collection $registrations)
+    {
+        $this->registrations = $registrations->sortBy('id')->values();
+    }
 
     public function collection(): Collection
     {
-        return $this->registrations->sortBy('id')->values();
+        return $this->registrations;
     }
 
     public function headings(): array
