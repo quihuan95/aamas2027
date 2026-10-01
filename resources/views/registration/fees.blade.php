@@ -53,9 +53,10 @@
 
       <h3 class="text-xl font-bold text-gray-900 mb-3">One-Day Registration</h3>
       <p class="text-gray-600 leading-relaxed mb-8 max-w-4xl">
-        Participants who wish to attend the conference for one day only may register for:
-        <strong>30 USD per day</strong>.
-        One-day registration must be paid directly at the conference venue on the day of attendance.
+        Participants who wish to attend the conference for one day only may register for <strong>USD 30 per day</strong>.
+        One-day registration must be completed through the conference registration portal by <strong>15 October 2026</strong>.
+        Please register and complete the payment via:
+        <a href="{{ route('registration.payment.create') }}" class="text-primary underline break-all">https://icdsaia2026.org/registration/payment</a>
       </p>
 
       <h2 class="text-2xl font-bold text-gray-900 mb-4">Important Notes</h2>
