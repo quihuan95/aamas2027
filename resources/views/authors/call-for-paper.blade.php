@@ -186,17 +186,23 @@
 
         <h4 class="text-lg font-semibold text-gray-900 mb-2">Publication</h4>
         <p>
-          Accepted and presented papers of ICDSAIA 2026 will be published in the Springer conference proceedings series
-          (CCIS and ACSAR), subject to Springer’s publication policies and quality requirements.
+          Accepted and presented papers of ICDSAIA 2026 will be published in the Springer conference proceedings series,
+          subject to Springer’s publication policies and quality requirements.
         </p>
+        <ul class="list-disc pl-6 space-y-2">
+          <li>
+            <strong class="text-gray-900">Top 47 papers:</strong> will be published in the Communications in Computer and
+            Information Science (CCIS) series, which is Scopus indexed.
+          </li>
+          <li>
+            <strong class="text-gray-900">The remaining accepted and presented papers:</strong> will be published in the
+            Advances in Computer Science and Applied Research (ACSAR) series, which is indexed by SpringerLink and Google
+            Scholar.
+          </li>
+        </ul>
         <p>
-          The conference aims to provide an international platform for researchers, academics, industry experts, and
-          practitioners to share innovative research and emerging trends in Data Science, Artificial Intelligence, and
-          related interdisciplinary fields.
-        </p>
-        <p>
-          Springer conference proceedings are internationally recognized and provide global visibility to published
-          research through broad accessibility within the academic community.
+          All papers will be subject to the conference review process and Springer’s publication policies and quality
+          requirements.
         </p>
         <p>
           Selected outstanding papers may be invited to submit extended versions for potential publication opportunities
