@@ -155,7 +155,7 @@
             </tr>
             <tr>
               <td class="px-4 py-3 font-medium text-gray-900">Camera-Ready Submission</td>
-              <td class="px-4 py-3">05 October 2026</td>
+              <td class="px-4 py-3">07 October 2026</td>
             </tr>
             <tr>
               <td class="px-4 py-3 font-medium text-gray-900">Conference Date & Place</td>
