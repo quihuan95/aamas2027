@@ -191,13 +191,12 @@
         </p>
         <ul class="list-disc pl-6 space-y-2">
           <li>
-            <strong class="text-gray-900">Top 47 papers:</strong> will be published in the Communications in Computer and
-            Information Science (CCIS) series, which is Scopus indexed.
+            <strong class="text-gray-900">Top 48 papers:</strong> will be published in the Communications in Computer and
+            Information Science (CCIS) series.
           </li>
           <li>
             <strong class="text-gray-900">The remaining accepted and presented papers:</strong> will be published in the
-            Advances in Computer Science and Applied Research (ACSAR) series, which is indexed by SpringerLink and Google
-            Scholar.
+            Advances in Computer Science and Applied Research (ACSAR) series.
           </li>
         </ul>
         <p>
