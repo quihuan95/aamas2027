@@ -63,10 +63,16 @@ class RegistrationInfolist
                                 TextEntry::make('amount_vnd')
                                     ->label('Conference fee (VND)')
                                     ->formatStateUsing(fn ($state): string => number_format((int) $state)),
-                                TextEntry::make('processing_fee_usd')->label('PayPal processing fee (USD)'),
+                                TextEntry::make('processing_fee_usd')->label('Platform fee (USD)'),
+                                TextEntry::make('processing_fee_vnd')
+                                    ->label('Platform fee (VND)')
+                                    ->formatStateUsing(fn ($state): string => number_format((int) $state)),
                                 TextEntry::make('total_amount_usd')
                                     ->label('Total payable (USD)')
                                     ->formatStateUsing(fn (Registration $record): string => number_format($record->payableUsd(), 2)),
+                                TextEntry::make('total_amount_vnd')
+                                    ->label('Total payable (VND)')
+                                    ->formatStateUsing(fn (Registration $record): string => number_format($record->payableVnd())),
                             ]),
                         Fieldset::make('Bank details (participant)')
                             ->columns(2)

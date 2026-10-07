@@ -61,20 +61,22 @@
                 @endif
                 <tr>
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Conference fee</td>
-                  <td style="padding: 8px 0;">{{ $registration->amount_usd }} USD</td>
+                  <td style="padding: 8px 0;">{{ number_format((float) $registration->amount_usd, 2) }} USD / {{ number_format($registration->amount_vnd) }} VND</td>
                 </tr>
+                @if ((float) $registration->processing_fee_usd > 0 || (int) $registration->processing_fee_vnd > 0)
+                <tr>
+                  <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">OnePay platform fee (6%)</td>
+                  <td style="padding: 8px 0;">{{ number_format((float) $registration->processing_fee_usd, 2) }} USD / {{ number_format($registration->processing_fee_vnd) }} VND</td>
+                </tr>
+                @endif
                 <tr>
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Conference type</td>
                   <td style="padding: 8px 0;">{{ $registration->participantTypeLabel() }} ({{ $registration->categoryLabel() }})</td>
                 </tr>
                 <tr>
                   <td style="padding: 8px 0; color: #6b7280; vertical-align: top;">Total amount</td>
-                  <td style="padding: 8px 0; font-weight: bold;">
-                    @if ($registration->isPaypal())
-                      {{ number_format($registration->payableUsd(), 2) }} USD
-                    @else
-                      {{ $registration->amount_usd }} USD / {{ number_format($registration->amount_vnd) }} VND
-                    @endif
+                  <td style="padding: 8px 0; font-weight: bold; color: #9b0107;">
+                    {{ number_format((float) $registration->payableUsd(), 2) }} USD / {{ number_format($registration->payableVnd()) }} VND
                   </td>
                 </tr>
                 @unless ($registration->isFree())

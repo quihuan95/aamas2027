@@ -25,7 +25,6 @@ class RegistrationPaymentController extends Controller
             'categories' => config('registration.categories'),
             'participantTypes' => config('registration.participant_types'),
             'fees' => config('registration.fees'),
-            'paypalFees' => config('registration.paypal_fees'),
             'titles' => config('registration.titles'),
             'dietaryRequirements' => config('registration.dietary_requirements'),
             'wireTransfer' => config('registration.wire_transfer'),
@@ -45,23 +44,27 @@ class RegistrationPaymentController extends Controller
             return redirect()->route('registration.payment.bank-transfer', $registration);
         }
 
-        try {
-            $approveUrl = $this->registrations->createPaypalCheckout($registration);
-        } catch (\Throwable $e) {
-            report($e);
+        if ($registration->payment_method === PaymentMethod::OnePay) {
+            try {
+                $approveUrl = $this->registrations->createOnepayCheckout($registration);
+            } catch (\Throwable $e) {
+                report($e);
 
-            $message = 'Unable to start PayPal checkout. Please try again or use bank transfer.';
+                $message = 'Unable to start OnePay checkout. Please try again or use bank transfer.';
 
-            if (app()->hasDebugModeEnabled()) {
-                $message .= ' ('.$e->getMessage().')';
+                if (app()->hasDebugModeEnabled()) {
+                    $message .= ' (' . $e->getMessage() . ')';
+                }
+
+                return redirect()
+                    ->route('registration.payment.status', $registration)
+                    ->with('error', $message);
             }
 
-            return redirect()
-                ->route('registration.payment.status', $registration)
-                ->with('error', $message);
+            return redirect()->away($approveUrl);
         }
 
-        return redirect()->away($approveUrl);
+        return redirect()->route('registration.payment.status', $registration);
     }
 
     public function verifyStaffCode(Request $request): JsonResponse

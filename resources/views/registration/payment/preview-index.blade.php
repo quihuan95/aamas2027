@@ -33,8 +33,10 @@
       <div>
         <h2 class="text-xl font-bold text-gray-900 mb-3">Emails</h2>
         <ul class="space-y-2 text-sm">
-          <li><a class="text-primary underline" href="{{ route('registration.payment.preview.email', 'email-paypal') }}" target="_blank">Confirmation email — Online Payment</a></li>
-          <li><a class="text-primary underline" href="{{ route('registration.payment.preview.email', 'email-bank') }}" target="_blank">Confirmation email — Bank transfer</a></li>
+          <li><a class="text-primary underline" href="{{ route('registration.payment.preview.email', 'email-paypal') }}" target="_blank">Confirmation email — Successful Payment</a></li>
+          <li><a class="text-primary underline" href="{{ route('registration.payment.preview.email', 'email-cancelled') }}" target="_blank">Notification email — Cancelled Payment</a></li>
+          <li><a class="text-primary underline" href="{{ route('registration.payment.preview.email', 'email-failed') }}" target="_blank">Notification email — Failed / Unsuccessful Payment</a></li>
+          <li><a class="text-primary underline" href="{{ route('registration.payment.preview.email', 'email-bank') }}" target="_blank">Confirmation email — Bank Transfer (Pending)</a></li>
         </ul>
         <p class="text-xs text-gray-500 mt-2">
           Subject format: ICDSAIA 2026 Registration Confirmation - Dr. Test User - ICDSAIA 2026 - 0001

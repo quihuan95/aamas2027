@@ -39,9 +39,9 @@
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Conference type</dt><dd class="font-medium text-right">{{ $registration->participantTypeLabel() }}</dd></div>
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Registration period</dt><dd class="font-medium text-right">{{ $registration->categoryLabel() }}</dd></div>
         <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Conference fee</dt><dd class="font-medium text-right">{{ number_format((float) $registration->amount_usd, 2) }} USD / {{ number_format($registration->amount_vnd) }} VND</dd></div>
-        @if ($registration->isPaypal())
-          <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">PayPal processing fee</dt><dd class="font-medium text-right">{{ number_format((float) $registration->processing_fee_usd, 2) }} USD</dd></div>
-          <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Total amount</dt><dd class="font-medium text-right">{{ number_format($registration->payableUsd(), 2) }} USD</dd></div>
+        @if ((float) $registration->processing_fee_usd > 0 || (int) $registration->processing_fee_vnd > 0)
+          <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">OnePay platform fee (6%)</dt><dd class="font-medium text-right">{{ number_format((float) $registration->processing_fee_usd, 2) }} USD / {{ number_format($registration->processing_fee_vnd) }} VND</dd></div>
+          <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-900 font-semibold shrink-0">Total amount</dt><dd class="font-bold text-right text-primary">{{ number_format((float) $registration->payableUsd(), 2) }} USD / {{ number_format($registration->payableVnd()) }} VND</dd></div>
         @endif
         @unless ($registration->isFree())
           <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600 shrink-0">Payment type</dt><dd class="font-medium text-right">{{ $registration->paymentMethodLabel() }}</dd></div>

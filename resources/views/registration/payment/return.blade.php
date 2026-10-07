@@ -47,7 +47,13 @@
         <dl class="rounded-xl border border-gray-200 divide-y divide-gray-200 text-sm mb-8">
           <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600">Registration ID</dt><dd class="font-medium">{{ $registration->registration_id }}</dd></div>
           <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600">Name</dt><dd class="font-medium">{{ $registration->displayName() }}</dd></div>
-          <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600">Amount</dt><dd class="font-medium">{{ number_format($registration->payableUsd(), 2) }} USD</dd></div>
+          <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600">Amount</dt><dd class="font-medium">
+            @if ($registration->isOnepay())
+              {{ number_format($registration->payableVnd()) }} VND
+            @else
+              {{ number_format($registration->payableUsd(), 2) }} USD / {{ number_format($registration->payableVnd()) }} VND
+            @endif
+          </dd></div>
           <div class="flex justify-between px-4 py-3 gap-4"><dt class="text-gray-600">Payment status</dt><dd class="font-medium">{{ $registration->status->label() }}</dd></div>
         </dl>
 

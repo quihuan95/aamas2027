@@ -1,6 +1,7 @@
 <?php
 
-use App\Http\Controllers\PaypalCallbackController;
+
+use App\Http\Controllers\OnepayCallbackController;
 use App\Http\Controllers\RegistrationFeedbackPreviewController;
 use App\Http\Controllers\RegistrationPaymentController;
 use App\Http\Controllers\VnpayCallbackController;
@@ -129,15 +130,11 @@ Route::prefix('registration')->name('registration.')->group(function () {
     });
 });
 
-// PayPal callbacks
-Route::prefix('payment/paypal')->name('payment.paypal.')->group(function () {
-    Route::get('/return', [PaypalCallbackController::class, 'return'])->name('return');
-    Route::get('/cancel', [PaypalCallbackController::class, 'cancel'])->name('cancel');
 
-    if (! app()->environment('production')) {
-        Route::get('/mock', [PaypalCallbackController::class, 'mock'])->name('mock');
-        Route::post('/mock', [PaypalCallbackController::class, 'mockComplete'])->name('mock.complete');
-    }
+
+// OnePay callbacks
+Route::prefix('payment/onepay')->name('payment.onepay.')->group(function () {
+    Route::get('/return', [OnepayCallbackController::class, 'return'])->name('return');
 });
 
 // Legacy VNPAY callbacks (kept for existing sandbox orders)

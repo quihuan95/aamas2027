@@ -5,8 +5,11 @@ namespace App\Services;
 use App\Enums\PaymentMethod;
 use App\Enums\RegistrationStatus;
 use App\Http\Requests\StoreRegistrationPaymentRequest;
+use App\Mail\RegistrationCancelledMail;
 use App\Mail\RegistrationConfirmationMail;
+use App\Mail\RegistrationFailedMail;
 use App\Models\Registration;
+use App\Services\OnepayService;
 use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Mail;
@@ -16,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 class RegistrationService
 {
     public function __construct(
-        private readonly PaypalService $paypal,
+        private readonly OnepayService $onepay,
     ) {}
 
     /**
@@ -36,16 +39,6 @@ class RegistrationService
         ];
     }
 
-    public function paypalProcessingFee(string $category, string $participantType): float
-    {
-        $fee = config("registration.paypal_fees.{$category}.{$participantType}");
-
-        if ($fee === null) {
-            throw new \InvalidArgumentException('Invalid PayPal fee configuration.');
-        }
-
-        return round((float) $fee, 2);
-    }
 
     public function isValidStaffCode(?string $code): bool
     {
@@ -95,11 +88,17 @@ class RegistrationService
         $participantType = $request->string('participant_type')->toString();
         $paymentMethod = PaymentMethod::tryFrom($request->string('payment_method')->toString()) ?? PaymentMethod::BankTransfer;
         $amounts = $this->calculateFee($category, $participantType);
-        $processingFee = $paymentMethod === PaymentMethod::Paypal
-            ? $this->paypalProcessingFee($category, $participantType)
+
+        $isFree = $amounts['usd'] <= 0 && $amounts['vnd'] <= 0;
+        $feeRate = (! $isFree && $paymentMethod === PaymentMethod::OnePay)
+            ? (float) config('onepay.fee_rate', 0.06)
             : 0.0;
-        $totalUsd = round($amounts['usd'] + $processingFee, 2);
-        $isFree = $totalUsd <= 0 && $amounts['vnd'] <= 0;
+
+        $processingFeeUsd = round($amounts['usd'] * $feeRate, 2);
+        $totalUsd = round($amounts['usd'] + $processingFeeUsd, 2);
+
+        $processingFeeVnd = (int) round($amounts['vnd'] * $feeRate);
+        $totalVnd = (int) ($amounts['vnd'] + $processingFeeVnd);
 
         $title = $request->string('title')->toString();
         if ($title === 'Other') {
@@ -127,9 +126,11 @@ class RegistrationService
             'category' => $category,
             'participant_type' => $participantType,
             'amount_usd' => $amounts['usd'],
-            'processing_fee_usd' => $processingFee,
+            'processing_fee_usd' => $processingFeeUsd,
             'total_amount_usd' => $totalUsd,
             'amount_vnd' => $amounts['vnd'],
+            'processing_fee_vnd' => $processingFeeVnd,
+            'total_amount_vnd' => $totalVnd,
             'payment_method' => $paymentMethod,
             'invoice_required' => $needsInvoice = $request->boolean('invoice_required'),
             'invoice_name' => $needsInvoice ? $request->input('invoice_name') : null,
@@ -174,15 +175,9 @@ class RegistrationService
         return $registration->fresh();
     }
 
-    public function createPaypalCheckout(Registration $registration): string
+    public function createOnepayCheckout(Registration $registration): string
     {
-        $order = $this->paypal->createOrder($registration);
-
-        $registration->update([
-            'paypal_order_id' => $order['id'],
-        ]);
-
-        return $order['approve_url'];
+        return $this->onepay->createPaymentUrl($registration);
     }
 
     public function formatRegistrationId(int $id): string
@@ -201,6 +196,20 @@ class RegistrationService
         $registration->update([
             'confirmation_email_sent_at' => now(),
         ]);
+
+        return true;
+    }
+
+    public function sendCancelledEmail(Registration $registration): bool
+    {
+        Mail::to($registration->email)->send(new RegistrationCancelledMail($registration));
+
+        return true;
+    }
+
+    public function sendFailedEmail(Registration $registration, ?string $reason = null): bool
+    {
+        Mail::to($registration->email)->send(new RegistrationFailedMail($registration, $reason));
 
         return true;
     }

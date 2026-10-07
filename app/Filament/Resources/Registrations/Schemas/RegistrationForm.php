@@ -69,6 +69,8 @@ class RegistrationForm
                         TextInput::make('processing_fee_usd')->numeric()->required(),
                         TextInput::make('total_amount_usd')->numeric(),
                         TextInput::make('amount_vnd')->numeric()->required(),
+                        TextInput::make('processing_fee_vnd')->numeric(),
+                        TextInput::make('total_amount_vnd')->numeric(),
                         DateTimePicker::make('paid_at'),
                     ]),
                 Section::make('Invoice & certificate')

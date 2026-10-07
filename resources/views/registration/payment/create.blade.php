@@ -54,6 +54,7 @@
         dietary_requirement: '{{ old('dietary_requirement', $defaults['dietary_requirement']) }}',
         invoice_required: '{{ old('invoice_required', $defaults['invoice_required']) }}',
         participant_type: '{{ old('participant_type', $defaults['participant_type']) }}',
+        payment_method: '{{ old('payment_method', $defaults['payment_method']) }}',
         staff_code: @js(old('staff_code', '')),
         staff_verified: false,
         staff_checking: false,
@@ -95,6 +96,8 @@
           const code = document.getElementById('staff_code');
           if (type && type.value && type.value !== participant_type) participant_type = type.value;
           if (code && code.value !== staff_code) staff_code = code.value;
+          const checkedPayment = document.querySelector('input[name=payment_method]:checked');
+          if (checkedPayment && checkedPayment.value !== payment_method) payment_method = checkedPayment.value;
         };
         syncRestoredFields();
         setTimeout(syncRestoredFields, 0);
@@ -363,10 +366,43 @@
         {{-- 3. Payment Method --}}
         <div class="rounded-xl border border-gray-200 p-6 space-y-4" x-show="participant_type !== 'eaut_staff'">
           <h2 class="text-xl font-bold text-gray-900">3. Payment Method</h2>
-          <input type="hidden" name="payment_method" value="bank_transfer" :disabled="participant_type === 'eaut_staff'">
 
-          <div class="rounded-lg border border-gray-200 p-4 space-y-2 text-sm text-gray-700">
-            <p class="text-sm font-semibold text-gray-900">International Bank Transfer (SWIFT)</p>
+          <div class="space-y-3">
+            {{-- OnePay option --}}
+            <label class="flex items-start gap-3 rounded-lg border border-gray-200 p-4 cursor-pointer hover:border-primary/50 transition-colors"
+              :class="payment_method === 'onepay' ? 'border-primary bg-primary/5' : ''">
+              <input type="radio" name="payment_method" value="onepay" x-model="payment_method"
+                :disabled="participant_type === 'eaut_staff'"
+                class="mt-1 text-primary focus:ring-primary">
+              <div class="space-y-1">
+                <span class="block font-semibold text-gray-900">OnePay (Credit / Debit Card / Domestic ATM / QR Code)</span>
+                <span class="block text-xs text-gray-600">
+                  Pay securely online with Visa, MasterCard, JCB, American Express, Domestic ATM cards, or QR Code (+6% OnePay platform fee, processed in VND).
+                </span>
+                <span class="block text-xs text-primary font-medium">
+                  Instant confirmation upon successful payment.
+                </span>
+              </div>
+            </label>
+
+            {{-- Bank Transfer option --}}
+            <label class="flex items-start gap-3 rounded-lg border border-gray-200 p-4 cursor-pointer hover:border-primary/50 transition-colors"
+              :class="payment_method === 'bank_transfer' ? 'border-primary bg-primary/5' : ''">
+              <input type="radio" name="payment_method" value="bank_transfer" x-model="payment_method"
+                :disabled="participant_type === 'eaut_staff'"
+                class="mt-1 text-primary focus:ring-primary">
+              <div class="space-y-1">
+                <span class="block font-semibold text-gray-900">International Bank Transfer (SWIFT)</span>
+                <span class="block text-xs text-gray-600">
+                  Direct wire transfer to the conference bank account. Bank charges must be paid at your expense.
+                </span>
+              </div>
+            </label>
+          </div>
+
+          {{-- Bank Transfer Details (conditional) --}}
+          <div x-show="payment_method === 'bank_transfer'" x-cloak class="rounded-lg border border-gray-200 bg-gray-50/50 p-4 space-y-2 text-sm text-gray-700">
+            <p class="text-sm font-semibold text-gray-900">Bank Transfer Details</p>
             <p class="text-sm text-gray-600">Bank charges must be paid at your expense.</p>
             <p><strong>Account Holder:</strong> {{ $wireTransfer['account_holder'] }}</p>
             <p><strong>Account Number:</strong> {{ $wireTransfer['account_number'] }}</p>
@@ -381,6 +417,15 @@
               <a href="{{ route('registration.payment.proof.find') }}" class="text-primary underline">Upload Payment Proof</a> page.
             </p>
           </div>
+
+          {{-- OnePay Notice (conditional) --}}
+          <div x-show="payment_method === 'onepay'" x-cloak class="rounded-lg border border-blue-200 bg-blue-50/50 p-4 text-sm text-blue-900 space-y-1">
+            <p class="font-semibold">OnePay Online Checkout (+6% platform fee)</p>
+            <p class="text-xs text-blue-800">
+              A 6% OnePay platform fee is added to the conference fee for online transaction processing (charged in VND). You will be redirected to OnePay's secure checkout page to complete your payment. Instant confirmation will be issued upon completion.
+            </p>
+          </div>
+
           @error('payment_method')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
 
@@ -461,7 +506,7 @@
           <button type="submit" @disabled(!$registrationOpen)
             :disabled="submitting"
             class="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed">
-            <span x-text="submitting ? 'Submitting…' : (participant_type === 'eaut_staff' ? 'Complete Registration' : 'Proceed to Payment')">Proceed to Payment</span>
+            <span x-text="submitting ? 'Submitting…' : (participant_type === 'eaut_staff' ? 'Complete Registration' : (payment_method === 'onepay' ? 'Proceed to OnePay' : 'Proceed to Payment'))">Proceed to Payment</span>
           </button>
         </div>
       </form>
@@ -485,21 +530,38 @@
           studentProofInput.disabled = !show;
         };
 
+        const getPaymentMethod = () => {
+          const checked = document.querySelector('input[name=payment_method]:checked');
+          return checked ? checked.value : 'onepay';
+        };
+
         const updateFee = () => {
           const category = currentCategory;
           const type = participantEl.value;
           const fee = category ? fees[category]?.[type] : null;
+          const isOnePay = getPaymentMethod() === 'onepay' && type !== 'eaut_staff';
 
           if (fee && Number(fee.usd) <= 0) {
             selectedFeeEl.textContent = 'Selected conference fee: Free (no payment required)';
           } else if (fee) {
-            selectedFeeEl.textContent = `Selected conference fee: ${fee.usd} USD / ${new Intl.NumberFormat('en-US').format(fee.vnd)} VND`;
+            const baseUsd = Number(fee.usd);
+            const baseVnd = Number(fee.vnd);
+            if (isOnePay) {
+              const feeUsd = Math.round(baseUsd * 0.06 * 100) / 100;
+              const totalUsd = Math.round((baseUsd + feeUsd) * 100) / 100;
+              const feeVnd = Math.round(baseVnd * 0.06);
+              const totalVnd = baseVnd + feeVnd;
+              selectedFeeEl.innerHTML = `Selected conference fee: ${baseUsd.toFixed(2)} USD (${new Intl.NumberFormat('en-US').format(baseVnd)} VND) + 6% OnePay fee: ${feeUsd.toFixed(2)} USD (${new Intl.NumberFormat('en-US').format(feeVnd)} VND) &rarr; <strong>Total: ${totalUsd.toFixed(2)} USD / ${new Intl.NumberFormat('en-US').format(totalVnd)} VND</strong>`;
+            } else {
+              selectedFeeEl.innerHTML = `Selected conference fee: ${baseUsd.toFixed(2)} USD / ${new Intl.NumberFormat('en-US').format(baseVnd)} VND`;
+            }
           } else {
             selectedFeeEl.textContent = '';
           }
         };
 
         participantEl.addEventListener('change', () => { toggleStudentProof(); updateFee(); });
+        document.querySelectorAll('input[name=payment_method]').forEach(el => el.addEventListener('change', updateFee));
 
         toggleStudentProof();
         updateFee();

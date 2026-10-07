@@ -64,12 +64,16 @@ class RegistrationFeedbackPreviewController extends Controller
     {
         $registration = $this->sample($scenario);
 
-        if (! in_array($scenario, ['email-paypal', 'email-bank'], true)) {
-            abort(404, 'Unknown email preview scenario.');
-        }
+        $view = match ($scenario) {
+            'email-paypal', 'email-bank', 'email-success' => 'emails.registration-confirmation',
+            'email-cancelled' => 'emails.registration-cancelled',
+            'email-failed' => 'emails.registration-failed',
+            default => abort(404, 'Unknown email preview scenario.'),
+        };
 
-        $html = view('emails.registration-confirmation', [
+        $html = view($view, [
             'registration' => $registration,
+            'reason' => 'Bank declined transaction (Insufficient funds)',
         ])->render();
 
         return response($html);

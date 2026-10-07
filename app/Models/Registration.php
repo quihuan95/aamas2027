@@ -38,6 +38,8 @@ class Registration extends Model
         'processing_fee_usd',
         'total_amount_usd',
         'amount_vnd',
+        'processing_fee_vnd',
+        'total_amount_vnd',
         'payment_method',
         'invoice_required',
         'invoice_name',
@@ -52,6 +54,9 @@ class Registration extends Model
         'vnp_pay_date',
         'vnp_order_info',
         'paypal_order_id',
+        'onepay_txn_ref',
+        'onepay_response_code',
+        'onepay_transaction_status',
         'paid_at',
         'ipn_confirmed_at',
         'confirmation_email_sent_at',
@@ -65,6 +70,9 @@ class Registration extends Model
             'amount_usd' => 'decimal:2',
             'processing_fee_usd' => 'decimal:2',
             'total_amount_usd' => 'decimal:2',
+            'amount_vnd' => 'integer',
+            'processing_fee_vnd' => 'integer',
+            'total_amount_vnd' => 'integer',
             'invoice_required' => 'boolean',
             'certificate_required' => 'boolean',
             'paid_at' => 'datetime',
@@ -88,6 +96,11 @@ class Registration extends Model
         return $this->payment_method === PaymentMethod::Paypal;
     }
 
+    public function isOnepay(): bool
+    {
+        return $this->payment_method === PaymentMethod::OnePay;
+    }
+
     public function isBankTransfer(): bool
     {
         return $this->payment_method === PaymentMethod::BankTransfer;
@@ -95,7 +108,7 @@ class Registration extends Model
 
     public function isFree(): bool
     {
-        return $this->payableUsd() <= 0 && (int) $this->amount_vnd <= 0;
+        return $this->payableUsd() <= 0 && $this->payableVnd() <= 0;
     }
 
     public function displayName(): string
@@ -110,7 +123,12 @@ class Registration extends Model
 
     public function payableUsd(): float
     {
-        return (float) ($this->total_amount_usd ?? ($this->amount_usd + $this->processing_fee_usd));
+        return (float) ($this->total_amount_usd ?? ($this->amount_usd + ($this->processing_fee_usd ?? 0)));
+    }
+
+    public function payableVnd(): int
+    {
+        return (int) ($this->total_amount_vnd ?? ($this->amount_vnd + ($this->processing_fee_vnd ?? 0)));
     }
 
     public function categoryLabel(): string
@@ -163,16 +181,20 @@ class Registration extends Model
 
     public function bankTransferProofUploadUrl(): string
     {
-        return URL::signedRoute('registration.payment.proof', $this);
+        return URL::signedRoute('registration.payment.proof', ['registration' => $this]);
     }
 
-    public function documentPublicUrl(?string $path): ?string
+    public function vnpTransactionDate(): string
     {
-        if (! filled($path)) {
+        return ($this->paid_at ?? $this->created_at)->timezone('Asia/Ho_Chi_Minh')->format('YmdHis');
+    }
+
+    private function documentPublicUrl(?string $path): ?string
+    {
+        if (blank($path)) {
             return null;
         }
 
-        return url(Storage::disk('public')->url($path));
+        return Storage::disk('public')->url($path);
     }
 }
-

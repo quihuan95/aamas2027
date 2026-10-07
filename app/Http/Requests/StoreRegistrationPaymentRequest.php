@@ -65,7 +65,7 @@ class StoreRegistrationPaymentRequest extends FormRequest
                     }
                 },
             ],
-            'payment_method' => [$isEautStaff ? 'nullable' : 'required', Rule::in([PaymentMethod::BankTransfer->value])],
+            'payment_method' => [$isEautStaff ? 'nullable' : 'required', Rule::in([PaymentMethod::BankTransfer->value, PaymentMethod::OnePay->value])],
             'invoice_required' => ['required', 'boolean'],
             'invoice_name' => [$needsInvoice ? 'required' : 'nullable', 'string', 'max:255'],
             'invoice_tax_code' => [$needsInvoice ? 'required' : 'nullable', 'string', 'max:100'],
@@ -88,7 +88,7 @@ class StoreRegistrationPaymentRequest extends FormRequest
             'passport.max' => 'The Citizen ID / Passport file must not be larger than 5 MB.',
             'staff_code.required' => 'Please enter your EAUT staff code.',
             'paper_id.required' => 'Please enter your Paper ID.',
-            'payment_method.in' => 'Only international bank transfer is available at this time.',
+            'payment_method.in' => 'Please select a valid payment method (Bank Transfer or OnePay).',
         ];
     }
 }
