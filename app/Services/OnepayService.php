@@ -88,19 +88,34 @@ class OnepayService
         $amountVnd = $registration->payableVnd();
         $vpcAmount = $amountVnd * 100;
         $ip = request()?->ip() ?: '127.0.0.1';
+        $orderInfo = (string) ($registration->registration_id ?: ('ICDSAIA2026-' . $registration->txn_ref));
 
-        return [
-            'vpc_Version'     => '2',
-            'vpc_Command'     => 'pay',
-            'vpc_AccessCode'  => (string) config('onepay.access_code'),
-            'vpc_Merchant'    => (string) config('onepay.merchant'),
-            'vpc_Locale'      => (string) config('onepay.locale', 'vn'),
-            'vpc_ReturnURL'   => $this->returnUrl($registration),
-            'vpc_MerchTxnRef' => (string) $registration->txn_ref,
-            'vpc_OrderInfo'   => 'ICDSAIA2026',
-            'vpc_Amount'      => (string) $vpcAmount,
-            'vpc_TicketNo'    => $ip,
+        $params = [
+            'vpc_Version'        => '2',
+            'vpc_Command'        => 'pay',
+            'vpc_AccessCode'     => (string) config('onepay.access_code'),
+            'vpc_Merchant'       => (string) config('onepay.merchant'),
+            'vpc_Locale'         => (string) config('onepay.locale', 'vn'),
+            'vpc_ReturnURL'      => $this->returnUrl($registration),
+            'vpc_MerchTxnRef'    => (string) $registration->txn_ref,
+            'vpc_OrderInfo'      => $orderInfo,
+            'vpc_Amount'         => (string) $vpcAmount,
+            'vpc_TicketNo'       => $ip,
         ];
+
+        if (filled($registration->registration_id)) {
+            $params['vpc_Customer_Id'] = (string) $registration->registration_id;
+        }
+
+        if (filled($registration->email)) {
+            $params['vpc_Customer_Email'] = (string) $registration->email;
+        }
+
+        if (filled($registration->phone)) {
+            $params['vpc_Customer_Phone'] = (string) $registration->phone;
+        }
+
+        return $params;
     }
 
     /**
