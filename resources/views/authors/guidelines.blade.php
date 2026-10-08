@@ -42,7 +42,7 @@
             </tr>
             <tr>
               <td class="px-4 py-3">Camera-Ready Submission</td>
-              <td class="px-4 py-3 font-medium text-gray-900">07 October 2026</td>
+              <td class="px-4 py-3 font-medium text-gray-900">10 October 2026</td>
             </tr>
             <tr>
               <td class="px-4 py-3">Conference</td>
@@ -54,7 +54,7 @@
 
       <h2 class="text-2xl font-bold text-primary mb-4">2. Camera-Ready Submission</h2>
       <p class="text-gray-600 leading-relaxed mb-3 max-w-4xl">
-        <strong>Camera-ready deadline:</strong> 07 October 2026
+        <strong>Camera-ready deadline:</strong> 10 October 2026
       </p>
       <ul class="list-disc list-inside space-y-2 pl-1 text-gray-600 leading-relaxed mb-4 max-w-4xl">
         <li>

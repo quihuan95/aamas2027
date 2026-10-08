@@ -23,7 +23,7 @@
             <div
                 class="relative flex flex-col items-center rounded-xl bg-white p-6 shadow-sm text-center border-t-4 border-primary/40">
                 <div class="mb-2 text-2xl font-bold uppercase tracking-wider text-primary dateline-counter">Dateline 3</div>
-                <h3 class="text-xl font-bold text-gray-900">October 07, 2026</h3>
+                <h3 class="text-xl font-bold text-gray-900">October 10, 2026</h3>
                 <p class="mt-2 text-sm text-gray-500">Camera-Ready Submission</p>
             </div>
             <!-- Date Card 4 -->
@@ -51,7 +51,7 @@
         },
         {
             title: 'Dateline 3',
-            date: 'October 07, 2026',
+            date: 'October 10, 2026',
             description: 'Camera-Ready Submission'
         },
         {
