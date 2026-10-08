@@ -111,6 +111,7 @@ return [
     ],
 
     'eaut_staff_code' => env('REGISTRATION_EAUT_STAFF_CODE', 'ICDSAIA2026 - EAUT - 2026'),
+    'special_code' => env('REGISTRATION_SPECIAL_CODE', 'ICDSAIA2026 - SPECIAL - 2026'),
 
     'fees' => $fees,
 

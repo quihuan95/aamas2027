@@ -81,6 +81,24 @@ class RegistrationPaymentController extends Controller
         ]);
     }
 
+    public function verifyPromoCode(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'promo_code' => ['required', 'string', 'max:100'],
+        ]);
+
+        $code = $validated['promo_code'];
+        $valid = $this->registrations->isValidSpecialCode($code) || $this->registrations->isValidStaffCode($code);
+
+        return response()->json([
+            'valid' => $valid,
+            'is_free' => $valid,
+            'message' => $valid
+                ? 'Special code verified! 100% Free registration applied.'
+                : 'The special / promo code is invalid.',
+        ]);
+    }
+
     public function bankTransfer(Registration $registration): View
     {
         abort_unless($registration->isBankTransfer(), 404);

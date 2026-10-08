@@ -34,6 +34,7 @@ class Registration extends Model
         'dietary_other',
         'category',
         'participant_type',
+        'promo_code',
         'amount_usd',
         'processing_fee_usd',
         'total_amount_usd',

@@ -16,10 +16,13 @@ class StoreRegistrationPaymentRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $promoCode = $this->input('promo_code') ?: $this->input('staff_code');
+        $isSpecialCode = app(RegistrationService::class)->isValidSpecialCode($promoCode);
         $isEautStaff = $this->input('participant_type') === 'eaut_staff';
+        $isFree = $isEautStaff || $isSpecialCode;
 
         $this->merge([
-            'invoice_required' => ! $isEautStaff && filter_var($this->input('invoice_required'), FILTER_VALIDATE_BOOLEAN),
+            'invoice_required' => ! $isFree && filter_var($this->input('invoice_required'), FILTER_VALIDATE_BOOLEAN),
             'certificate_required' => filter_var($this->input('certificate_required'), FILTER_VALIDATE_BOOLEAN),
             'consent' => filter_var($this->input('consent'), FILTER_VALIDATE_BOOLEAN),
         ]);
@@ -30,9 +33,12 @@ class StoreRegistrationPaymentRequest extends FormRequest
      */
     public function rules(): array
     {
+        $promoCode = $this->input('promo_code') ?: $this->input('staff_code');
+        $isSpecialCode = app(RegistrationService::class)->isValidSpecialCode($promoCode);
         $isStudent = $this->input('participant_type') === 'student';
         $isEautStaff = $this->input('participant_type') === 'eaut_staff';
-        $needsInvoice = $this->boolean('invoice_required');
+        $isFree = $isEautStaff || $isSpecialCode;
+        $needsInvoice = ! $isFree && $this->boolean('invoice_required');
 
         return [
             'title' => ['required', Rule::in(config('registration.titles'))],
@@ -55,17 +61,30 @@ class StoreRegistrationPaymentRequest extends FormRequest
             'dietary_other' => [Rule::requiredIf($this->input('dietary_requirement') === 'Other'), 'nullable', 'string', 'max:255'],
             'participant_type' => ['required', Rule::in(array_keys(config('registration.participant_types')))],
             'student_proof' => [$isStudent ? 'required' : 'nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
-            'staff_code' => [
-                $isEautStaff ? 'required' : 'nullable',
+            'promo_code' => [
+                'nullable',
                 'string',
                 'max:100',
-                function (string $attribute, mixed $value, \Closure $fail) use ($isEautStaff): void {
-                    if ($isEautStaff && ! app(RegistrationService::class)->isValidStaffCode($value)) {
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    if (filled($value)) {
+                        $service = app(RegistrationService::class);
+                        if (! $service->isValidSpecialCode($value) && ! $service->isValidStaffCode($value)) {
+                            $fail('The promo / special code is invalid.');
+                        }
+                    }
+                },
+            ],
+            'staff_code' => [
+                $isEautStaff && ! $isSpecialCode ? 'required' : 'nullable',
+                'string',
+                'max:100',
+                function (string $attribute, mixed $value, \Closure $fail) use ($isEautStaff, $isSpecialCode): void {
+                    if ($isEautStaff && ! $isSpecialCode && ! app(RegistrationService::class)->isValidStaffCode($value)) {
                         $fail('The EAUT staff code is invalid.');
                     }
                 },
             ],
-            'payment_method' => [$isEautStaff ? 'nullable' : 'required', Rule::in([PaymentMethod::BankTransfer->value, PaymentMethod::OnePay->value])],
+            'payment_method' => [$isFree ? 'nullable' : 'required', Rule::in([PaymentMethod::BankTransfer->value, PaymentMethod::OnePay->value])],
             'invoice_required' => ['required', 'boolean'],
             'invoice_name' => [$needsInvoice ? 'required' : 'nullable', 'string', 'max:255'],
             'invoice_tax_code' => [$needsInvoice ? 'required' : 'nullable', 'string', 'max:100'],

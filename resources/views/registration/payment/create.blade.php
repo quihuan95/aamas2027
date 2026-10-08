@@ -59,6 +59,14 @@
         staff_verified: false,
         staff_checking: false,
         staff_message: '',
+        promo_code: @js(old('promo_code', '')),
+        promo_verified: false,
+        promo_checking: false,
+        promo_message: '',
+        is_free_promo: false,
+        isFreeRegistration() {
+          return this.participant_type === 'eaut_staff' || this.is_free_promo;
+        },
         async verifyStaffCode() {
           if (!this.staff_code.trim()) {
             this.staff_verified = false;
@@ -88,21 +96,63 @@
             this.staff_checking = false;
           }
         },
+        async verifyPromoCode() {
+          if (!this.promo_code.trim()) {
+            this.promo_verified = false;
+            this.is_free_promo = false;
+            window.__isFreePromo = false;
+            this.promo_message = 'Please enter a promo / special code.';
+            if (window.__updateRegistrationFee) window.__updateRegistrationFee();
+            return;
+          }
+          this.promo_checking = true;
+          try {
+            const response = await fetch(@js(route('registration.payment.verify-promo-code')), {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('input[name=_token]').value,
+              },
+              body: JSON.stringify({ promo_code: this.promo_code }),
+            });
+            const data = await response.json();
+            this.promo_verified = response.ok && data.valid === true;
+            this.is_free_promo = this.promo_verified && (data.is_free === true || data.valid === true);
+            window.__isFreePromo = this.is_free_promo;
+            this.promo_message = response.status === 429
+              ? 'Too many attempts. Please wait a minute and try again.'
+              : (data.message || (this.promo_verified ? 'Special code applied! 100% Free registration applied.' : 'The code is invalid.'));
+          } catch (e) {
+            this.promo_verified = false;
+            this.is_free_promo = false;
+            window.__isFreePromo = false;
+            this.promo_message = 'Unable to verify the code. Please try again.';
+          } finally {
+            this.promo_checking = false;
+            if (window.__updateRegistrationFee) window.__updateRegistrationFee();
+          }
+        },
         submitting: false
       }"
       x-init="
         const syncRestoredFields = () => {
           const type = document.getElementById('participant_type');
-          const code = document.getElementById('staff_code');
+          const sCode = document.getElementById('staff_code');
+          const pCode = document.getElementById('promo_code');
           if (type && type.value && type.value !== participant_type) participant_type = type.value;
-          if (code && code.value !== staff_code) staff_code = code.value;
+          if (sCode && sCode.value !== staff_code) staff_code = sCode.value;
+          if (pCode && pCode.value !== promo_code) promo_code = pCode.value;
           const checkedPayment = document.querySelector('input[name=payment_method]:checked');
           if (checkedPayment && checkedPayment.value !== payment_method) payment_method = checkedPayment.value;
         };
         syncRestoredFields();
         setTimeout(syncRestoredFields, 0);
         window.addEventListener('pageshow', syncRestoredFields);
-        $nextTick(() => { if (participant_type === 'eaut_staff' && staff_code) verifyStaffCode(); });
+        $nextTick(() => {
+          if (participant_type === 'eaut_staff' && staff_code) verifyStaffCode();
+          if (promo_code) verifyPromoCode();
+        });
       ">
       @include('registration.payment.partials.flash')
 
@@ -114,7 +164,7 @@
       <form action="{{ route('registration.payment.store') }}" method="post" enctype="multipart/form-data"
         class="space-y-8"
         @submit="if (submitting) { $event.preventDefault(); return; }
-          if (participant_type === 'eaut_staff' && !staff_verified) {
+          if (participant_type === 'eaut_staff' && !staff_verified && !is_free_promo) {
             $event.preventDefault();
             staff_message = staff_message || 'Please verify your EAUT staff code before submitting.';
             $refs.staffCode.focus();
@@ -346,6 +396,24 @@
                 :class="staff_verified ? 'text-green-700' : 'text-red-600'" class="mt-1 text-sm"></p>
               @error('staff_code')<p class="mt-1 text-sm text-red-600" x-show="!staff_message">{{ $message }}</p>@enderror
             </div>
+            <div x-show="participant_type !== 'eaut_staff'">
+              <label for="promo_code" class="block text-sm font-medium text-gray-700 mb-1">Special / Promo Code (Optional)</label>
+              <div class="flex gap-2">
+                <input type="text" name="promo_code" id="promo_code" x-ref="promoCode" x-model="promo_code"
+                  @input="promo_verified = false; is_free_promo = false; window.__isFreePromo = false; promo_message = ''; if (window.__updateRegistrationFee) window.__updateRegistrationFee();"
+                  @keydown.enter.prevent="verifyPromoCode()"
+                  placeholder="Enter special code if you have one"
+                  autocomplete="off"
+                  class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                <button type="button" @click="verifyPromoCode()" :disabled="promo_checking"
+                  class="shrink-0 rounded-lg bg-primary px-4 py-2 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50">
+                  <span x-text="promo_checking ? 'Applying…' : 'Apply'">Apply</span>
+                </button>
+              </div>
+              <p x-show="promo_message" x-text="promo_message"
+                :class="promo_verified ? 'text-green-700 font-medium' : 'text-red-600'" class="mt-1 text-sm"></p>
+              @error('promo_code')<p class="mt-1 text-sm text-red-600" x-show="!promo_message">{{ $message }}</p>@enderror
+            </div>
           </div>
 
           <p id="selected-fee" class="text-sm font-semibold text-primary"></p>
@@ -364,7 +432,7 @@
         </div>
 
         {{-- 3. Payment Method --}}
-        <div class="rounded-xl border border-gray-200 p-6 space-y-4" x-show="participant_type !== 'eaut_staff'">
+        <div class="rounded-xl border border-gray-200 p-6 space-y-4" x-show="!isFreeRegistration()" x-cloak>
           <h2 class="text-xl font-bold text-gray-900">3. Payment Method</h2>
 
           <div class="space-y-3">
@@ -372,7 +440,7 @@
             <label class="flex items-start gap-3 rounded-lg border border-gray-200 p-4 cursor-pointer hover:border-primary/50 transition-colors"
               :class="payment_method === 'onepay' ? 'border-primary bg-primary/5' : ''">
               <input type="radio" name="payment_method" value="onepay" x-model="payment_method"
-                :disabled="participant_type === 'eaut_staff'"
+                :disabled="isFreeRegistration()"
                 class="mt-1 text-primary focus:ring-primary">
               <div class="space-y-1">
                 <span class="block font-semibold text-gray-900">OnePay (Credit / Debit Card / Domestic ATM / QR Code)</span>
@@ -389,7 +457,7 @@
             <label class="flex items-start gap-3 rounded-lg border border-gray-200 p-4 cursor-pointer hover:border-primary/50 transition-colors"
               :class="payment_method === 'bank_transfer' ? 'border-primary bg-primary/5' : ''">
               <input type="radio" name="payment_method" value="bank_transfer" x-model="payment_method"
-                :disabled="participant_type === 'eaut_staff'"
+                :disabled="isFreeRegistration()"
                 class="mt-1 text-primary focus:ring-primary">
               <div class="space-y-1">
                 <span class="block font-semibold text-gray-900">International Bank Transfer (SWIFT)</span>
@@ -429,44 +497,44 @@
           @error('payment_method')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
         </div>
 
-        {{-- 4. Invoice & Certificate (EAUT staff: Certificate only) --}}
+        {{-- 4. Invoice & Certificate (Free: Certificate only) --}}
         <div class="rounded-xl border border-gray-200 p-6 space-y-4">
-          <h2 class="text-xl font-bold text-gray-900" x-text="participant_type === 'eaut_staff' ? '3. Certificate' : '4. Invoice & Certificate'">4. Invoice & Certificate</h2>
+          <h2 class="text-xl font-bold text-gray-900" x-text="isFreeRegistration() ? '3. Certificate' : '4. Invoice & Certificate'">4. Invoice & Certificate</h2>
 
-          <div x-show="participant_type !== 'eaut_staff'">
+          <div x-show="!isFreeRegistration()" x-cloak>
             <p class="text-sm font-medium text-gray-700 mb-2">Do you require an Invoice?</p>
             <div class="flex flex-wrap gap-6">
               <label class="inline-flex items-center gap-2 text-sm">
-                <input type="radio" name="invoice_required" value="1" x-model="invoice_required" :disabled="participant_type === 'eaut_staff'">
+                <input type="radio" name="invoice_required" value="1" x-model="invoice_required" :disabled="isFreeRegistration()">
                 Yes
               </label>
               <label class="inline-flex items-center gap-2 text-sm">
-                <input type="radio" name="invoice_required" value="0" x-model="invoice_required" :disabled="participant_type === 'eaut_staff'">
+                <input type="radio" name="invoice_required" value="0" x-model="invoice_required" :disabled="isFreeRegistration()">
                 No
               </label>
             </div>
             @error('invoice_required')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
           </div>
 
-          <div class="grid gap-4 sm:grid-cols-2" x-show="invoice_required === '1' && participant_type !== 'eaut_staff'" x-cloak>
+          <div class="grid gap-4 sm:grid-cols-2" x-show="invoice_required === '1' && !isFreeRegistration()" x-cloak>
             <div>
               <label for="invoice_name" class="block text-sm font-medium text-gray-700 mb-1">Invoice Name *</label>
               <input type="text" name="invoice_name" id="invoice_name" value="{{ old('invoice_name') }}"
-                :required="invoice_required === '1' && participant_type !== 'eaut_staff'" :disabled="invoice_required !== '1' || participant_type === 'eaut_staff'"
+                :required="invoice_required === '1' && !isFreeRegistration()" :disabled="invoice_required !== '1' || isFreeRegistration()"
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
               @error('invoice_name')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <div>
               <label for="invoice_tax_code" class="block text-sm font-medium text-gray-700 mb-1">Tax Code *</label>
               <input type="text" name="invoice_tax_code" id="invoice_tax_code" value="{{ old('invoice_tax_code') }}"
-                :required="invoice_required === '1' && participant_type !== 'eaut_staff'" :disabled="invoice_required !== '1' || participant_type === 'eaut_staff'"
+                :required="invoice_required === '1' && !isFreeRegistration()" :disabled="invoice_required !== '1' || isFreeRegistration()"
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
               @error('invoice_tax_code')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <div class="sm:col-span-2">
               <label for="invoice_address" class="block text-sm font-medium text-gray-700 mb-1">Address *</label>
               <textarea name="invoice_address" id="invoice_address" rows="2"
-                :required="invoice_required === '1' && participant_type !== 'eaut_staff'" :disabled="invoice_required !== '1' || participant_type === 'eaut_staff'"
+                :required="invoice_required === '1' && !isFreeRegistration()" :disabled="invoice_required !== '1' || isFreeRegistration()"
                 class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">{{ old('invoice_address') }}</textarea>
               @error('invoice_address')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
@@ -492,7 +560,7 @@
 
         {{-- 5. Consent --}}
         <div class="rounded-xl border border-gray-200 p-6 space-y-4">
-          <h2 class="text-xl font-bold text-gray-900" x-text="(participant_type === 'eaut_staff' ? '4' : '5') + '. Consent *'">5. Consent *</h2>
+          <h2 class="text-xl font-bold text-gray-900" x-text="(isFreeRegistration() ? '4' : '5') + '. Consent *'">5. Consent *</h2>
           <p class="text-sm text-gray-700">I agree that my information may be used for conference organization purposes.</p>
           <label class="inline-flex items-center gap-2 text-sm font-medium text-gray-900">
             <input type="checkbox" name="consent" value="1" @checked(old('consent')) required
@@ -506,7 +574,7 @@
           <button type="submit" @disabled(!$registrationOpen)
             :disabled="submitting"
             class="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed">
-            <span x-text="submitting ? 'Submitting…' : (participant_type === 'eaut_staff' ? 'Complete Registration' : (payment_method === 'onepay' ? 'Proceed to OnePay' : 'Proceed to Payment'))">Proceed to Payment</span>
+            <span x-text="submitting ? 'Submitting…' : (isFreeRegistration() ? 'Complete Registration' : (payment_method === 'onepay' ? 'Proceed to OnePay' : 'Proceed to Payment'))">Proceed to Payment</span>
           </button>
         </div>
       </form>
@@ -535,13 +603,17 @@
           return checked ? checked.value : 'onepay';
         };
 
+        window.__isFreePromo = false;
+
         const updateFee = () => {
           const category = currentCategory;
           const type = participantEl.value;
           const fee = category ? fees[category]?.[type] : null;
           const isOnePay = getPaymentMethod() === 'onepay' && type !== 'eaut_staff';
 
-          if (fee && Number(fee.usd) <= 0) {
+          if (window.__isFreePromo) {
+            selectedFeeEl.innerHTML = '<span class="text-green-700 font-semibold">Selected conference fee: Free (Special code applied - 100% discount)</span>';
+          } else if (fee && Number(fee.usd) <= 0) {
             selectedFeeEl.textContent = 'Selected conference fee: Free (no payment required)';
           } else if (fee) {
             const baseUsd = Number(fee.usd);
@@ -560,6 +632,8 @@
           }
         };
 
+        window.__updateRegistrationFee = updateFee;
+
         participantEl.addEventListener('change', () => { toggleStudentProof(); updateFee(); });
         document.querySelectorAll('input[name=payment_method]').forEach(el => el.addEventListener('change', updateFee));
 
@@ -569,3 +643,4 @@
     </script>
   @endpush
 @endsection
+

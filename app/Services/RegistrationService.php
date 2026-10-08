@@ -22,11 +22,43 @@ class RegistrationService
         private readonly OnepayService $onepay,
     ) {}
 
+    public function normalizeCode(?string $value): string
+    {
+        return strtoupper((string) preg_replace('/\s+/u', '', (string) $value));
+    }
+
+    public function isValidSpecialCode(?string $code): bool
+    {
+        $expected = $this->normalizeCode(config('registration.special_code'));
+        $actual = $this->normalizeCode($code);
+
+        return $expected !== '' && hash_equals($expected, $actual);
+    }
+
+    public function isValidStaffCode(?string $code): bool
+    {
+        $expected = $this->normalizeCode(config('registration.eaut_staff_code'));
+        $actual = $this->normalizeCode($code);
+
+        if ($expected !== '' && hash_equals($expected, $actual)) {
+            return true;
+        }
+
+        return $this->isValidSpecialCode($code);
+    }
+
     /**
      * @return array{usd: float, vnd: int}
      */
-    public function calculateFee(string $category, string $participantType): array
+    public function calculateFee(string $category, string $participantType, ?string $promoCode = null): array
     {
+        if ($this->isValidSpecialCode($promoCode)) {
+            return [
+                'usd' => 0.0,
+                'vnd' => 0,
+            ];
+        }
+
         $fee = config("registration.fees.{$category}.{$participantType}");
 
         if (! is_array($fee)) {
@@ -37,15 +69,6 @@ class RegistrationService
             'usd' => round((float) $fee['usd'], 2),
             'vnd' => (int) $fee['vnd'],
         ];
-    }
-
-
-    public function isValidStaffCode(?string $code): bool
-    {
-        $normalize = fn (?string $value): string => strtoupper((string) preg_replace('/\s+/u', '', (string) $value));
-        $expected = $normalize(config('registration.eaut_staff_code'));
-
-        return $expected !== '' && hash_equals($expected, $normalize($code));
     }
 
     public function currentCategory(?Carbon $date = null): ?string
@@ -86,19 +109,23 @@ class RegistrationService
         }
 
         $participantType = $request->string('participant_type')->toString();
+        $promoCode = $request->filled('promo_code')
+            ? $request->string('promo_code')->toString()
+            : ($request->filled('staff_code') ? $request->string('staff_code')->toString() : null);
+
         $paymentMethod = PaymentMethod::tryFrom($request->string('payment_method')->toString()) ?? PaymentMethod::BankTransfer;
-        $amounts = $this->calculateFee($category, $participantType);
+        $amounts = $this->calculateFee($category, $participantType, $promoCode);
 
         $isFree = $amounts['usd'] <= 0 && $amounts['vnd'] <= 0;
         $feeRate = (! $isFree && $paymentMethod === PaymentMethod::OnePay)
             ? (float) config('onepay.fee_rate', 0.06)
             : 0.0;
 
-        $processingFeeUsd = round($amounts['usd'] * $feeRate, 2);
-        $totalUsd = round($amounts['usd'] + $processingFeeUsd, 2);
+        $processingFeeUsd = $isFree ? 0.0 : round($amounts['usd'] * $feeRate, 2);
+        $totalUsd = $isFree ? 0.0 : round($amounts['usd'] + $processingFeeUsd, 2);
 
-        $processingFeeVnd = (int) round($amounts['vnd'] * $feeRate);
-        $totalVnd = (int) ($amounts['vnd'] + $processingFeeVnd);
+        $processingFeeVnd = $isFree ? 0 : (int) round($amounts['vnd'] * $feeRate);
+        $totalVnd = $isFree ? 0 : (int) ($amounts['vnd'] + $processingFeeVnd);
 
         $title = $request->string('title')->toString();
         if ($title === 'Other') {
@@ -125,6 +152,7 @@ class RegistrationService
             'dietary_other' => $request->string('dietary_other')->toString() ?: null,
             'category' => $category,
             'participant_type' => $participantType,
+            'promo_code' => $promoCode ?: null,
             'amount_usd' => $amounts['usd'],
             'processing_fee_usd' => $processingFeeUsd,
             'total_amount_usd' => $totalUsd,
@@ -132,7 +160,7 @@ class RegistrationService
             'processing_fee_vnd' => $processingFeeVnd,
             'total_amount_vnd' => $totalVnd,
             'payment_method' => $paymentMethod,
-            'invoice_required' => $needsInvoice = $request->boolean('invoice_required'),
+            'invoice_required' => $needsInvoice = ($isFree ? false : $request->boolean('invoice_required')),
             'invoice_name' => $needsInvoice ? $request->input('invoice_name') : null,
             'invoice_tax_code' => $needsInvoice ? $request->input('invoice_tax_code') : null,
             'invoice_address' => $needsInvoice ? $request->input('invoice_address') : null,

@@ -109,6 +109,9 @@ Route::prefix('registration')->name('registration.')->group(function () {
         Route::post('/verify-staff-code', [RegistrationPaymentController::class, 'verifyStaffCode'])
             ->middleware('throttle:10,1')
             ->name('verify-staff-code');
+        Route::post('/verify-promo-code', [RegistrationPaymentController::class, 'verifyPromoCode'])
+            ->middleware('throttle:10,1')
+            ->name('verify-promo-code');
         Route::get('/check', [RegistrationPaymentController::class, 'check'])->name('check');
         Route::post('/check', [RegistrationPaymentController::class, 'check'])->name('check.submit');
         Route::get('/bank-transfer/{registration}', [RegistrationPaymentController::class, 'bankTransfer'])->name('bank-transfer');
