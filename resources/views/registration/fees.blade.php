@@ -126,7 +126,7 @@
 
       <h2 class="text-2xl font-bold text-gray-900 mb-4">Camera-Ready Submission</h2>
       <p class="text-gray-600 leading-relaxed mb-2 max-w-4xl">
-        Camera-ready submission deadline: <strong>10 October 2026</strong>
+        Camera-ready submission deadline: <strong>12 October 2026</strong>
       </p>
       <p class="text-gray-600 leading-relaxed mb-8 max-w-4xl">
         Camera-Ready Submission Portal:
