@@ -156,6 +156,16 @@
       ">
       @include('registration.payment.partials.flash')
 
+      @if (!$registrationOpen)
+        <div role="alert" class="mb-8 flex items-start gap-3 rounded-xl border-2 border-amber-500 bg-amber-50 p-5 text-amber-900 shadow-sm">
+          <span class="material-symbols-outlined text-3xl text-amber-600 shrink-0">event_busy</span>
+          <div>
+            <p class="text-base font-bold">Online registration is currently closed</p>
+            <p class="text-sm mt-1">The registration period for ICDSAIA 2026 has ended. If you need assistance or wish to request late registration, please contact the secretariat at <a href="mailto:{{ $supportEmail }}" class="font-semibold underline">{{ $supportEmail }}</a>.</p>
+          </div>
+        </div>
+      @endif
+
       <h1 class="text-4xl font-bold text-gray-900 mb-2">Registration Form</h1>
       <p class="text-gray-600 mb-8">
         Complete the form below to register for ICDSAIA 2026. Fields marked with * are required.
@@ -175,6 +185,11 @@
         @if ($registrationOpen)
           <input type="hidden" name="category" id="category" value="{{ $currentCategory }}">
         @endif
+        @error('category')
+          <div class="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-700">
+            {{ $message }}
+          </div>
+        @enderror
 
         {{-- 1. General Information --}}
         <div class="rounded-xl border border-gray-200 p-6 space-y-4">
@@ -324,6 +339,7 @@
                   <option value="{{ $option }}" @selected(old('dietary_requirement', $defaults['dietary_requirement']) === $option)>{{ $option }}</option>
                 @endforeach
               </select>
+              @error('dietary_requirement')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <div x-show="dietary_requirement === 'Other'" x-cloak>
               <label for="dietary_other" class="block text-sm font-medium text-gray-700 mb-1">Other. Please specify: *</label>
@@ -377,6 +393,7 @@
                   <option value="{{ $key }}" @selected(old('participant_type', $defaults['participant_type']) === $key)>{{ $item['label'] }}</option>
                 @endforeach
               </select>
+              @error('participant_type')<p class="mt-1 text-sm text-red-600">{{ $message }}</p>@enderror
             </div>
             <div x-show="participant_type === 'eaut_staff'" x-cloak>
               <label for="staff_code" class="block text-sm font-medium text-gray-700 mb-1">EAUT staff code *</label>
@@ -572,7 +589,7 @@
 
         <div class="flex flex-wrap gap-4">
           <button type="submit" @disabled(!$registrationOpen)
-            :disabled="submitting"
+            :disabled="submitting || !{{ $registrationOpen ? 'true' : 'false' }}"
             class="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-2.5 text-sm font-bold text-white hover:bg-primary-dark disabled:opacity-50 disabled:cursor-not-allowed">
             <span x-text="submitting ? 'Submitting…' : (isFreeRegistration() ? 'Complete Registration' : (payment_method === 'onepay' ? 'Proceed to OnePay' : 'Proceed to Payment'))">Proceed to Payment</span>
           </button>
@@ -639,6 +656,11 @@
 
         toggleStudentProof();
         updateFee();
+
+        // Keep session alive while the user is filling the registration form
+        setInterval(() => {
+          fetch(@js(route('home')), { method: 'HEAD', credentials: 'same-origin' }).catch(() => {});
+        }, 10 * 60 * 1000);
       })();
     </script>
   @endpush

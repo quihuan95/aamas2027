@@ -96,9 +96,9 @@ return [
         ],
         'late' => [
             'label' => 'Late Registration',
-            'dates' => '11/10 – 20/10/2026',
-            'start' => '2026-10-11',
-            'end' => '2026-10-20',
+            'dates' => env('REGISTRATION_LATE_DATES_LABEL', '11/10 – 09/12/2026'),
+            'start' => env('REGISTRATION_LATE_START', '2026-10-11'),
+            'end' => env('REGISTRATION_LATE_END', '2026-12-09'),
         ],
     ],
 

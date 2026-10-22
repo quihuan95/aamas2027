@@ -219,28 +219,47 @@ class RegistrationService
             return false;
         }
 
-        Mail::to($registration->email)->send(new RegistrationConfirmationMail($registration));
+        try {
+            Mail::to($registration->email)->send(new RegistrationConfirmationMail($registration));
 
-        $registration->update([
-            'confirmation_email_sent_at' => now(),
-        ]);
+            $registration->update([
+                'confirmation_email_sent_at' => now(),
+            ]);
 
-        return true;
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     public function sendCancelledEmail(Registration $registration): bool
     {
-        Mail::to($registration->email)->send(new RegistrationCancelledMail($registration));
+        try {
+            Mail::to($registration->email)->send(new RegistrationCancelledMail($registration));
 
-        return true;
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
 
     public function sendFailedEmail(Registration $registration, ?string $reason = null): bool
     {
-        Mail::to($registration->email)->send(new RegistrationFailedMail($registration, $reason));
+        try {
+            Mail::to($registration->email)->send(new RegistrationFailedMail($registration, $reason));
 
-        return true;
+            return true;
+        } catch (\Throwable $e) {
+            report($e);
+
+            return false;
+        }
     }
+
 
     public function markAsPaid(Registration $registration, bool $sendEmail = true): Registration
     {

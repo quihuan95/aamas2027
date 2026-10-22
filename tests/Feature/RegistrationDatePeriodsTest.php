@@ -21,13 +21,13 @@ class RegistrationDatePeriodsTest extends TestCase
         $this->assertSame('regular', $service->currentCategory(Carbon::parse('2026-10-08 12:00:00', 'Asia/Ho_Chi_Minh')));
         $this->assertSame('regular', $service->currentCategory(Carbon::parse('2026-10-10 23:59:59', 'Asia/Ho_Chi_Minh')));
 
-        // Late (11/10 – 20/10/2026) - từ 11/10 tới 20/10/2026
+        // Late (11/10 – 09/12/2026) - từ 11/10 tới 09/12/2026
         $this->assertSame('late', $service->currentCategory(Carbon::parse('2026-10-11 00:00:00', 'Asia/Ho_Chi_Minh')));
-        $this->assertSame('late', $service->currentCategory(Carbon::parse('2026-10-15 12:00:00', 'Asia/Ho_Chi_Minh')));
-        $this->assertSame('late', $service->currentCategory(Carbon::parse('2026-10-20 23:59:59', 'Asia/Ho_Chi_Minh')));
+        $this->assertSame('late', $service->currentCategory(Carbon::parse('2026-10-22 12:00:00', 'Asia/Ho_Chi_Minh')));
+        $this->assertSame('late', $service->currentCategory(Carbon::parse('2026-12-09 23:59:59', 'Asia/Ho_Chi_Minh')));
 
-        // Closed after 20/10/2026
-        $this->assertNull($service->currentCategory(Carbon::parse('2026-10-21 00:00:00', 'Asia/Ho_Chi_Minh')));
+        // Closed after 09/12/2026
+        $this->assertNull($service->currentCategory(Carbon::parse('2026-12-10 00:00:00', 'Asia/Ho_Chi_Minh')));
     }
 
     public function test_fees_page_displays_correct_period_labels(): void
@@ -35,6 +35,6 @@ class RegistrationDatePeriodsTest extends TestCase
         $this->get(route('registration.fees'))
             ->assertOk()
             ->assertSee('27/09 – 10/10/2026')
-            ->assertSee('11/10 – 20/10/2026');
+            ->assertSee('11/10 – 09/12/2026');
     }
 }
