@@ -2,6 +2,7 @@
 
 
 use App\Http\Controllers\OnepayCallbackController;
+use App\Http\Controllers\ConferenceProgramController;
 use App\Http\Controllers\RegistrationFeedbackPreviewController;
 use App\Http\Controllers\RegistrationPaymentController;
 use App\Http\Controllers\VnpayCallbackController;
@@ -33,6 +34,12 @@ Route::prefix('about')->name('about.')->group(function () {
 
 // Conference Info Routes
 Route::prefix('conference')->name('conference.')->group(function () {
+    Route::get('/program', ConferenceProgramController::class)->name('program');
+
+    Route::get('/program/download', function () {
+        return response()->download(base_path('Conference Programe_V5.xlsx'), 'ICDSAIA-2026-Conference-Program.xlsx');
+    })->name('program.download');
+
     Route::get('/committee', function () {
         return view('conference.committee');
     })->name('committee');
@@ -63,6 +70,10 @@ Route::prefix('authors')->name('authors.')->group(function () {
     Route::get('/guidelines', function () {
         return view('authors.guidelines');
     })->name('guidelines');
+
+    Route::get('/presentation-guideline', function () {
+        return view('authors.presentation-guideline');
+    })->name('presentation-guideline');
 });
 
 // Program Routes

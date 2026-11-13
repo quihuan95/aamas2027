@@ -31,6 +31,10 @@ body {
     font-family: 'Space Grotesk', sans-serif;
 }
 
+[x-cloak] {
+    display: none !important;
+}
+
 /* Hero Swiper Custom Styles */
 .hero-swiper .swiper-pagination-bullet {
     background: rgba(255, 255, 255, 0.5);

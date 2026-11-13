@@ -39,6 +39,7 @@
               <a href="{{ route('conference.committee') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Committee</a>
               <a href="{{ route('conference.speaker') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Keynote Speaker</a>
               <a href="{{ route('conference.venue') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Venue Information</a>
+              <a href="{{ route('conference.program') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Conference Program</a>
             </div>
           </div>
         </div>
@@ -56,6 +57,7 @@
               <a href="{{ route('authors.important-dates') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Important Dates</a>
               <a href="{{ route('authors.paper-submission') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Paper Submission</a>
               <a href="{{ route('authors.guidelines') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Camera-Ready Submission Guidelines</a>
+              <a href="{{ route('authors.presentation-guideline') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Presentation Guideline</a>
             </div>
           </div>
         </div>
@@ -152,7 +154,9 @@
         <a href="{{ route('home') }}" class="text-sm font-medium text-gray-600 hover:text-primary {{ request()->routeIs('home') ? 'text-primary' : '' }}">Home</a>
         <a href="{{ route('about.conference') }}" class="text-sm font-medium text-gray-600 hover:text-primary">About</a>
         <a href="{{ route('conference.committee') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Conference Info</a>
+        <a href="{{ route('conference.program') }}" class="pl-4 text-sm font-medium text-gray-600 hover:text-primary">Conference Program</a>
         <a href="{{ route('authors.call-for-paper') }}" class="text-sm font-medium text-gray-600 hover:text-primary">For Authors</a>
+        <a href="{{ route('authors.presentation-guideline') }}" class="pl-4 text-sm font-medium text-gray-600 hover:text-primary">Presentation Guideline</a>
         <a href="{{ route('registration.fees') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Registration</a>
         <a href="{{ route('program.schedule') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Program</a>
         <a href="{{ route('travel.about-hanoi') }}" class="text-sm font-medium text-gray-600 hover:text-primary">About Hanoi</a>
