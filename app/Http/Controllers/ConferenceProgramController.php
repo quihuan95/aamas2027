@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use DateTimeInterface;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -11,9 +12,35 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class ConferenceProgramController extends Controller
 {
+    private const WORKBOOK = 'Conference Programe_V8_for website.xlsx';
+
     public function __invoke(): View
     {
-        $workbook = IOFactory::load(base_path('Conference Programe_V5.xlsx'));
+        return $this->program('Conference Program');
+    }
+
+    public function overall(): View
+    {
+        return $this->program('Overall Conference Schedule', 0, 1);
+    }
+
+    public function technical(): View
+    {
+        return $this->program('Technical Session Schedule', 1);
+    }
+
+    public function download(): BinaryFileResponse
+    {
+        return response()->download(base_path(self::WORKBOOK), 'ICDSAIA-2026-Conference-Program.xlsx');
+    }
+
+    private function program(string $title, int $offset = 0, ?int $length = null): View
+    {
+        $path = base_path(self::WORKBOOK);
+        $reader = IOFactory::createReader('Xlsx');
+        $reader->setReadEmptyCells(false);
+        $reader->setLoadSheetsOnly(array_slice($reader->listWorksheetNames($path), $offset, $length));
+        $workbook = $reader->load($path);
         $sheets = [];
 
         foreach ($workbook->getWorksheetIterator() as $worksheet) {
@@ -65,7 +92,7 @@ class ConferenceProgramController extends Controller
 
         $workbook->disconnectWorksheets();
 
-        return view('conference.program', compact('sheets'));
+        return view('conference.program', compact('title', 'sheets'));
     }
 
     private function displayValue(Cell $cell): string
@@ -92,7 +119,7 @@ class ConferenceProgramController extends Controller
     private function rowKind(Worksheet $worksheet, int $rowNumber, array $values): string
     {
         $first = $values[0] ?? null;
-        $firstText = is_string($first) ? trim($first) : '';
+        $firstText = is_string($first) || $first instanceof \Stringable ? trim((string) $first) : '';
 
         if ($this->isDateOnlyValue($worksheet->getCell('A'.$rowNumber), $first)) {
             return 'date';

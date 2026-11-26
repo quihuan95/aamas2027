@@ -26,6 +26,26 @@ class ConferenceProgramTest extends TestCase
         $response->assertOk()
             ->assertSee('Paper ID')
             ->assertSee('A Bandwidth-Aware Repair-Based Genetic Algorithm')
-            ->assertSee('Ngo  Hai Anh');
+            ->assertSee('Vu Ngoc Hoa');
+    }
+
+    public function test_overall_schedule_displays_only_the_first_sheet(): void
+    {
+        $this->get(route('program.schedule'))
+            ->assertOk()
+            ->assertSee('Registration & Reception')
+            ->assertDontSee('Paper ID');
+    }
+
+    public function test_technical_schedule_displays_the_three_parallel_session_sheets_in_order(): void
+    {
+        $this->get(route('program.technical-session'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'A Bandwidth-Aware Repair-Based Genetic Algorithm',
+                'Lightweight Attention-Based BiLSTM',
+                'Applying Unsupervised Machine Learning to ESG-Based Enterprise Clustering',
+            ])
+            ->assertDontSee('Registration & Reception');
     }
 }

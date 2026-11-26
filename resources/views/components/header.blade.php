@@ -158,7 +158,8 @@
         <a href="{{ route('authors.call-for-paper') }}" class="text-sm font-medium text-gray-600 hover:text-primary">For Authors</a>
         <a href="{{ route('authors.presentation-guideline') }}" class="pl-4 text-sm font-medium text-gray-600 hover:text-primary">Presentation Guideline</a>
         <a href="{{ route('registration.fees') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Registration</a>
-        <a href="{{ route('program.schedule') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Program</a>
+        <a href="{{ route('program.schedule') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Overall Conference Schedule</a>
+        <a href="{{ route('program.technical-session') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Technical Session Schedule</a>
         <a href="{{ route('travel.about-hanoi') }}" class="text-sm font-medium text-gray-600 hover:text-primary">About Hanoi</a>
         <a href="{{ route('travel.visa') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Travel Info</a>
         <a href="{{ route('gallery.photos') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Gallery</a>

@@ -36,9 +36,7 @@ Route::prefix('about')->name('about.')->group(function () {
 Route::prefix('conference')->name('conference.')->group(function () {
     Route::get('/program', ConferenceProgramController::class)->name('program');
 
-    Route::get('/program/download', function () {
-        return response()->download(base_path('Conference Programe_V5.xlsx'), 'ICDSAIA-2026-Conference-Program.xlsx');
-    })->name('program.download');
+    Route::get('/program/download', [ConferenceProgramController::class, 'download'])->name('program.download');
 
     Route::get('/committee', function () {
         return view('conference.committee');
@@ -78,13 +76,9 @@ Route::prefix('authors')->name('authors.')->group(function () {
 
 // Program Routes
 Route::prefix('program')->name('program.')->group(function () {
-    Route::get('/schedule', function () {
-        return view('program.schedule');
-    })->name('schedule');
+    Route::get('/schedule', [ConferenceProgramController::class, 'overall'])->name('schedule');
     
-    Route::get('/technical-session', function () {
-        return view('program.technical-session');
-    })->name('technical-session');
+    Route::get('/technical-session', [ConferenceProgramController::class, 'technical'])->name('technical-session');
 });
 
 // Travel Info Routes
