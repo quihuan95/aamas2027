@@ -29,9 +29,9 @@
                 </div>
             @endforeach
             @if (session()->has('delegate_email'))
-                <a class="block rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.account', ['lang' => $locale]) }}">{{ $locale === 'vi' ? 'Đăng ký của tôi' : 'My Registration' }}</a>
+                <a class="block lg:hidden rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.account', ['lang' => $locale]) }}">{{ $locale === 'vi' ? 'Đăng ký của tôi' : 'My Registration' }}</a>
             @else
-                <a class="block rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.show', ['lang' => $locale]) }}">{{ $locale === 'vi' ? 'Đăng ký ngay' : 'Register Now' }}</a>
+                <a class="block lg:hidden rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.show', ['lang' => $locale]) }}">{{ $locale === 'vi' ? 'Đăng ký ngay' : 'Register Now' }}</a>
             @endif
         </nav>
         <form method="get" action="{{ url()->current() }}" @submit="$el.action = window.location.pathname + window.location.hash">
@@ -46,5 +46,10 @@
                 @endforeach
             </button>
         </form>
+            @if (session()->has('delegate_email'))
+                <a class="hidden lg:block rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.account', ['lang' => $locale]) }}">{{ $locale === 'vi' ? 'Đăng ký của tôi' : 'My Registration' }}</a>
+            @else
+                <a class="hidden lg:block rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.show', ['lang' => $locale]) }}">{{ $locale === 'vi' ? 'Đăng ký ngay' : 'Register Now' }}</a>
+            @endif
     </div>
 </header>
