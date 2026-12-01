@@ -9,10 +9,11 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-class User extends Authenticatable implements FilamentUser
+class User extends Authenticatable implements FilamentUser, \Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+    use \Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
 
     /**
      * @var list<string>
@@ -41,6 +42,7 @@ class User extends Authenticatable implements FilamentUser
 
     public function canAccessPanel(Panel $panel): bool
     {
-        return true;
+        return $panel->getId() === 'admin'
+            && in_array($this->staff_role, config('staff_modules.Overview'), true);
     }
 }

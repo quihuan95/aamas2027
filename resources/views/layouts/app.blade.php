@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="utf-8" />
+    <link rel="icon" href="data:," />
     <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>@yield('title', 'ICDSAIA 2026 - International Conference on Data Science, Artificial Intelligence and Applications')</title>
+    <title>@yield('title', 'AAMAS 2027')</title>
     
     <!-- Fonts and Icons -->
     <link

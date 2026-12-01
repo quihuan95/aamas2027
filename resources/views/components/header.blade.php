@@ -1,172 +1,50 @@
-<header class="sticky top-0 z-50 w-full border-b border-[#e7ebf3] bg-white/95 backdrop-blur" x-data="{ mobileMenuOpen: false }">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="flex h-16 items-center justify-between">
-      <!-- Logo -->
-      <div class="flex items-center gap-2">
-        <a href="{{ route('home') }}" class="flex items-center gap-2">
-          <img src="{{ asset('storage/logo/logo hội thảo ICDSAIA.png') }}" alt="ICDSAIA 2026 Logo" class="h-8 w-auto">
-          <span class="text-xl font-bold tracking-tight text-gray-900">ICDSAIA 2026</span>
-        </a>
-      </div>
-      <!-- Desktop Nav -->
-      <nav class="hidden md:flex gap-4 items-center">
-        <!-- About Dropdown -->
-        <div class="relative group">
-          <button class="text-sm font-medium text-gray-600 hover:text-primary flex items-center gap-1 {{ request()->routeIs('about.*') ? 'text-primary' : '' }}">
-            About
-            <span class="material-symbols-outlined text-sm">arrow_drop_down</span>
-          </button>
-          <div
-            class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
-            <div class="py-2">
-              <a href="{{ route('about.conference') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">About Conference</a>
-              <a href="{{ route('about.eaut') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">About EAUT</a>
-              <a href="{{ route('about.salford') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">About University Of Salford</a>
-              <a href="{{ route('about.acknowledgement') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Acknowledgement</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Conference Info Dropdown -->
-        <div class="relative group">
-          <button class="text-sm font-medium text-gray-600 hover:text-primary flex items-center gap-1 {{ request()->routeIs('conference.*') ? 'text-primary' : '' }}">
-            Conference Info
-            <span class="material-symbols-outlined text-sm">arrow_drop_down</span>
-          </button>
-          <div
-            class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
-            <div class="py-2">
-              <a href="{{ route('conference.committee') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Committee</a>
-              <a href="{{ route('conference.speaker') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Keynote Speaker</a>
-              <a href="{{ route('conference.venue') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Venue Information</a>
-              <a href="{{ route('conference.program') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Conference Program</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- For Authors Dropdown -->
-        <div class="relative group">
-          <button class="text-sm font-medium text-gray-600 hover:text-primary flex items-center gap-1 {{ request()->routeIs('authors.*') ? 'text-primary' : '' }}">
-            For Authors
-            <span class="material-symbols-outlined text-sm">arrow_drop_down</span>
-          </button>
-          <div
-            class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
-            <div class="py-2">
-              <a href="{{ route('authors.call-for-paper') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Call For Paper</a>
-              <a href="{{ route('authors.important-dates') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Important Dates</a>
-              <a href="{{ route('authors.paper-submission') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Paper Submission</a>
-              <a href="{{ route('authors.guidelines') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Camera-Ready Submission Guidelines</a>
-              <a href="{{ route('authors.presentation-guideline') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Presentation Guideline</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Registration Dropdown -->
-        <div class="relative group">
-          <button class="text-sm font-medium text-gray-600 hover:text-primary flex items-center gap-1 {{ request()->routeIs('registration.*') ? 'text-primary' : '' }}">
-            Registration
-            <span class="material-symbols-outlined text-sm">arrow_drop_down</span>
-          </button>
-          <div
-            class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
-            <div class="py-2">
-              <a href="{{ route('registration.fees') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Registration Information</a>
-              <a href="{{ route('registration.payment.create') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Register (Delegates)</a>
-              <a href="{{ route('registration.payment.check') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Check Payment Status</a>
-              <a href="{{ route('registration.payment.proof.find') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Upload Payment Proof</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Program Dropdown -->
-        <div class="relative group">
-          <button class="text-sm font-medium text-gray-600 hover:text-primary flex items-center gap-1 {{ request()->routeIs('program.*') ? 'text-primary' : '' }}">
-            Program
-            <span class="material-symbols-outlined text-sm">arrow_drop_down</span>
-          </button>
-          <div
-            class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
-            <div class="py-2">
-              <a href="{{ route('program.schedule') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Overall Conference Schedule</a>
-              <a href="{{ route('program.technical-session') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Technical Session
-                Schedule</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Travel Info Dropdown -->
-        <div class="relative group">
-          <button class="text-sm font-medium text-gray-600 hover:text-primary flex items-center gap-1 {{ request()->routeIs('travel.*') ? 'text-primary' : '' }}">
-            Travel Info
-            <span class="material-symbols-outlined text-sm">arrow_drop_down</span>
-          </button>
-          <div
-            class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
-            <div class="py-2">
-              <a href="{{ route('travel.about-hanoi') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">About Hanoi</a>
-              <a href="{{ route('travel.visa') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Vietnam Visa</a>
-              <a href="{{ route('travel.transportation') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Transportation</a>
-              <a href="{{ route('travel.accommodation') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Accommodation</a>
-            </div>
-          </div>
-        </div>
-
-        <!-- Gallery Dropdown -->
-        <div class="relative group">
-          <button class="text-sm font-medium text-gray-600 hover:text-primary flex items-center gap-1 {{ request()->routeIs('gallery.*') ? 'text-primary' : '' }}">
-            Gallery
-            <span class="material-symbols-outlined text-sm">arrow_drop_down</span>
-          </button>
-          <div
-            class="absolute left-0 mt-2 w-64 bg-white rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50 border border-gray-200">
-            <div class="py-2">
-              <a href="{{ route('gallery.photos') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Photo Gallery</a>
-              <a href="{{ route('gallery.videos') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Video Gallery</a>
-              <a href="{{ route('gallery.download') }}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-primary/10 hover:text-primary">Download</a>
-            </div>
-          </div>
-        </div>
-
-        {{-- <a class="text-sm font-medium text-gray-600 hover:text-primary {{ request()->routeIs('news') ? 'text-primary' : '' }}" href="{{ route('news') }}">News</a> --}}
-        <a class="text-sm font-medium text-gray-600 hover:text-primary {{ request()->routeIs('contact') ? 'text-primary' : '' }}" href="{{ route('contact') }}">Contact</a>
-
-        <a class="inline-flex items-center justify-center rounded-lg bg-primary px-5 py-2 text-sm font-bold text-white transition-colors hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
-          href="https://cmt3.research.microsoft.com/User/Login?ReturnUrl=%2FICDSAIA2026%2FSubmission%2FIndex" target="_blank">
-          Submit Paper
-        </a>
-      </nav>
-      <!-- Mobile Menu Button -->
-      <div class="flex md:hidden">
-        <button @click="mobileMenuOpen = !mobileMenuOpen" class="text-gray-600" type="button">
-          <span class="material-symbols-outlined" x-show="!mobileMenuOpen">menu</span>
-          <span class="material-symbols-outlined" x-show="mobileMenuOpen">close</span>
-        </button>
-      </div>
+@php($locale = app()->getLocale())
+<header class="sticky top-0 z-50 border-b border-gray-200 bg-white" x-data="{ open: false }" @keydown.escape.window="open = false">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3 sm:px-6">
+        <a href="{{ route('home', ['lang' => $locale]) }}" class="mr-auto text-xl font-bold">AAMAS 2027</a>
+        <button class="rounded border px-3 py-2 lg:hidden" @click="open = !open" aria-controls="conference-nav" :aria-expanded="open.toString()">Menu</button>
+        <nav id="conference-nav" aria-label="{{ $locale === 'vi' ? 'Điều hướng chính' : 'Main navigation' }}" :class="{ 'hidden': !open }" class="hidden order-last w-full flex-col gap-1 text-sm font-semibold lg:order-none lg:flex lg:w-auto lg:flex-row lg:items-center">
+            @foreach (collect(config('conference_guide'))->except('on-site') as $topic => $guide)
+                <div class="relative group" x-data="{ expanded: false }"
+                    @pointerenter="if ($event.pointerType === 'mouse' && window.matchMedia('(min-width: 64rem)').matches) expanded = true"
+                    @pointerleave="if ($event.pointerType === 'mouse') expanded = false"
+                    @click.outside="expanded = false" @focusout="if (!$el.contains($event.relatedTarget)) expanded = false"
+                    @keydown.escape.stop="expanded = false; $refs.trigger.focus()">
+                    <button type="button" x-ref="trigger" @click="expanded = $event.detail && $event.pointerType === 'mouse' && window.matchMedia('(min-width: 64rem)').matches ? true : !expanded"
+                        :aria-expanded="expanded.toString()" aria-controls="guide-{{ $topic }}"
+                        class="flex items-center gap-1 px-2 py-2 text-sm font-medium text-gray-600 hover:text-primary">
+                        {{ $guide['label'][$locale] }}
+                        <span class="material-symbols-outlined text-sm" aria-hidden="true">arrow_drop_down</span>
+                    </button>
+                    <div id="guide-{{ $topic }}" x-show="expanded" x-cloak class="lg:absolute lg:left-0 lg:top-full lg:z-50 lg:w-64 lg:pt-2">
+                      <div class="rounded-lg border border-gray-200 bg-white py-2 lg:shadow-lg">
+                        @if ($topic === 'register')
+                            <a class="block px-4 py-2 text-sm font-normal text-gray-700 hover:bg-primary/10 hover:text-primary" href="{{ route('registration.fees', ['lang' => $locale]) }}">{{ $locale === 'vi' ? 'Gói và phí tham dự' : 'Packages and Fees' }}</a>
+                        @endif
+                        @foreach ($guide['sections'] as $id => $section)
+                            <a class="block px-4 py-2 text-sm font-normal text-gray-700 hover:bg-primary/10 hover:text-primary" href="{{ route('conference.guide', ['topic' => $topic, 'section' => $id, 'lang' => $locale]) }}">{{ $section[$locale][0] }}</a>
+                        @endforeach
+                      </div>
+                    </div>
+                </div>
+            @endforeach
+            @if (session()->has('delegate_email'))
+                <a class="block rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.account', ['lang' => $locale]) }}">{{ $locale === 'vi' ? 'Đăng ký của tôi' : 'My Registration' }}</a>
+            @else
+                <a class="block rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.show', ['lang' => $locale]) }}">{{ $locale === 'vi' ? 'Đăng ký ngay' : 'Register Now' }}</a>
+            @endif
+        </nav>
+        <form method="get" action="{{ url()->current() }}" @submit="$el.action = window.location.pathname + window.location.hash">
+            @foreach (request()->except('lang') as $key => $value)
+                @if (is_scalar($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+            @endforeach
+            <button type="submit" name="lang" value="{{ $locale === 'vi' ? 'en' : 'vi' }}" role="switch"
+                aria-label="{{ $locale === 'vi' ? 'Ngôn ngữ tiếng Việt' : 'Vietnamese language' }}" aria-checked="{{ $locale === 'vi' ? 'true' : 'false' }}"
+                class="inline-flex items-center rounded-full border border-gray-300 bg-gray-100 p-1 text-xs font-bold">
+                @foreach (['en', 'vi'] as $code)
+                    <span aria-hidden="true" class="rounded-full px-2 py-1 {{ $locale === $code ? 'bg-primary text-white' : 'text-gray-600' }}">{{ strtoupper($code) }}</span>
+                @endforeach
+            </button>
+        </form>
     </div>
-
-    <!-- Mobile Menu -->
-    <div x-show="mobileMenuOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 transform -translate-y-2"
-      x-transition:enter-end="opacity-100 transform translate-y-0" x-transition:leave="transition ease-in duration-150"
-      x-transition:leave-start="opacity-100 transform translate-y-0" x-transition:leave-end="opacity-0 transform -translate-y-2"
-      class="md:hidden border-t border-gray-200 mt-4 pt-4 pb-4">
-      <nav class="flex flex-col gap-4">
-        <a href="{{ route('home') }}" class="text-sm font-medium text-gray-600 hover:text-primary {{ request()->routeIs('home') ? 'text-primary' : '' }}">Home</a>
-        <a href="{{ route('about.conference') }}" class="text-sm font-medium text-gray-600 hover:text-primary">About</a>
-        <a href="{{ route('conference.committee') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Conference Info</a>
-        <a href="{{ route('conference.program') }}" class="pl-4 text-sm font-medium text-gray-600 hover:text-primary">Conference Program</a>
-        <a href="{{ route('authors.call-for-paper') }}" class="text-sm font-medium text-gray-600 hover:text-primary">For Authors</a>
-        <a href="{{ route('authors.presentation-guideline') }}" class="pl-4 text-sm font-medium text-gray-600 hover:text-primary">Presentation Guideline</a>
-        <a href="{{ route('registration.fees') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Registration</a>
-        <a href="{{ route('program.schedule') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Overall Conference Schedule</a>
-        <a href="{{ route('program.technical-session') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Technical Session Schedule</a>
-        <a href="{{ route('travel.about-hanoi') }}" class="text-sm font-medium text-gray-600 hover:text-primary">About Hanoi</a>
-        <a href="{{ route('travel.visa') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Travel Info</a>
-        <a href="{{ route('gallery.photos') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Gallery</a>
-        <a href="{{ route('news') }}" class="text-sm font-medium text-gray-600 hover:text-primary">News</a>
-        <a href="{{ route('contact') }}" class="text-sm font-medium text-gray-600 hover:text-primary">Contact</a>
-        <a href="https://cmt3.research.microsoft.com/User/Login?ReturnUrl=%2FICDSAIA2026%2FSubmission%2FIndex" target="_blank" class="text-sm font-medium text-gray-600 hover:text-primary">Submit Paper</a>
-      </nav>
-    </div>
-  </div>
 </header>
