@@ -5,7 +5,7 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       <h1 class="text-4xl font-bold text-gray-900 mb-6">{{ __('Delegate registration') }}</h1>
 
-<p class="mb-8 text-gray-600">{{ __('Registration has yet to open. Fees, deadlines and hotel booking dates will be published here.') }}</p><p class="mb-8"><a class="rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.show', ['lang' => app()->getLocale()]) }}">{{ __('Prepare my profile') }}</a></p>
+<p class="mb-8 text-gray-600">{{ __('Delegate registration is open. Verify your email and submit your profile to register.') }}</p><p class="mb-8"><a class="rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.show', ['lang' => app()->getLocale()]) }}">{{ __('Prepare my profile') }}</a></p>
 @if ($deadline)
     <p class="mb-6"><strong>{{ __('Early registration deadline') }}</strong><br>
         <time datetime="{{ $deadline->toIso8601String() }}">{{ $deadline->format('Y-m-d H:i') }} AoE</time>

@@ -24,7 +24,7 @@
       <div class="flex flex-col gap-4 sm:gap-5 lg:gap-6">
         <h1 class="font-display text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold leading-tight sm:leading-tight tracking-tight text-gray-900">
           {{ __('International Conference on Autonomous Agents and Multiagent Systems') }}</h1>
-<p class="text-lg text-gray-600">{{ __('Registration has yet to open. Fees, deadlines and hotel booking dates will be published here.') }}</p><a class="self-start rounded-lg bg-primary px-6 py-3 font-bold text-white" href="{{ route('registration.fees', ['lang' => app()->getLocale()]) }}">{{ __('Delegate registration') }}</a>
+<p class="text-lg text-gray-600">{{ __('Delegate registration is open. Verify your email and submit your profile to register.') }}</p><a class="self-start rounded-lg bg-primary px-6 py-3 font-bold text-white" href="{{ route('registration.fees', ['lang' => app()->getLocale()]) }}">{{ __('Delegate registration') }}</a>
       </div>
       @push('scripts')
         <script>

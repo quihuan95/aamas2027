@@ -23,6 +23,10 @@ class DelegateAccessTest extends TestCase
         (require database_path('migrations/2026_12_01_000002_add_orcid_to_delegate_profiles.php'))->up();
         $code = null;
         Event::listen(MessageSent::class, function ($event) use (&$code) {
+            if (str_contains($event->message->getSubject(), 'Delegate registration')) {
+                $this->assertSame('delegate@example.org', $event->message->getTo()[0]->getAddress());
+                return;
+            }
             preg_match('/\b[0-9]{6}\b/', $event->message->getTextBody(), $matches);
             $code = $matches[0];
             $this->assertEmpty($event->message->getBcc());

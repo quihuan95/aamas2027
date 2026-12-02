@@ -81,6 +81,16 @@ class DelegateAccessController extends Controller
             $data + ['email' => $email, 'created_at' => now(), 'updated_at' => now()],
         ], ['email'], [...array_keys($data), 'updated_at']);
 
+        try {
+            Mail::raw("We have received your AAMAS 2027 delegate profile.\nBan tổ chức AAMAS 2027 đã nhận hồ sơ đăng ký đại biểu của bạn.", function ($message) use ($email) {
+                $message->to($email)->subject('AAMAS 2027 · Delegate registration / Đăng ký đại biểu');
+            });
+        } catch (\Exception $exception) {
+            report($exception);
+
+            return back()->with('saved', true)->withErrors(['mail' => 'Confirmation email could not be sent / Chưa gửi được email xác nhận.']);
+        }
+
         return back()->with('saved', true);
     }
 
