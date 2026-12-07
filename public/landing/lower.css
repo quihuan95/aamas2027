@@ -1,0 +1,170 @@
+.event-container {
+  max-width: var(--section-max-width);
+  margin: auto;
+  padding-inline: 1.5rem;
+  container-type: inline-size;
+}
+.event-heading {
+  margin: 0;
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 600;
+  text-align: center;
+  text-wrap: balance;
+}
+.event-benefits, .event-agenda, .event-footer { padding-block: 4rem; }
+.event-benefits p, .event-agenda p, .event-signup p, .event-footer { color: var(--muted); }
+.sponsors { padding-bottom: 4rem; background: var(--surface); overflow: hidden; }
+.sponsors-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: var(--section-max-width);
+  margin: auto;
+  padding-inline: 1.5rem;
+}
+.sponsors-inner > p {
+  margin: 0;
+  font: 400 .875rem/1.25rem "Geist Mono", monospace;
+  text-transform: uppercase;
+}
+.sponsors-window {
+  width: max-content;
+  overflow: hidden;
+  padding-block: 1.5rem;
+  mask-image: linear-gradient(to right, transparent, black 5rem, black calc(100% - 5rem), transparent);
+}
+.sponsors-track { display: flex; width: max-content; }
+.sponsors-group { display: flex; align-items: center; gap: 7rem; padding-right: 7rem; }
+.sponsors-group img { display: block; width: auto; max-width: none; }
+.sponsors-group:last-child { padding-right: 0; }
+
+.benefits-grid {
+  display: grid;
+  gap: 1.5rem;
+  margin: 2rem auto 0;
+  max-width: 24rem;
+  overflow: hidden;
+  padding-block: 1.5rem;
+  border: 1px solid var(--sage);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgb(9 9 11 / .05);
+  text-align: center;
+}
+.benefits-grid article { padding-inline: 1.5rem; }
+.benefits-grid article:not(:last-child) { border-bottom: 1px solid var(--sage); }
+.benefit-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 9rem;
+  height: 9rem;
+  mask-image: radial-gradient(ellipse, black 40%, transparent 60%);
+  --grid-line: rgb(30 30 30 / .15);
+}
+.benefits-grid article:hover .benefit-icon { --grid-line: rgb(30 30 30 / .20); }
+.benefit-icon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right,var(--grid-line) 1px, transparent 1px), linear-gradient(to bottom,var(--grid-line) 1px,transparent 1px);
+  background-size: 24px 24px;
+  opacity: .5;
+}
+.benefit-icon svg {
+  position: relative;
+  box-sizing: border-box;
+  width: 48px;
+  height: 48px;
+  padding: 11.5px;
+  background: var(--surface);
+  border: solid var(--grid-line);
+  border-width: 1px 0 0 1px;
+}
+.benefits-grid h3 { margin: 2rem 0 .75rem; font-size: 1.25rem; font-weight: 500; line-height: 1.75rem; }
+.benefits-grid p { margin: 0; font-size: .875rem; line-height: 1.25rem; }
+.benefits-grid article + article p { margin-top: 1.5rem; }
+
+.agenda-layout { display: grid; row-gap: 3rem; padding-inline: .5rem; }
+.agenda-layout h2 { margin: 0 0 1rem; text-align: center; font-size: 1.875rem; line-height: 2.25rem; font-weight: 600; }
+.agenda-layout ol { list-style: none; padding: 0; margin: 0; }
+.agenda-layout li { padding-block: 1.5rem; }
+.agenda-layout li:first-child { padding-top: 0; }
+.agenda-layout li:not(:last-child) { border-bottom: 1px dashed var(--sage); }
+.agenda-layout h3 { margin: 0; font-size: 1rem; font-weight: 500; line-height: 1.5rem; }
+.agenda-layout time { margin-right: .5rem; font-family: "Geist Mono", monospace; color: var(--muted); }
+.agenda-layout p { margin: 1rem 0 0; font-size: 1rem; line-height: 1.5rem; }
+
+.event-signup { padding-block: 4rem; margin-inline: .5rem; }
+.signup-panel {
+  max-width: var(--section-max-width);
+  margin: auto;
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--sage);
+  border-radius: 1.5rem;
+  text-align: center;
+}
+.signup-panel p { margin: 1rem 0 0; line-height: 1.5rem; }
+.signup-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 1rem; margin-top: 3rem; }
+.signup-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  padding-inline: 1.5rem;
+  border-radius: .5rem;
+  color: var(--ink);
+  background: var(--sage);
+  font-size: .875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background .15s;
+}
+.signup-actions a:hover { background: var(--button-hover); }
+.signup-actions .signup-contact { border: 1px solid var(--sage); background: var(--sage); color: var(--ink); }
+.signup-actions .signup-contact:hover { background: var(--lime); }
+
+.event-footer { max-width: var(--section-max-width); margin-inline: auto; padding-inline: 1.5rem; text-align: center; font-size: .875rem; line-height: 1.25rem; }
+.event-footer > a { display: block; width: fit-content; margin: auto; }
+.event-footer img { display: block; }
+.event-footer nav { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.5rem; margin-block: 2rem; }
+.event-footer nav a { color: inherit; text-decoration: none; transition: color .15s; }
+.event-footer nav a:hover, .event-footer p a { color: var(--ink); }
+.event-footer p { margin: 0; font-family: "Geist Mono", monospace; }
+.event-footer p a { text-decoration: underline; }
+
+@container (min-width: 56rem) {
+  .benefits-grid { max-width: 100%; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .benefits-grid article:not(:last-child) { border-bottom: 0; border-right: 1px solid var(--sage); }
+}
+@media (min-width: 640px) {
+  .agenda-layout ol { max-width: 32rem; margin-inline: auto; }
+}
+@media (min-width: 768px) {
+  .event-benefits, .event-agenda, .event-footer { padding-block: 8rem; }
+  .sponsors { padding-bottom: 8rem; }
+  .sponsors-inner { flex-direction: row; }
+  .sponsors-inner > p { max-width: 11rem; padding-right: 1.5rem; border-right: 1px solid var(--sage); }
+  .sponsors-window { width: calc(100% - 11rem); }
+  .benefits-grid { margin-top: 4rem; }
+  .agenda-layout h2 { font-size: 2.25rem; line-height: 2.5rem; }
+  .signup-panel { padding-block: 5rem; }
+}
+@media (min-width: 1024px) {
+  .event-heading { font-size: 3rem; line-height: 1; }
+  .agenda-layout { grid-template-columns: 1fr auto; }
+  .agenda-layout ol { margin: 0; }
+  .agenda-layout h2 { text-align: left; align-self: start; }
+  .signup-panel { padding-block: 8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lower-pending, .lower-words-pending span {
+    opacity: 0; filter: blur(12px); transform: translateY(12px);
+  }
+  [data-lower-reveal], [data-lower-words] span {
+    transition: opacity .65s, filter .65s, transform .65s;
+    transition-delay: var(--word-delay, 0s);
+  }
+}

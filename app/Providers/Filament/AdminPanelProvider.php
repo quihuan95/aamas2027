@@ -27,11 +27,13 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->darkMode(false)
+            ->renderHook('panels::head.end', fn () => view('filament.theme'))
             ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()], isRequired: true)
             ->brandName('AAMAS 2027 · HBG/BTC')
-            ->maxContentWidth(Width::Full)
+            ->maxContentWidth(Width::SevenExtraLarge)
             ->colors([
-                'primary' => Color::hex('#167044'),
+                'primary' => Color::hex('#A2CB8B'),
             ])
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->homeUrl(fn () => \App\Filament\Pages\Overview::getUrl())

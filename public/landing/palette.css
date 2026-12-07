@@ -1,0 +1,11 @@
+:root {
+  --olive: #5B7E3C;
+  --sage: #A2CB8B;
+  --accent-red: #C44545;
+  --lime: #E8F5BD;
+  --page: #FFFFFF;
+  --ink: #24331C;
+  --muted: #45563A;
+  --surface: var(--page);
+  --button-hover: color-mix(in srgb, var(--sage) 85%, var(--olive));
+}

@@ -8,7 +8,7 @@
     @if ($email)
         <p>{{ $email }}</p>
         @if (session('saved'))<p role="status">{{ __('Registration saved') }}</p>@endif
-        <form method="post" action="{{ route('delegate.save') }}" x-data="{ badge: '' }" x-init="badge = $refs.badge.value" class="my-4 grid gap-4">
+        <form method="post" action="{{ route('delegate.save') }}" class="my-4 grid gap-4">
             @csrf
             @foreach (['given_name'=>'Given name','family_name'=>'Family name','badge_name'=>'Badge name','affiliation'=>'Affiliation','country'=>'Country code (ISO, 2 letters)','position'=>'Position','phone'=>'Phone (optional)','orcid'=>'ORCID (optional)'] as $key=>$label)
                 @if ($key === 'country')
@@ -19,12 +19,12 @@
                         @endforeach
                     </select></label>
                 @else
-                <label>{{ __($label) }}<input @if ($key === 'badge_name') x-ref="badge" @input="badge = $event.target.value" @endif class="block w-full rounded border p-2" name="{{ $key }}" value="{{ old($key, $profile?->$key) }}" @required(!in_array($key, ['phone','orcid'])) maxlength="{{ ['badge_name'=>30,'country'=>2,'phone'=>16][$key] ?? 255 }}"></label>
+                <label>{{ __($label) }}<input @if ($key === 'badge_name') data-badge-input @endif class="block w-full rounded border p-2" name="{{ $key }}" value="{{ old($key, $profile?->$key) }}" @required(!in_array($key, ['phone','orcid'])) maxlength="{{ ['badge_name'=>30,'country'=>2,'phone'=>16][$key] ?? 255 }}"></label>
                 @endif
             @endforeach
             <aside class="rounded-lg border p-4">
                 <p class="text-sm">{{ __('Badge preview') }}</p>
-                <strong x-text="badge"></strong><p>AAMAS 2027</p>
+                <strong data-badge-preview></strong><p>AAMAS 2027</p>
             </aside>
             <button class="rounded bg-primary p-2 text-white">{{ __('Submit registration') }}</button>
         </form>

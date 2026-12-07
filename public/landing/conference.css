@@ -1,0 +1,83 @@
+.event-menu { align-items:center; gap:1.25rem; font-size:.9rem }
+.event-menu a,.event-menu summary { display:block; padding:.45rem .25rem; cursor:pointer }
+.event-menu a:hover,.event-menu summary:hover { text-decoration:underline }
+.guide-links { max-width: var(--section-max-width); margin-inline:auto; position:absolute; inset:100% 0 auto; background:var(--surface); border-bottom:1px solid var(--sage); padding:2rem max(5vw,1rem); display:grid; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); gap:1rem; max-height:60vh; overflow:auto }
+.guide-links strong { color:var(--muted); font-family:var(--font-mono); font-size:.8rem }
+.conference-page { max-width: var(--section-max-width); margin:auto; min-height:78vh; padding:clamp(7rem,12vw,10rem) 1.5rem 5rem }
+.conference-page h1 { font-size:clamp(2.6rem,6vw,5rem); line-height:1.04; letter-spacing:-.055em; margin-bottom:2rem }
+.conference-page h2 { font-size:clamp(1.45rem,3vw,2.2rem); letter-spacing:-.035em; line-height:1.2; margin:2rem 0 1rem }
+.conference-page p,.conference-page li,.conference-page figcaption { color:var(--muted); max-width:75ch; margin:.9rem 0 }
+.conference-page a { text-decoration:underline; text-underline-offset:.22em }
+.conference-page :is(form,aside,section article) { display:grid; gap:1rem; background:var(--surface); border:1px solid var(--sage); border-radius:1rem; padding:clamp(1rem,3vw,2rem); margin:1.5rem 0 }
+.conference-page label { display:grid; gap:.4rem }
+.conference-page input,.conference-page select { width:100%; max-width:42rem; border:1px solid var(--olive); border-radius:.5rem; background:var(--surface); color:var(--ink); padding:.75rem }
+.conference-page button,.conference-page a.bg-primary { justify-self:start; display:inline-block; background:var(--sage); color:var(--ink); border:0; border-radius:.5rem; padding:.7rem 1.2rem; font-weight:600; text-decoration:none }
+.conference-page button:hover,.conference-page a.bg-primary:hover { background:var(--button-hover) }
+.conference-page section[id] { scroll-margin-top:6rem }
+.conference-page .overflow-x-auto { overflow-x:auto }
+.conference-page table { width:100%; border-collapse:collapse }
+.conference-page th,.conference-page td { padding:.9rem; text-align:left; border-bottom:1px solid var(--sage) }
+.conference-page thead,.conference-page aside { background:var(--lime) }
+.conference-page details { border-bottom:1px solid var(--sage); padding:.9rem 0 }
+.conference-page summary { cursor:pointer; font-weight:600 }
+.conference-page img { max-width:100%; height:auto; border-radius:1rem }
+.conference-page [role=alert] { color:var(--ink); border-left:3px solid var(--accent-red); padding-left:2rem }
+.conference-page [role=alert] li { color:inherit }
+.conference-page [role=status] { color:var(--muted) }
+:focus-visible { outline:2px solid var(--olive); outline-offset:3px }
+.conference-page dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1.5rem; padding:1.5rem; border:1px solid var(--sage); border-radius:1rem }
+.conference-page dt { font-weight:600 }
+.conference-page dd { margin:.35rem 0 0; color:var(--muted) }
+.conference-page iframe { width:100%; border:1px solid var(--sage); border-radius:1rem }
+
+/* The dotted field fades through the reading column. */
+body {
+  position: relative;
+  isolation: isolate;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(circle, var(--sage) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  opacity: .42;
+  mask-image: linear-gradient(105deg, black, transparent 39%, transparent 65%, black);
+}
+.event-hero {
+  isolation: isolate;
+  overflow: clip;
+}
+.event-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: clamp(26rem, 68vw, 76rem);
+  aspect-ratio: 1;
+  top: -36%;
+  right: -14%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: repeating-radial-gradient(ellipse at center, transparent 0 33px, color-mix(in srgb, var(--sage) 50%, transparent) 34px, transparent 35px 49px);
+  mask-image: linear-gradient(145deg, transparent 15%, black 54%, transparent 87%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .event-hero::before { animation: conference-orbit-arrive 3s ease-out both; }
+  @keyframes conference-orbit-arrive {
+    from { opacity: .15; transform: translate(1.5rem, -1rem) scale(.96); }
+    to { opacity: 1; transform: none; }
+  }
+}
+@media (max-width: 40rem) {
+  .event-hero::before { top: -9rem; right: -15rem; }
+}
+@media print {
+  body::after, .event-hero::before { display: none; }
+}
+.conference-page [hidden] { display:none }
+.conference-page input[type=checkbox] { width:1.25rem; height:1.25rem }
+.conference-page textarea { padding:.75rem; border:1px solid var(--olive); border-radius:.5rem; font:inherit; min-height:5rem }
+.conference-page nav { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:2rem }
+.conference-page [aria-current=step] { font-weight:700 }

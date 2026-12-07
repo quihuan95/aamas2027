@@ -1,0 +1,35 @@
+.event-waves { position:absolute; inset:0 0 auto; width:100%; height:100dvh; max-height:620px; pointer-events:none; display:block; }
+@media(min-width:640px){.event-waves{max-height:460px}}
+@media(min-width:768px){.event-waves{max-height:500px}}
+@media(min-width:1024px){.event-waves{max-height:760px}}
+@media(min-width:1280px){.event-waves{max-height:780px}}
+#hero-visual { overflow:hidden; container-type:size; }
+.badge-stage { position:absolute; inset:0; pointer-events:none; }
+.badge-pendant { position:absolute; left:50%; top:35.82%; width:26cqh; height:41cqh; margin-left:-13cqh; transform-origin:50% 1%; cursor:grab; pointer-events:auto; touch-action:none; }
+.badge-pendant:active {cursor:grabbing}
+.badge-pendant canvas { width:100%; height:100%; display:block; }
+.badge-strap { position:absolute; left:50%; bottom:64%; width:2.3cqh; height:48%; margin-left:-1.15cqh; transform-origin:50% 100%; background:#070707; overflow:hidden; }
+.badge-strap:after {content:"";position:absolute;top:50%;left:50%;width:48cqh;height:2.3cqh;transform:translate(-50%,-50%) rotate(90deg);background:url("./assets/visual-strap.png") repeat-x center / auto 100%}
+.badge-editor { position:relative; z-index:2; width:min(100%,496px); box-sizing:border-box; padding:0 24px 32px; margin:0 auto; color:#fafafa; font:inherit; }
+@media(min-width:1024px){.badge-editor{position:absolute;right:24px;bottom:32px;width:auto;margin:0;padding:0 0 32px}}
+.badge-head,.badge-row,.badge-share,.badge-swatches {display:flex;align-items:center}
+.badge-head {justify-content:space-between;margin-bottom:16px}
+.badge-label,.badge-share>span {font-size:14px;font-weight:500;color:#a1a1a1;background:#000;padding:4px}
+.badge-swatches {gap:12px}
+.badge-swatches input {appearance:none;width:24px;height:24px;border-radius:50%;margin:0;cursor:pointer;border:2px solid #272727;background:#000}
+.badge-swatches input[value=light] {background:#fff}
+.badge-swatches input:checked {border-color:#fafafa;box-shadow:0 0 0 2px #ffffff4d;background:radial-gradient(circle,#fff 0 4px,#000 4.5px)}
+.badge-swatches input[value=light]:checked {background:radial-gradient(circle,#000 0 4px,#fff 4.5px)}
+.badge-row,.badge-share {gap:8px}
+.badge-name {position:relative;flex:1;min-width:0}
+.badge-name input {height:40px;width:100%;box-sizing:border-box;background:#000;border:1px solid #272727;border-radius:6px;padding:8px 64px 8px 12px;color:#fafafa;font:14px monospace}
+.badge-name output {position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#a1a1a1;font:12px monospace}
+.badge-row button,.badge-share button {cursor:pointer;border-radius:6px;font-family:inherit;font-size:14px;font-weight:500;display:grid;place-items:center;flex:none}
+.badge-apply {background:#fafafa;color:#090909;border:0;padding:0 16px;height:36px}
+.badge-apply:disabled {opacity:.5;cursor:default}
+.badge-icon {background:#121212;border:1px solid #333;color:#fff;width:36px;height:36px}
+.badge-icon:hover {background:#262626}
+.badge-icon svg {width:16px;height:16px}
+.badge-share {margin-top:16px}
+.badge-alert {color:#ef4444;font-size:12px;margin:6px 0 0}
+.badge-editor [hidden] {display:none}

@@ -21,6 +21,7 @@ class DelegateAccessTest extends TestCase
     {
         (require database_path('migrations/2026_12_01_000001_create_delegate_profiles.php'))->up();
         (require database_path('migrations/2026_12_01_000002_add_orcid_to_delegate_profiles.php'))->up();
+        (require database_path('migrations/2026_12_04_000003_create_onepay_charges.php'))->up();
         $code = null;
         Event::listen(MessageSent::class, function ($event) use (&$code) {
             if (str_contains($event->message->getSubject(), 'Delegate registration')) {
@@ -43,6 +44,7 @@ class DelegateAccessTest extends TestCase
             'given_name' => 'An', 'family_name' => 'Le', 'badge_name' => 'An Le',
             'orcid' => '0000-0002-1825-0097', 'country' => 'VN', 'affiliation' => 'Example University', 'position' => 'Student',
         ])->assertSessionHas('saved');
+        $this->get(route('delegate.account'))->assertOk()->assertSee('Delegate registration received.')->assertSee('landing/conference.css');
         $this->post(route('delegate.logout'))->assertSessionMissing('delegate_email');
         $this->post(route('delegate.send'), compact('email'));
         $this->post(route('delegate.verify'), compact('code'));

@@ -20,7 +20,8 @@ class DelegateAccessController extends Controller
 
         $profile = DB::table('delegate_profiles')->where('email', $email)->first();
 
-        return view('registration.account', compact('email', 'profile'));
+        $charges = DB::table('delegate_charges')->where('email',$email)->orderByDesc('id')->get();
+        return view('registration.account', compact('email', 'profile','charges'));
     }
 
     public function show(Request $request)
@@ -91,7 +92,7 @@ class DelegateAccessController extends Controller
             return back()->with('saved', true)->withErrors(['mail' => 'Confirmation email could not be sent / Chưa gửi được email xác nhận.']);
         }
 
-        return back()->with('saved', true);
+        return redirect()->route('draft.edit', ['step'=>3,'lang'=>$request->query('lang') === 'vi' ? 'vi' : 'en'])->with('saved', true);
     }
 
     public function logout(Request $request)

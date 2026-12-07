@@ -5,9 +5,6 @@ use App\Http\Controllers\DelegateAccessController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ConferencePageController::class, 'home'])->name('home');
-Route::get('/media/home-banner/{slide}.jpg', function (string $slide) {
-    return response()->file(storage_path("app/public/slider_home/{$slide}.jpg"), ['Content-Type' => 'image/jpeg']);
-})->where('slide', '[1-9]')->name('home.banner');
 Route::get('/registration', [ConferencePageController::class, 'fees']);
 Route::get('/registration/fees', [ConferencePageController::class, 'fees'])->name('registration.fees');
 
@@ -24,4 +21,13 @@ Route::prefix('registration/profile')->name('delegate.')->controller(DelegateAcc
     Route::post('/verify', 'verify')->middleware('throttle:5,10,delegate-verify')->name('verify');
     Route::post('/', 'save')->name('save');
     Route::post('/logout', 'logout')->name('logout');
+});
+Route::controller(\App\Http\Controllers\DelegateDraftController::class)->group(function () {
+    Route::get('/registration/steps/{step}', 'edit')->where('step','[3-8]')->name('draft.edit');
+    Route::post('/registration/steps/{step}', 'save')->where('step','[3-8]')->name('draft.save');
+});
+Route::controller(\App\Http\Controllers\OnepayController::class)->group(function () {
+    Route::post('/my-registration/pay/{charge}', 'start')->whereNumber('charge')->name('onepay.start');
+    Route::get('/payment/onepay/return', 'receive')->name('onepay.return');
+    Route::get('/payment/onepay/ipn', 'receive')->name('onepay.ipn');
 });

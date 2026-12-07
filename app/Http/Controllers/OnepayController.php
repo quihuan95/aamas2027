@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class OnepayController extends Controller
+{
+    private function signature(array $params): string
+    {
+        $key = (string) config('onepay.secret');
+        abort_unless($key !== '' && strlen($key) % 2 === 0 && ctype_xdigit($key), 503);
+        unset($params['vpc_SecureHash'], $params['vpc_SecureHashType']);
+        ksort($params);
+        $fields = [];
+        foreach ($params as $name => $value) {
+            if (!Str::startsWith($name, ['vpc_', 'user_'])) continue;
+            abort_unless(is_string($value), 400);
+            if ($value !== '') $fields[] = "$name=$value";
+        }
+        return strtoupper(hash_hmac('sha256', implode('&', $fields), hex2bin($key)));
+    }
+
+    public function start(Request $request, int $charge)
+    {
+        $email = $request->session()->get('delegate_email');
+        abort_unless($email, 403);
+        abort_unless(config('onepay.merchant') && config('onepay.access_code'), 503);
+        return DB::transaction(function () use ($request, $charge, $email) {
+            $bill = DB::table('delegate_charges')->where(['id'=>$charge,'email'=>$email])->lockForUpdate()->first();
+            abort_unless($bill, 404);
+            abort_if($bill->paid_at, 409);
+            $pending = DB::table('onepay_attempts')->where(['charge_id'=>$charge,'status'=>'pending'])->first();
+            $ref = $pending?->reference ?? (string) Str::ulid();
+            if (!$pending) DB::table('onepay_attempts')->insert([
+                'charge_id'=>$charge,'reference'=>$ref,'created_at'=>now(),'updated_at'=>now(),
+            ]);
+            $params = [
+                'vpc_Version'=>'2','vpc_Command'=>'pay','vpc_AccessCode'=>config('onepay.access_code'),
+                'vpc_Merchant'=>config('onepay.merchant'),'vpc_Locale'=>$request->query('lang')==='vi'?'vn':'en',
+                'vpc_ReturnURL'=>route('onepay.return'),'vpc_CallbackURL'=>route('onepay.ipn'),
+                'vpc_MerchTxnRef'=>$ref,'vpc_OrderInfo'=>$bill->invoice_ref,
+                'vpc_Amount'=>(string) ($bill->amount_vnd * 100),'vpc_TicketNo'=>$request->ip(),
+            ];
+            $params['vpc_SecureHash'] = $this->signature($params);
+            return redirect()->away(config('onepay.endpoint').'?'.http_build_query($params));
+        }, 3);
+    }
+
+    public function receive(Request $request)
+    {
+        $params = $request->query();
+        abort_unless(is_string($params['vpc_SecureHash'] ?? null) &&
+            hash_equals($this->signature($params), strtoupper($params['vpc_SecureHash'])), 400);
+        abort_unless(filled(config('onepay.merchant')) && ($params['vpc_Merchant'] ?? null) === config('onepay.merchant'), 400);
+        DB::transaction(function () use ($params) {
+            $ref = $params['vpc_MerchTxnRef'] ?? '';
+            $chargeId = DB::table('onepay_attempts')->where('reference',$ref)->value('charge_id');
+            abort_unless($chargeId, 404);
+            $bill = DB::table('delegate_charges')->where('id',$chargeId)->lockForUpdate()->first();
+            $attempt = DB::table('onepay_attempts')->where('reference',$ref)->first();
+            abort_unless(($params['vpc_Amount'] ?? null) === (string) ($bill->amount_vnd * 100)
+                && ($params['vpc_OrderInfo'] ?? null) === $bill->invoice_ref, 400);
+            $code = $params['vpc_TxnResponseCode'] ?? '';
+            abort_if($code === '', 400);
+            if ($attempt->status === 'paid') return;
+            if ($code === '0') {
+                $number = $params['vpc_TransactionNo'] ?? '';
+                abort_if($number === '', 400);
+                DB::table('delegate_charges')->where('id',$chargeId)->whereNull('paid_at')->update(['paid_at'=>now(),'updated_at'=>now()]);
+                DB::table('onepay_attempts')->where('reference',$ref)->update(['status'=>'paid','transaction_no'=>$number,'updated_at'=>now()]);
+            } else {
+                DB::table('onepay_attempts')->where('reference',$ref)->update(['status'=>'failed','updated_at'=>now()]);
+            }
+        }, 3);
+        return $request->routeIs('onepay.ipn')
+            ? response('responsecode=1&desc=confirm-success',200,['Content-Type'=>'text/plain'])
+            : redirect()->route('delegate.account');
+    }
+}
