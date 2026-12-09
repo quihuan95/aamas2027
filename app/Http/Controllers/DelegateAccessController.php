@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 
 class DelegateAccessController extends Controller
 {
@@ -20,8 +21,11 @@ class DelegateAccessController extends Controller
 
         $profile = DB::table('delegate_profiles')->where('email', $email)->first();
 
-        $charges = DB::table('delegate_charges')->where('email',$email)->orderByDesc('id')->get();
-        return view('registration.account', compact('email', 'profile','charges'));
+        $charges = Schema::hasTable('delegate_charges')
+            ? DB::table('delegate_charges')->where('email', $email)->orderByDesc('id')->get()
+            : null;
+
+        return view('registration.account', compact('email', 'profile', 'charges'));
     }
 
     public function show(Request $request)
