@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 
 class DelegateDraftController extends Controller
@@ -124,6 +125,7 @@ class DelegateDraftController extends Controller
             'email'=>$email,'step'=>$step,'payload'=>Crypt::encryptString(json_encode($data, JSON_THROW_ON_ERROR)),
             'created_at'=>$now,'updated_at'=>$now,
         ]], ['email','step'], ['payload','updated_at']);
+        Log::channel('registration')->info('draft.step_saved', ['email'=>$email, 'step'=>$step]);
         $lang = $request->query('lang') === 'vi' ? 'vi' : 'en';
         return $step === 8 ? redirect()->route('delegate.submitted', compact('lang'))
             : redirect()->route('draft.edit', ['step'=>$step+1,'lang'=>$lang]);

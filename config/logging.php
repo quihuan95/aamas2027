@@ -52,6 +52,22 @@ return [
 
     'channels' => [
 
+        'mail' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/mail.log'),
+            'days' => env('LOG_DAILY_DAYS', 14),
+            'locking' => true,
+            'permission' => 0600,
+        ],
+
+        'registration' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/registration.log'),
+            'days' => env('LOG_DAILY_DAYS', 14),
+            'locking' => true,
+            'permission' => 0600,
+        ],
+
         'stack' => [
             'driver' => 'stack',
             'channels' => explode(',', env('LOG_STACK', 'single')),

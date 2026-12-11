@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
@@ -118,13 +119,14 @@ class DelegateAccessController extends Controller
         do {
             $code = (string) random_int(100000, 999999);
         } while ($resend && Hash::check($code, $previous['hash']));
-        Mail::raw("AAMAS 2027\nYour sign-in code / Mã đăng nhập: {$code}\nValid for 10 minutes / Có hiệu lực trong 10 phút.", function ($message) use ($email) {
-            $message->to($email)->subject('AAMAS 2027 · Sign-in / Đăng nhập');
+        Mail::send(['mail.delegate', 'mail.delegate-text'], compact('code'), function ($message) use ($email) {
+            $message->to($email)->subject('AAMAS 2027 · Your verification code');
         });
         $request->session()->put('delegate_challenge', [
             'email' => $email, 'hash' => Hash::make($code), 'resend_at' => now()->addSeconds(30)->timestamp, 'expires' => now()->addMinutes(10)->timestamp,
         ]);
 
+        Log::channel('registration')->info($resend ? 'otp.resent' : 'otp.requested', ['email'=>$email]);
         return $resend ? back()->with('code_resent', true) : back();
     }
 
@@ -133,11 +135,13 @@ class DelegateAccessController extends Controller
         $code = $request->validate(['code' => 'required|digits:6'])['code'];
         $challenge = $request->session()->get('delegate_challenge');
         if (! $challenge || $challenge['expires'] <= now()->timestamp || ! Hash::check($code, $challenge['hash'])) {
+            Log::channel('registration')->notice('otp.verification_failed', ['email'=>$challenge['email'] ?? null]);
             return back()->withErrors(['code' => 'Invalid or expired code / Mã sai hoặc hết hạn.']);
         }
         $request->session()->forget('delegate_challenge');
         $request->session()->regenerate();
         $request->session()->put('delegate_email', $challenge['email']);
+        Log::channel('registration')->info('otp.verified', ['email'=>$challenge['email']]);
         if ($request->input('next') === 'account') {
             return redirect()->route('delegate.account', ['lang' => $request->input('lang') === 'vi' ? 'vi' : 'en']);
         }
@@ -175,8 +179,10 @@ class DelegateAccessController extends Controller
             $data + ['email' => $email, 'created_at' => now(), 'updated_at' => now()],
         ], ['email'], [...array_keys($data), 'updated_at']);
 
+        Log::channel('registration')->info('profile.saved', ['email'=>$email]);
+
         try {
-            Mail::raw("We have received your AAMAS 2027 delegate profile.\nBan tổ chức AAMAS 2027 đã nhận hồ sơ đăng ký đại biểu của bạn.", function ($message) use ($email) {
+            Mail::send(['mail.delegate', 'mail.delegate-text'], [], function ($message) use ($email) {
                 $message->to($email)->subject('AAMAS 2027 · Delegate registration / Đăng ký đại biểu');
             });
         } catch (\Exception $exception) {
