@@ -33,7 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName('AAMAS 2027 · HBG/BTC')
             ->maxContentWidth(Width::SevenExtraLarge)
             ->colors([
-                'primary' => Color::hex('#A2CB8B'),
+                'primary' => Color::hex('#087c74'),
             ])
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->homeUrl(fn () => \App\Filament\Pages\Overview::getUrl())

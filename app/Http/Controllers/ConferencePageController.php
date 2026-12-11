@@ -10,7 +10,7 @@ class ConferencePageController extends Controller
 {
     public function home(Request $request): View
     {
-        return $this->page($request, 'home');
+        return $this->page($request, 'registration.start');
     }
 
     public function fees(Request $request): View

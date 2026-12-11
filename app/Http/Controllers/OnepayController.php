@@ -55,7 +55,7 @@ class OnepayController extends Controller
         abort_unless(is_string($params['vpc_SecureHash'] ?? null) &&
             hash_equals($this->signature($params), strtoupper($params['vpc_SecureHash'])), 400);
         abort_unless(filled(config('onepay.merchant')) && ($params['vpc_Merchant'] ?? null) === config('onepay.merchant'), 400);
-        DB::transaction(function () use ($params) {
+        $bill = DB::transaction(function () use ($params) {
             $ref = $params['vpc_MerchTxnRef'] ?? '';
             $chargeId = DB::table('onepay_attempts')->where('reference',$ref)->value('charge_id');
             abort_unless($chargeId, 404);
@@ -65,7 +65,7 @@ class OnepayController extends Controller
                 && ($params['vpc_OrderInfo'] ?? null) === $bill->invoice_ref, 400);
             $code = $params['vpc_TxnResponseCode'] ?? '';
             abort_if($code === '', 400);
-            if ($attempt->status === 'paid') return;
+            if ($attempt->status === 'paid') return $bill;
             if ($code === '0') {
                 $number = $params['vpc_TransactionNo'] ?? '';
                 abort_if($number === '', 400);
@@ -74,7 +74,12 @@ class OnepayController extends Controller
             } else {
                 DB::table('onepay_attempts')->where('reference',$ref)->update(['status'=>'failed','updated_at'=>now()]);
             }
+            return $bill;
         }, 3);
+        if ($request->routeIs('onepay.return') && $params['vpc_TxnResponseCode'] === '0'
+            && $request->session()->get('delegate_email') === $bill->email) {
+            return redirect()->route('delegate.confirmation', ['charge'=>$bill->id,'lang'=>($params['vpc_Locale'] ?? '') === 'vn' ? 'vi' : 'en']);
+        }
         return $request->routeIs('onepay.ipn')
             ? response('responsecode=1&desc=confirm-success',200,['Content-Type'=>'text/plain'])
             : redirect()->route('delegate.account');

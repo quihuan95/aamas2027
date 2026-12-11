@@ -48,20 +48,19 @@ if (badge) {
     badge.addEventListener('input', updateBadge);
     updateBadge();
 }
-for (const [toggle, fields] of Object.entries({
-    hotel: ['room', 'arrival', 'departure', 'room_notes'],
-    visa: ['passport_name','birth','gender','nationality','passport','expiry','entry','exit','port'],
-})) {
-    const control = document.querySelector('input[name="' + toggle + '"]');
-    if (!control) continue;
-    function updateFields() {
-        for (const field of fields) {
-            const label = document.querySelector('[data-field="' + field + '"]');
-            label.hidden = !control.checked;
-        }
-    }
-    control.addEventListener('change', updateFields);
-    updateFields();
+const logistics = document.querySelector('.delegate-logistics');
+if (logistics) {
+    const sync = () => {
+        const visa = logistics.querySelector('[name="visa"]').checked;
+        const passport = logistics.querySelector('.passport-fields');
+        passport.hidden = !visa;
+        passport.disabled = !visa;
+        const allergy = logistics.querySelector('[name="allergies"]');
+        allergy.disabled = logistics.querySelector('[name="diet"]').value !== 'Allergy';
+        allergy.closest('label').hidden = allergy.disabled;
+    };
+    logistics.addEventListener('change', sync);
+    sync();
 }
 const category = document.querySelector('select[name="category"]');
 if (category) {
@@ -69,4 +68,85 @@ if (category) {
     const showProof = () => { proof.hidden = category.value !== 'Student/Retired'; };
     category.addEventListener('change', showProof);
     showProof();
+}
+
+const wizard = document.querySelector('.delegate .columns form');
+if (wizard) {
+    const refresh = () => {
+        for (const [name, label] of [['category','Delegate category'],['package','Package']]) {
+            const choice = wizard.querySelector('input[name="'+name+'"]:checked');
+            const output = document.querySelector('[data-summary="'+label+'"]');
+            if (choice && output) output.textContent = choice.value;
+        }
+        const proof = wizard.querySelector('[data-field="proof"]');
+        if (proof) proof.hidden = wizard.querySelector('[name="category"]:checked')?.value !== 'Student/Retired';
+        if (wizard.elements.service_cards) {
+            wizard.querySelectorAll('.addon').forEach(card => {
+                const enabled = card.querySelector('.addon-action input').checked;
+                card.querySelectorAll('.addon-fields input,.addon-fields select,.addon-fields textarea').forEach(field => {
+                    field.disabled = !enabled;
+                });
+            });
+            const vi = document.documentElement.lang === 'vi';
+            const services = [wizard.elements.hotel.checked && (vi ? 'Khách sạn' : 'Hotel'), wizard.elements.transfer.checked && (vi ? 'Đưa đón sân bay' : 'Airport transfer'),
+                wizard.elements.dinner_enabled.checked && Number(wizard.elements.guest_dinners.value) > 0 && (vi ? 'Vé tiệc × ' : 'Dinner × ')+wizard.elements.guest_dinners.value];
+            document.querySelector('[data-summary="Additional services"]').textContent = services.filter(Boolean).join(', ') || '—';
+        }
+    };
+    wizard.addEventListener('input', refresh);
+    refresh();
+}
+
+const resend = document.querySelector('[data-resend-wait]');
+if (resend && Number(resend.dataset.resendWait) > 0) {
+    const availableAt = Date.now() + Number(resend.dataset.resendWait) * 1000;
+    const countdown = resend.querySelector('[data-countdown]');
+    function tick() {
+        const seconds = Math.max(0, Math.ceil((availableAt - Date.now()) / 1000));
+        countdown.textContent = seconds ? ' (' + seconds + 's)' : '';
+        resend.disabled = seconds > 0;
+        if (seconds) window.setTimeout(tick, 250);
+    }
+    tick();
+}
+
+const directory = document.querySelector('.site-directory');
+if (directory) {
+    const trigger = directory.querySelector('summary');
+    const groups = directory.querySelectorAll('.directory-group');
+    groups.forEach(group => {
+        group.querySelector('summary').addEventListener('click', event => {
+            if (group.open && window.matchMedia('(min-width:761px)').matches) {
+                event.preventDefault();
+                return;
+            }
+            groups.forEach(other => { if (other !== group) other.open = false; });
+        });
+    });
+    document.addEventListener('click', event => {
+        if (!directory.contains(event.target)) directory.open = false;
+    });
+    directory.addEventListener('focusout', event => {
+        if (event.relatedTarget && !directory.contains(event.relatedTarget)) directory.open = false;
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && directory.open) {
+            directory.open = false;
+            trigger.focus();
+        }
+    });
+}
+
+const paperSearch = document.querySelector('[data-paper-search]');
+if (paperSearch) {
+    const rows = document.querySelectorAll('.paper-row');
+    paperSearch.addEventListener('input', () => {
+        const id = paperSearch.value.trim().toLowerCase();
+        let matches = 0;
+        rows.forEach(row => {
+            row.hidden = !row.querySelector('.paper-id').textContent.toLowerCase().includes(id);
+            if (!row.hidden) matches++;
+        });
+        document.querySelector('[data-paper-empty]').hidden = matches > 0;
+    });
 }

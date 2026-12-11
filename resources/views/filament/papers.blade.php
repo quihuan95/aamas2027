@@ -3,6 +3,7 @@
 <form wire:submit="import">
 <label>Danh sách CSV UTF-8 <input type="file" accept=".csv" wire:model="file" required></label>
 <p>paper_id,title,track,paper_type,author_emails</p>
+<p>Có thể thêm cột cuối registered_by_email để ghi nhận tác giả đã đăng ký bài. Khi có cột này, ô trống sẽ bỏ trạng thái đã đăng ký.</p>
 <p>Dùng main hoặc workshop cho track. Ngăn cách email đồng tác giả bằng dấu chấm phẩy.</p>
 @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
 <x-filament::button type="submit" wire:loading.attr="disabled">Nhập danh sách</x-filament::button>

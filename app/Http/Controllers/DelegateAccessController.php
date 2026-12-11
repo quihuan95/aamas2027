@@ -28,27 +28,104 @@ class DelegateAccessController extends Controller
         return view('registration.account', compact('email', 'profile', 'charges'));
     }
 
+    private function paidCharge(Request $request, int $id): object
+    {
+        $email = $request->session()->get('delegate_email');
+        abort_unless($email, 403);
+        return DB::table('delegate_charges')->where('id', $id)->where('email', $email)
+            ->whereNotNull('paid_at')->firstOrFail();
+    }
+
+    private function registrationId(string $email): ?string
+    {
+        $id = DB::table('delegate_profiles')->where('email', $email)->value('id');
+        return $id ? sprintf('AAMAS27-%06d', $id) : null;
+    }
+
+    public function submitted(Request $request)
+    {
+        $email = $request->session()->get('delegate_email');
+        abort_unless($email, 403);
+        abort_unless(DB::table('delegate_draft_steps')->where(['email'=>$email, 'step'=>8])->exists(), 404);
+        app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
+        $charge = Schema::hasTable('delegate_charges')
+            ? DB::table('delegate_charges')->where('email', $email)->latest('id')->first()
+            : null;
+        if ($charge?->paid_at) {
+            return redirect()->route('delegate.confirmation', ['charge'=>$charge->id,'lang'=>app()->getLocale()]);
+        }
+        return response()->view('registration.confirmation', ['charge'=>null,'registrationId'=>$this->registrationId($email)])
+            ->header('Cache-Control','private, no-store');
+    }
+
+    public function document(Request $request, int $charge, string $kind)
+    {
+        $paid = $this->paidCharge($request, $charge);
+        if ($kind === 'qr') {
+            $renderer = new \BaconQrCode\Renderer\ImageRenderer(new \BaconQrCode\Renderer\RendererStyle\RendererStyle(320),
+                new \BaconQrCode\Renderer\Image\SvgImageBackEnd());
+            $contents = (new \BaconQrCode\Writer($renderer))->writeString($this->registrationId($paid->email) ?? $paid->invoice_ref);
+            $type = 'image/svg+xml';
+            $filename = 'AAMAS-2027-QR.svg';
+        } else {
+            $contents = implode("\r\n", ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AAMAS//Conference//EN',
+                'BEGIN:VEVENT','UID:aamas2027-conference@aamas2027.org','DTSTAMP:'.gmdate('Ymd\THis\Z'),
+                'DTSTART;VALUE=DATE:20270503','DTEND;VALUE=DATE:20270508','SUMMARY:AAMAS 2027',
+                'LOCATION:JW Marriott Hotel Hanoi','END:VEVENT','END:VCALENDAR','']);
+            $type = 'text/calendar; charset=UTF-8';
+            $filename = 'AAMAS-2027.ics';
+        }
+        return response($contents)->withHeaders(['Content-Type'=>$type,'Content-Disposition'=>'attachment; filename="'.$filename.'"','Cache-Control'=>'private, no-store']);
+    }
+
+    public function confirmation(Request $request, int $charge)
+    {
+        app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
+        $paid = $this->paidCharge($request,$charge);
+        return response()->view('registration.confirmation', ['charge'=>$paid,'registrationId'=>$this->registrationId($paid->email)])
+            ->header('Cache-Control','private, no-store');
+    }
+
+    public function receipt(Request $request, int $charge)
+    {
+        $paid = $this->paidCharge($request,$charge);
+        $text = implode("\n", ['AAMAS 2027 — Payment receipt', $paid->invoice_ref, $paid->email,
+            number_format($paid->amount_vnd).' VND', 'Paid: '.$paid->paid_at]);
+        return response($text)->withHeaders(['Content-Type'=>'text/plain; charset=UTF-8',
+            'Content-Disposition'=>'attachment; filename="AAMAS-receipt-'.$charge.'.txt"', 'Cache-Control'=>'private, no-store']);
+    }
+
     public function show(Request $request)
     {
         app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
         $email = $request->session()->get('delegate_email');
         $profile = $email ? DB::table('delegate_profiles')->where('email', $email)->first() : null;
 
-        return view('registration.profile', compact('email', 'profile'));
+        return view(app()->getLocale() === 'en' ? 'registration.profile-en' : 'registration.profile', compact('email', 'profile'));
     }
 
     public function send(Request $request)
     {
-        $email = strtolower($request->validate(['email' => 'required|email|max:254'])['email']);
-        $code = (string) random_int(100000, 999999);
+        $previous = $request->session()->get('delegate_challenge');
+        $resend = $request->boolean('resend');
+        if ($resend && !$previous) {
+            return back()->withErrors(['email' => 'Enter your email address to request a code.']);
+        }
+        $email = $resend ? $previous['email'] : strtolower($request->validate(['email' => 'required|email|max:254'])['email']);
+        if (($previous['email'] ?? null) === $email && ($previous['resend_at'] ?? 0) > now()->timestamp) {
+            return back();
+        }
+        do {
+            $code = (string) random_int(100000, 999999);
+        } while ($resend && Hash::check($code, $previous['hash']));
         Mail::raw("AAMAS 2027\nYour sign-in code / Mã đăng nhập: {$code}\nValid for 10 minutes / Có hiệu lực trong 10 phút.", function ($message) use ($email) {
             $message->to($email)->subject('AAMAS 2027 · Sign-in / Đăng nhập');
         });
         $request->session()->put('delegate_challenge', [
-            'email' => $email, 'hash' => Hash::make($code), 'expires' => now()->addMinutes(10)->timestamp,
+            'email' => $email, 'hash' => Hash::make($code), 'resend_at' => now()->addSeconds(30)->timestamp, 'expires' => now()->addMinutes(10)->timestamp,
         ]);
 
-        return back();
+        return $resend ? back()->with('code_resent', true) : back();
     }
 
     public function verify(Request $request)
@@ -72,6 +149,16 @@ class DelegateAccessController extends Controller
     {
         $email = $request->session()->get('delegate_email');
         abort_unless($email, 403);
+        $phone = $request->input('phone');
+        if (is_string($phone) && $phone !== '') {
+            $digits = preg_replace('/[ ()-]/', '', $phone);
+            if ($request->input('country') === 'VN' && preg_match('/^0[1-9][0-9]{8,9}$/D', $digits)) {
+                $digits = '+84'.substr($digits, 1);
+            }
+            if ($digits !== '') {
+                $request->merge(['phone' => $digits]);
+            }
+        }
         $data = $request->validate([
             'given_name' => 'required|string|max:255',
             'family_name' => 'required|string|max:255',
@@ -80,8 +167,10 @@ class DelegateAccessController extends Controller
             'country' => ['required', \Illuminate\Validation\Rule::in(config('aamas.countries'))],
             'position' => 'required|string|max:255',
             'orcid' => ['nullable', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/'],
-            'phone' => ['nullable','regex:/^\+[1-9][0-9]{1,14}$/'],
-        ]);
+            'phone' => ['nullable','string','regex:/^\+[1-9][0-9]{1,14}$/D'],
+        ], ['phone.regex' => $request->query('lang') === 'vi'
+            ? 'Nhập số có mã quốc gia (ví dụ +84 912 345 678). Nếu chọn Việt Nam, bạn cũng có thể nhập 0912 345 678.'
+            : 'Include the country code (e.g. +84 912 345 678). For Vietnam, you can also enter 0912 345 678.']);
         DB::table('delegate_profiles')->upsert([
             $data + ['email' => $email, 'created_at' => now(), 'updated_at' => now()],
         ], ['email'], [...array_keys($data), 'updated_at']);

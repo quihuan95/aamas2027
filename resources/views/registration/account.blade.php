@@ -1,18 +1,36 @@
-@extends('layouts.app')
+@extends('layouts.delegate')
 @section('content')
 @php($vi = app()->getLocale() === 'vi')
-<section class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+<section class="wrap mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
     <h1 class="mb-6 text-4xl font-bold">{{ $vi ? 'Đăng ký của tôi' : 'My Registration' }}</h1>
     <p>{{ $email }}</p>
     <p class="my-4">{{ $profile ? ($vi ? 'Đã nhận đăng ký đại biểu.' : 'Delegate registration received.') : ($vi ? 'Hồ sơ chưa hoàn tất.' : 'Profile incomplete.') }}</p>
     <a class="font-semibold text-primary underline" href="{{ route('delegate.show', ['lang'=>app()->getLocale()]) }}">{{ $vi ? 'Chỉnh sửa hồ sơ' : 'Edit profile' }}</a>
-    <h2 class="mt-8 text-2xl font-bold">{{ $vi ? 'Đơn đăng ký và chứng từ' : 'Orders and documents' }}</h2>
+    <p>{{ __('Manage your registration, access documents and review the status of your selected papers and services.') }}</p>
+    <div class="account-grid">
+    @foreach([
+        ['Registration details',route('delegate.show',['lang'=>app()->getLocale()]),'View or update your delegate profile.'],
+        ['Paper coverage',route('draft.edit',[4,'lang'=>app()->getLocale()]),'Review papers linked to your registration.'],
+        ['Visa invitation',route('draft.edit',[7,'lang'=>app()->getLocale()]),'Review your invitation request.'],
+        ['Invoices & receipts','#orders','Review charges and payment status.'],
+        ['Hotel & services',route('draft.edit',[6,'lang'=>app()->getLocale()]),'Review accommodation and optional services.'],
+        ['Attendance & certificate',route('conference.guide',['on-site','certificate','lang'=>app()->getLocale()]),'Check certificate availability.']
+    ] as [$label,$url,$description])
+    <article class="card"><a href="{{ $url }}">{{ __($label) }}</a><p>{{ __($description) }}</p></article>
+    @endforeach</div>
+    <h2 id="orders" class="mt-8 text-2xl font-bold">{{ $vi ? 'Đơn đăng ký và chứng từ' : 'Orders and documents' }}</h2>
     @if ($charges === null)
     <p>{{ $vi ? 'Thông tin khoản thu hiện chưa khả dụng.' : 'Charge information is currently unavailable.' }}</p>
     @else
     @forelse($charges as $charge)
     <article><h3>{{ $charge->invoice_ref }}</h3><p>{{ number_format($charge->amount_vnd) }} VND</p>
     @if($charge->paid_at)<p>{{ $vi ? 'Đã thanh toán' : 'Paid' }}</p>
+    <div class="registration-documents">
+        <a href="{{ route('delegate.confirmation',['charge'=>$charge->id,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Xem xác nhận đăng ký' : 'View registration confirmation' }}</a>
+        <a href="{{ route('delegate.receipt',$charge->id) }}">{{ $vi ? 'Tải biên nhận' : 'Download receipt' }}</a>
+        <a href="{{ route('delegate.document',[$charge->id,'qr']) }}">{{ $vi ? 'Tải mã QR' : 'Download QR code' }}</a>
+        <a href="{{ route('delegate.document',[$charge->id,'calendar']) }}">{{ $vi ? 'Tải lịch hội nghị' : 'Download calendar file' }}</a>
+    </div>
     @elseif(config('onepay.merchant') && config('onepay.access_code') && config('onepay.secret'))
     <form method="post" action="{{ route('onepay.start',['charge'=>$charge->id,'lang'=>app()->getLocale()]) }}">@csrf<button>{{ $vi ? 'Thanh toán bằng OnePay' : 'Pay with OnePay' }}</button></form>
     @else<p>{{ $vi ? 'Đang chờ mở cổng OnePay.' : 'OnePay checkout is awaiting activation.' }}</p>@endif</article>

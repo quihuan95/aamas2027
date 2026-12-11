@@ -1,8 +1,8 @@
-@extends('layouts.app')
+@extends('layouts.delegate')
 @section('title', __('Delegate registration').' · AAMAS 2027')
 @section('content')
-  <section class="bg-white py-12">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+  <section class="wrap fee-page">
+    <div class="card">
       <h1 class="text-4xl font-bold text-gray-900 mb-6">{{ __('Delegate registration') }}</h1>
 
 <p class="mb-8 text-gray-600">{{ __('Delegate registration is open. Verify your email and submit your profile to register.') }}</p><p class="mb-8"><a class="rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.show', ['lang' => app()->getLocale()]) }}">{{ __('Prepare my profile') }}</a></p>

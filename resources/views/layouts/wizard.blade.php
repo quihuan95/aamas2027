@@ -1,0 +1,9 @@
+@extends('layouts.delegate')
+@section('content')
+<div class="wrap"><h1>@yield('heading')</h1><p class="intro">@yield('intro')</p>
+<ol class="steps">@foreach(['Account','Personal','Category','Papers','Package','Services','Logistics','Payment'] as $name)<li @class(['current'=>$loop->iteration===$stage,'done'=>$loop->iteration<$stage]) @if($loop->iteration===$stage) aria-current="step" @endif>
+@if($loop->iteration >= 3 && isset($saved))<a href="{{ route('draft.edit',[$loop->iteration,'lang'=>app()->getLocale()]) }}">{{ sprintf('%02d',$loop->iteration) }} &nbsp;{{ __($name) }}</a>@else{{ sprintf('%02d',$loop->iteration) }} &nbsp;{{ __($name) }}@endif</li>@endforeach</ol>
+<div class="columns"><section class="card">@yield('form')</section><aside class="card summary"><small>{{ __('Order summary') }}</small><h2>{{ __('Your registration') }}</h2>
+@php($services = isset($saved) ? $saved->get(6,[]) : [])
+<dl>@foreach(['Delegate category'=>isset($saved)?($saved->get(3,[])['category']??null):null,'Package'=>isset($saved)?($saved->get(5,[])['package']??null):null,'Additional services'=>implode(', ',array_filter([!empty($services['hotel'])?'Hotel':null,!empty($services['transfer'])?'Airport transfer':null,!empty($services['guest_dinners'])?'Dinner × '.$services['guest_dinners']:null])) ?: '—'] as $label=>$value)<div><dt>{{ __($label) }}</dt><dd data-summary="{{ $label }}">{{ __($value ?: 'Not selected') }}</dd></div>@endforeach</dl><div class="total"><strong>{{ __('Total') }}</strong> {{ __('To be calculated') }}</div><p>{{ __('Final fees are subject to approved configuration.') }}</p></aside></div></div>
+@endsection

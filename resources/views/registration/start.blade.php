@@ -1,0 +1,8 @@
+@extends('layouts.delegate')
+@section('descriptor',__(' & Logistics'))
+@section('content')
+<div class="mast"><div class="wrap hero-row"><div><p class="eyebrow">{{ __('3–7 May 2027') }} &nbsp; | &nbsp; {{ __('Hanoi, Vietnam') }}</p><h1>{{ __('Delegate Registration') }}</h1><p>{{ __('Register, manage your attendance and prepare for your visit to AAMAS 2027.') }}</p></div><div class="status-box"><small>{{ __('Registration') }}</small><strong>{{ __('Opening soon') }}</strong><span>{{ __('Dates to be confirmed') }}</span></div></div></div>
+<div class="wrap"><dl class="facts card">@foreach(['Conference'=>'AAMAS 2027','Dates'=>'3–7 May 2027','Venue'=>'JW Marriott Hotel Hanoi','Location'=>'Hanoi, Vietnam'] as $key=>$value)<div><dt>{{ __($key) }}</dt><dd>{{ __($value) }}</dd></div>@endforeach</dl>
+<div class="pair"><article class="card"><h2>{{ __('Individual Registration') }}</h2><p>{{ __('Register for yourself, select your package, add papers and services, and complete payment securely.') }}</p><a class="action" href="{{ route('delegate.show',['lang'=>app()->getLocale()]) }}">{{ __('Register now') }}</a></article><article class="card"><h2>{{ __('Group Registration') }}</h2><p>{{ __('Register multiple delegates under one group order and make a consolidated payment.') }}</p><a class="action outline" href="{{ route('conference.guide',['register','groups','lang'=>app()->getLocale()]) }}">{{ __('Group registration information') }}</a></article></div>
+<p>{{ __('Need assistance? Contact the') }} <a href="{{ route('conference.guide',['help','support','lang'=>app()->getLocale()]) }}">{{ __('Registration Support Team') }}</a>. {{ __('Response target: within two business days.') }}</p></div>
+@endsection

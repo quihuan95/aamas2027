@@ -1,33 +1,24 @@
-@extends('layouts.app')
-@section('content')
-@php($i = $lang === 'vi' ? 1 : 0)
-<section>
-<nav aria-label="{{ $i ? 'Các bước đăng ký' : 'Registration steps' }}">
-@foreach($sections as $n=>$item)
-<a href="{{ route('draft.edit',['step'=>$n,'lang'=>$lang]) }}" @if($n===$step) aria-current="step" @endif>{{ $n }}. {{ $item[$i] }}</a>
-@endforeach
-</nav>
-<h1>{{ $step }}/8 · {{ $section[$i] }}</h1>
+@extends('layouts.wizard',['stage'=>$step])
+@section('heading',$section[1])
+@section('form')
+@php($i=1)
 @if($errors->any())<ul role="alert">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>@endif
-@if($step>=5 && $saved->has(4))<p>Extra Paper Registration × {{ $saved->get(4)["extra_paper"] ?? 0 }}</p>@endif
-@if($step===8)
-@foreach($sections as $n=>$item)
-@if($n<8)<details><summary>{{ $item[$i] }}</summary><dl>
-@foreach($saved->get($n,[]) as $k=>$v)
-@if(isset($item[2][$k]) && filled($v))<div><dt>{{ $item[2][$k][$i] }}</dt><dd>{{ $v }}</dd></div>@endif
-@endforeach
-</dl></details>@endif
-@endforeach
-<p>{{ $i ? 'Chưa mở thanh toán. Lưu nháp chưa giữ chỗ cho bài hoặc phòng khách sạn.' : 'Checkout is pending. Saving a draft does not reserve a paper or hotel room.' }}</p>
-@endif
+@if($step===5 && $saved->has(4))<p>Extra Paper Registration × {{ $saved->get(4)["extra_paper"] ?? 0 }}</p>@endif
 <form enctype="multipart/form-data" method="post" action="{{ route('draft.save', ['step'=>$step,'lang'=>$lang]) }}">
 @csrf
 @if($step===4)
-@foreach($papers as $paper)
-<label><input type="checkbox" name="selected[]" value="{{ $paper->paper_id }}" @checked(in_array($paper->paper_id,$saved->get(4,[])['selected']??[]))>{{ $paper->paper_id }} · {{ $paper->title }}</label>
-@endforeach
+@include('registration.accepted-papers')
+@elseif($step===5)
+@include('registration.package-options')
+@elseif($step===6)
+@include('registration.optional-services')
+@elseif($step===7)
+@include('registration.logistics')
+@elseif($step===8)
+@include('registration.billing')
 @endif
 @foreach($section[2] as $key=>$field)
+@continue($step===4 || $step>=6 || ($step===5 && $key==='package'))
 @php($value=$saved->get($step,[])[$key] ?? ($key==='port'?'Nội Bài':''))
 <label data-field="{{ $key }}">{{ $field[$i] }}
 @switch($field[2])
@@ -44,5 +35,5 @@
 <input type="file" name="proof" accept=".pdf,.jpg,.jpeg,.png"></label>@endif
 <button>{{ $i ? 'Lưu nháp' : 'Save draft' }}</button>
 </form>
-</section>
+
 @endsection

@@ -16,6 +16,8 @@ class OnepayTest extends TestCase
         config(['onepay.secret'=>$key,'onepay.merchant'=>'TEST','onepay.access_code'=>'test-code']);
         $email = 'a@example.org';
         $id = DB::table('delegate_charges')->insertGetId(['email'=>$email,'invoice_ref'=>'INV1','amount_vnd'=>45000]);
+        $profileId = DB::table('delegate_profiles')->insertGetId(['email'=>$email,'given_name'=>'An','family_name'=>'Le',
+            'badge_name'=>'An Le','affiliation'=>'University','position'=>'Researcher','country'=>'VN']);
         $url = route('onepay.start',$id);
         $this->post($url)->assertForbidden();
         $this->withSession(['delegate_email'=>'b@example.org'])->post($url)->assertNotFound();
@@ -36,8 +38,14 @@ class OnepayTest extends TestCase
         $this->get(route('onepay.ipn',$sign(['vpc_Amount'=>'2']+$params)))->assertStatus(400);
         $this->assertDatabaseHas('delegate_charges',['id'=>$id,'paid_at'=>null]);
         $this->get(route('onepay.ipn',$sign($params)))->assertSeeText('responsecode=1&desc=confirm-success',false);
-        $this->get(route('onepay.return',$sign($params)))->assertRedirect(route('delegate.account'));
+        $this->get(route('onepay.return',$sign($params)))->assertRedirect(route('delegate.confirmation',['charge'=>$id,'lang'=>'en']));
+        $this->get(route('delegate.confirmation',$id))->assertOk()->assertSeeText(sprintf('AAMAS27-%06d',$profileId))->assertSeeText('Download receipt');
+        $this->get(route('delegate.document',[$id,'qr']))->assertOk()->assertSee('<svg',false);
+        $this->get(route('delegate.document',[$id,'calendar']))->assertOk()->assertSee('BEGIN:VEVENT');
+        $this->get(route('delegate.receipt',$id))->assertOk()->assertSee('INV1');
         $this->assertDatabaseHas('onepay_attempts',['status'=>'paid','transaction_no'=>'100']);
         $this->post($url)->assertStatus(409);
+        $this->withSession(['delegate_email'=>'other@example.org'])->get(route('delegate.confirmation',$id))->assertNotFound();
+        $this->get(route('delegate.document',[$id,'qr']))->assertNotFound();
     }
 }

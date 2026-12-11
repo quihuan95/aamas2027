@@ -22,14 +22,15 @@ class DelegateDraftController extends Controller
         $saved = DB::table('delegate_draft_steps')->where('email', $email)->pluck('payload','step')
             ->map(fn ($value) => json_decode(Crypt::decryptString($value), true, flags: JSON_THROW_ON_ERROR));
         $papers = $step === 4 ? $this->authorPapers($email)->get() : collect();
-        return response()->view('registration.draft', compact('step','section','sections','saved','lang','papers'))
+        return response()->view($lang === 'en' ? 'registration.draft-en' : 'registration.draft', compact('step','section','sections','saved','lang','papers'))
             ->header('Cache-Control','no-store, private');
     }
 
     private function authorPapers(string $email)
     {
         return DB::table('accepted_papers as p')->join('accepted_paper_authors as a','a.paper_id','=','p.paper_id')
-            ->where('a.email',$email)->select('p.*')->orderBy('p.paper_id');
+            ->leftJoin('delegate_profiles as owner','owner.email','=','p.registered_by_email')
+            ->where('a.email',$email)->select('p.*','owner.badge_name as owner_name')->orderBy('p.paper_id');
     }
 
     public function save(Request $request, int $step)
@@ -48,7 +49,7 @@ class DelegateDraftController extends Controller
                 default => ['string','max:2000'],
             }];
         }
-        foreach (['hotel'=>['room','arrival','departure','room_notes'], 'visa'=>['passport_name','birth','gender','nationality','passport','expiry','entry','exit','port']] as $toggle=>$keys) {
+        foreach (['hotel'=>['room','arrival','departure','room_notes'], 'visa'=>['passport_name','passport','expiry']] as $toggle=>$keys) {
             foreach ($keys as $key) {
                 if (isset($rules[$key])) {
                     array_unshift($rules[$key],"exclude_unless:$toggle,1");
@@ -56,10 +57,26 @@ class DelegateDraftController extends Controller
                 }
             }
         }
-        if ($step === 6) $rules['departure'][] = 'after:arrival';
+        if ($step === 5 && $request->input('package') === 'Main') {
+            $rules['day_1'] = $rules['day_2'] = ['exclude'];
+        }
+        if ($step === 5 && $request->input('package') === 'Main + 1 W/T Day') {
+            $rules['day_1'][] = 'prohibits:day_2';
+        }
+        if ($step === 6) {
+            $rules['departure'][] = 'after:arrival';
+            foreach (['transfer_type','transfer_direction'] as $key) {
+                array_unshift($rules[$key], 'exclude_unless:transfer,1');
+            }
+            if (!$request->boolean('dinner_enabled') && $request->has('service_cards')) {
+                unset($rules['guest_dinners'], $rules['companions']);
+            } elseif ($request->boolean('dinner_enabled')) {
+                $rules['guest_dinners'] = ['required','integer','between:1,5'];
+            }
+        }
         if ($step === 7) {
-            $rules['exit'][] = 'after_or_equal:entry';
-            $rules['birth'][] = 'before:today';
+            $rules['policies'] = ['accepted'];
+            array_unshift($rules['allergies'], 'exclude_unless:diet,Allergy');
             $rules['allergies'][] = 'required_if:diet,Allergy';
         }
         if ($step === 3 && $request->input('category') === 'Student/Retired') {
@@ -69,7 +86,12 @@ class DelegateDraftController extends Controller
         }
         // Passport fields must never enter the unencrypted session as flashed input.
         $validator = validator($request->all(), $rules);
-        if ($validator->fails()) return back()->withErrors($validator);
+        if ($validator->fails()) {
+            $response = back()->withErrors($validator);
+            if ($step === 7) return $response->withInput($request->only(['diet','access','visa','policies','updates','logistics_form']));
+            if ($step === 8) return $response->withInput($request->only(array_keys($fields)));
+            return $step === 6 ? $response->withInput($request->only([...array_keys($fields), 'service_cards','dinner_enabled'])) : $response;
+        }
         $data = $validator->validated();
         if ($step === 3 && ($data['category'] ?? '') === 'Student/Retired') {
             if ($request->hasFile('proof')) {
@@ -84,6 +106,9 @@ class DelegateDraftController extends Controller
             $ids = $request->validate(['selected'=>'nullable|array','selected.*'=>'string|distinct|max:255'])['selected'] ?? [];
             $papers = $this->authorPapers($email)->whereIn('p.paper_id',$ids)->get();
             abort_unless($papers->count() === count($ids), 422);
+            if ($papers->contains(fn ($p) => $p->registered_by_email && $p->registered_by_email !== $email)) {
+                return back()->withErrors(['selected'=>$request->query('lang') === 'vi' ? 'Một bài đã được đồng tác giả đăng ký. Hãy kiểm tra lại danh sách.' : 'A co-author has already registered one of these papers. Please review your selection.']);
+            }
             $data['selected'] = $ids;
             $data['main'] = $papers->contains('track','main');
             $data['extra_paper'] = max(0,(int) ceil($papers->where('track','!=','workshop')->count()/2)-1);
@@ -100,7 +125,7 @@ class DelegateDraftController extends Controller
             'created_at'=>$now,'updated_at'=>$now,
         ]], ['email','step'], ['payload','updated_at']);
         $lang = $request->query('lang') === 'vi' ? 'vi' : 'en';
-        return $step === 8 ? redirect()->route('delegate.account', compact('lang'))
+        return $step === 8 ? redirect()->route('delegate.submitted', compact('lang'))
             : redirect()->route('draft.edit', ['step'=>$step+1,'lang'=>$lang]);
     }
 }

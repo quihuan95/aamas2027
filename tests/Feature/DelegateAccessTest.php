@@ -8,6 +8,26 @@ use Tests\TestCase;
 
 class DelegateAccessTest extends TestCase
 {
+    public function test_resend_replaces_code_for_the_original_email(): void
+    {
+        $codes = [];
+        Event::listen(MessageSent::class, function ($event) use (&$codes) {
+            $this->assertSame('delegate@example.org', $event->message->getTo()[0]->getAddress());
+            preg_match('/\b[0-9]{6}\b/', $event->message->getTextBody(), $matches);
+            $codes[] = $matches[0];
+        });
+        $this->post(route('delegate.send'), ['email'=>'delegate@example.org'])->assertRedirect();
+        $this->get(route('delegate.show'))->assertSeeText('Resend verification code');
+        $this->travel(29)->seconds();
+        $this->post(route('delegate.send'), ['resend'=>1])->assertRedirect();
+        $this->assertCount(1, $codes);
+        $this->travel(1)->seconds();
+        $this->post(route('delegate.send'), ['resend'=>1,'email'=>'other@example.org'])->assertSessionHas('code_resent');
+        $this->assertCount(2, $codes);
+        $this->post(route('delegate.verify'), ['code'=>$codes[0]])->assertSessionHasErrors('code');
+        $this->post(route('delegate.verify'), ['code'=>$codes[1]])->assertSessionHas('delegate_email','delegate@example.org');
+    }
+
     public function test_approved_deadline_is_displayed_in_both_time_zones(): void
     {
         config(['aamas.early_date' => null]);
@@ -49,8 +69,9 @@ class DelegateAccessTest extends TestCase
         $this->post(route('delegate.save'), ['country' => 'ZZ', 'orcid' => 'invalid'])->assertSessionHasErrors(['country', 'orcid']);
         $this->post(route('delegate.save'), [
             'given_name' => 'An', 'family_name' => 'Le', 'badge_name' => 'An Le',
-            'country' => 'VN', 'affiliation' => 'Example University', 'position' => 'Student',
+            'country' => 'VN', 'affiliation' => 'Example University', 'phone' => '0781 234 567', 'position' => 'Student',
         ])->assertSessionHas('saved');
+        $this->assertDatabaseHas('delegate_profiles', ['email'=>$email,'phone'=>'+84781234567']);
         $this->get(route('delegate.account'))->assertOk()->assertSee('Delegate registration received.')->assertSee('landing/conference.css');
         $this->post(route('delegate.logout'))->assertSessionMissing('delegate_email');
         $this->post(route('delegate.send'), compact('email'));

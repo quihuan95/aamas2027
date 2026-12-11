@@ -5,7 +5,7 @@ use App\Http\Controllers\DelegateAccessController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [ConferencePageController::class, 'home'])->name('home');
-Route::get('/registration', [ConferencePageController::class, 'fees']);
+Route::get('/registration', [ConferencePageController::class, 'home'])->name('registration.start');
 Route::get('/registration/fees', [ConferencePageController::class, 'fees'])->name('registration.fees');
 
 Route::get('/information/{topic}/{section?}', [ConferencePageController::class, 'guide'])->whereIn('topic', array_keys(config('conference_guide')))->name('conference.guide');
@@ -31,3 +31,8 @@ Route::controller(\App\Http\Controllers\OnepayController::class)->group(function
     Route::get('/payment/onepay/return', 'receive')->name('onepay.return');
     Route::get('/payment/onepay/ipn', 'receive')->name('onepay.ipn');
 });
+
+Route::get('/registration/submitted', [DelegateAccessController::class,'submitted'])->name('delegate.submitted');
+Route::get('/my-registration/document/{charge}/{kind}', [DelegateAccessController::class,'document'])->whereNumber('charge')->whereIn('kind',['qr','calendar'])->name('delegate.document');
+Route::get('/my-registration/confirmation/{charge}', [DelegateAccessController::class,'confirmation'])->whereNumber('charge')->name('delegate.confirmation');
+Route::get('/my-registration/receipt/{charge}', [DelegateAccessController::class,'receipt'])->whereNumber('charge')->name('delegate.receipt');

@@ -1,14 +1,13 @@
-@extends('layouts.app')
-@section('content')
-<section class="mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-    <h1 class="mb-6 text-3xl font-bold">{{ __('Delegate profile') }}</h1>
+@extends('layouts.wizard',['stage'=>$email ? 2 : 1])
+@section('heading',$email ? 'Thông tin cá nhân' : (session('delegate_challenge.expires',0)>now()->timestamp ? 'Xác thực địa chỉ email' : 'Đăng nhập để tiếp tục'))
+@section('form')
     @if ($errors->any())
         <ul role="alert">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
     @endif
     @if ($email)
         <p>{{ $email }}</p>
         @if (session('saved'))<p role="status">{{ __('Registration saved') }}</p>@endif
-        <form method="post" action="{{ route('delegate.save') }}" class="my-4 grid gap-4">
+        <form method="post" action="{{ route('delegate.save',['lang'=>app()->getLocale()]) }}" class="profile-fields">
             @csrf
             @foreach (['given_name'=>'Given name','family_name'=>'Family name','badge_name'=>'Badge name','affiliation'=>'Affiliation','country'=>'Country code (ISO, 2 letters)','position'=>'Position','phone'=>'Phone (optional)'] as $key=>$label)
                 @if ($key === 'country')
@@ -19,7 +18,7 @@
                         @endforeach
                     </select></label>
                 @else
-                <label>{{ __($label) }}<input @if ($key === 'badge_name') data-badge-input @endif class="block w-full rounded border p-2" name="{{ $key }}" value="{{ old($key, $profile?->$key) }}" @required($key !== 'phone') maxlength="{{ ['badge_name'=>30,'country'=>2,'phone'=>16][$key] ?? 255 }}"></label>
+                <label>{{ __($label) }}<input @if ($key === 'phone') type="tel" autocomplete="tel" placeholder="+84 912 345 678" @endif @if ($key === 'badge_name') data-badge-input @endif class="block w-full rounded border p-2" name="{{ $key }}" value="{{ old($key, $profile?->$key) }}" @required($key !== 'phone') maxlength="{{ ['badge_name'=>30,'country'=>2,'phone'=>32][$key] ?? 255 }}"></label>
                 @endif
             @endforeach
             <aside class="rounded-lg border p-4">
@@ -36,17 +35,18 @@
             <button class="rounded bg-primary p-2 text-white">{{ __('Email me a code') }}</button>
         </form>
     @else
-        <form method="post" action="{{ route('delegate.verify') }}" class="grid gap-3">
+        <form method="post" action="{{ route('delegate.verify') }}" class="grid gap-3 otp-form">
             @csrf
             <input type="hidden" name="next" value="{{ request()->query('next') === 'account' ? 'account' : 'profile' }}">
             <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
-            <label>{{ __('Six-digit code') }}<input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required class="block w-full rounded border p-2"></label>
-            <button class="rounded bg-primary p-2 text-white">{{ __('Sign in') }}</button>
+            <label>{{ __('Six-digit code') }}<input name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required class="block w-full rounded border p-2"></label>
+            <div class="otp-actions">
+                <button type="submit" class="rounded bg-primary p-2 text-white">{{ app()->getLocale() === 'vi' ? 'Xác thực và tiếp tục' : 'Verify & continue' }}</button>
+                <button type="submit" form="change-email" class="otp-link">{{ app()->getLocale() === 'vi' ? 'Đổi địa chỉ email' : 'Change email address' }}</button>
+            </div>
         </form>
-        <form method="post" action="{{ route('delegate.logout') }}">
-            @csrf
-            <button>{{ app()->getLocale() === 'vi' ? 'Yêu cầu mã mới' : 'Request a new code' }}</button>
-        </form>
+        <form id="change-email" hidden method="post" action="{{ route('delegate.logout') }}">@csrf</form>
+        @include('registration.resend-code')
     @endif
-</section>
+
 @endsection

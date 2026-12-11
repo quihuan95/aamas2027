@@ -1,6 +1,10 @@
 @font-face { font-family:Geist; src:url("./assets/geist.woff2") format("woff2"); font-weight:100 900; font-display:swap }
-.fi-body { background:var(--page); color:var(--ink); font-family:Geist,Arial,sans-serif }
-:is(.fi-sidebar,.fi-topbar,.fi-simple-main,.fi-section,.fi-modal-window) { background:var(--surface); border-color:var(--sage) }
-.fi-header-heading { letter-spacing:-.045em }
-.fi-btn.fi-color-primary { background:var(--sage); color:var(--ink) }
-.fi-input-wrp { background:var(--page); border-radius:.5rem }
+.fi-body { background:#f4f7fa; color:#172f47; font-family:Geist,Arial,sans-serif; }
+.fi-topbar,.fi-sidebar,.fi-section,.fi-modal-window,.fi-simple-main,.fi-ta-ctn { background:white; border-color:#dee5ec; }
+.fi-simple-main,.fi-section,.fi-ta-ctn { border-radius:8px; }
+.fi-topbar { border-bottom:1px solid #dee5ec; }
+.fi-header-heading,.fi-simple-header-heading,.fi-section-header-heading,.fi-logo {color:#0c223d}
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn {background:#e2f6f3}
+.fi-btn.fi-color-primary {background:#087c74;color:white}
+.fi-btn.fi-color-primary:hover {background:#096b65}
+.fi-input-wrp {background:white;border-radius:5px}
