@@ -62,11 +62,6 @@ form:has(input[name="package"][value="Main"]:checked) :is([data-field="day_1"],[
 .delegate .steps {grid-template-columns:repeat(7,minmax(0,1fr))}
 @media(max-width:760px){.delegate .steps {grid-template-columns:repeat(auto-fit,minmax(5rem,1fr))}}
 
-.invoice-preview {margin-block:1.5rem;padding:1.25rem;border:1px solid #cdd9e2;border-radius:.5rem}
-.invoice-preview table {width:100%;border-collapse:collapse}
-.invoice-preview td,.invoice-preview th {text-align:left;padding:.55rem;border-bottom:1px solid #cdd9e2}
-.invoice-preview dd {margin:0;overflow-wrap:anywhere}
-@media print {body:has(.invoice-preview) :is(header,footer,button) {display:none}.invoice-preview {border:0}}
 .profile-fields > [data-preference] {
     display: contents;
 }

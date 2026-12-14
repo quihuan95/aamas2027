@@ -15,12 +15,13 @@
 @endforeach</fieldset>
 <p class="package-note">{{ $vi ? 'Đơn chuyển khoản giữ mức giá đã hiển thị trong 10 ngày. Đơn được xác nhận sau khi đối soát khoản tiền đã nhận.' : 'Bank-transfer orders hold the displayed price for 10 days. Confirmation follows reconciliation of funds.' }}</p>
 
-<section class="invoice-preview"><h3>{{ $vi ? 'Hóa đơn dự kiến' : 'Invoice preview' }} · AAMAS 2027</h3>
-<dl>@foreach(['buyer'=>__('Buyer or institution'),'tax_id'=>__('Tax or VAT ID'),'address'=>__('Billing address'),'billing_email'=>__('Invoice email')] as $key=>$label)
-<div><dt>{{ $label }}</dt><dd data-invoice-field="{{ $key }}">{{ old($key,$saved->get(8,[])[$key] ?? ['buyer'=>$profile->affiliation,'billing_email'=>$profile->email][$key] ?? '—') }}</dd></div>
-@endforeach</dl>
-@include('registration.invoice-items', ['package'=>$saved->get(5,[])['package'] ?? null, 'services'=>$saved->get(6,[]), 'extraPapers'=>$saved->get(4,[])['extra_paper'] ?? 0])
-<p>{{ __('Total') }} · {{ __('To be calculated') }}</p></section>
+@include('registration.invoice-sheet', [
+    'invoice'=>null,
+    'billing'=>array_replace(['buyer'=>$profile->affiliation, 'billing_email'=>$profile->email], $saved->get(8,[]), session()->getOldInput()),
+    'package'=>$saved->get(5,[])['package'] ?? null,
+    'services'=>$saved->get(6,[]),
+    'extraPapers'=>$saved->get(4,[])['extra_paper'] ?? 0,
+])
 @foreach(['policies','updates'] as $key)
 <label class="consent-row"><input type="checkbox" name="{{ $key }}" value="1" @required($key==='policies') @checked(old($key,$saved->get(8,[])[$key] ?? $saved->get(7,[])[$key] ?? false))>{{ $section[2][$key][$vi ? 1 : 0] }}</label>
 @endforeach
