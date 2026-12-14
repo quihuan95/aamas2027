@@ -15,16 +15,7 @@
 @endif
 <p class="mb-6"><a class="font-semibold text-primary underline" href="{{ route('conference.guide', ['topic'=>'register','section'=>'groups','lang'=>app()->getLocale()]) }}">{{ app()->getLocale() === 'vi' ? 'Đăng ký theo nhóm' : 'Register for a Group' }}</a></p>
 <section id="packages" class="mb-8 scroll-mt-24"><h2 class="mb-4 text-2xl font-bold">{{ __('Package') }}</h2>
-      <div class="overflow-x-auto border border-gray-200 mb-8">
-        <table class="min-w-full divide-y divide-gray-200 text-gray-600 text-sm">
-          <thead class="bg-primary/5">
-            <tr>
-<th class="px-4 py-3 text-left">{{ __('Package') }}</th><th class="px-4 py-3 text-left">{{ __('Workshop/tutorial days') }}</th></tr></thead>
-<tbody class="divide-y divide-gray-200 bg-white">
-@foreach (['Main Conference' => '0', 'Main + Workshop/Tutorial' => '1–2', 'Workshop/Tutorial Only' => '1–2'] as $name => $days)
-<tr><th class="px-4 py-3 text-left">{{ __($name) }}</th><td class="px-4 py-3">{{ $days }}</td></tr>
-@endforeach
-</tbody></table></div>
+@include('registration.fee-table')
 <p class="mb-4">{{ __('Main registration includes three conference days, materials, breaks, lunches and the Welcome Reception. Regular and Industry also include the Conference Dinner.') }}</p>
 <p class="mb-6">{{ __('Workshop-only registration includes breaks and lunch on the selected days. Selected Doctoral Consortium delegates can attend the consortium with a Main registration.') }}</p>
 <article class="grid max-w-7xl gap-3 rounded-lg bg-gray-50 p-6"><h2 class="text-xl font-bold">{{ __('Find your attendance package') }}</h2>

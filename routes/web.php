@@ -17,12 +17,13 @@ Route::get('/information/payments', fn () => redirect()->route('conference.guide
 
 Route::prefix('registration/profile')->name('delegate.')->controller(DelegateAccessController::class)->group(function () {
     Route::get('/', 'show')->name('show');
-    Route::post('/code', 'send')->middleware('throttle:3,10,delegate-send')->name('send');
-    Route::post('/verify', 'verify')->middleware('throttle:5,10,delegate-verify')->name('verify');
+    Route::post('/code', 'send')->middleware('throttle:delegate-send')->name('send');
+    Route::post('/verify', 'verify')->middleware('throttle:delegate-verify')->name('verify');
     Route::post('/', 'save')->name('save');
     Route::post('/logout', 'logout')->name('logout');
 });
 Route::controller(\App\Http\Controllers\DelegateDraftController::class)->group(function () {
+    Route::post('/registration/papers/lookup', 'lookup')->middleware('throttle:20,1')->name('papers.lookup');
     Route::get('/registration/steps/{step}', 'edit')->where('step','[3-8]')->name('draft.edit');
     Route::post('/registration/steps/{step}', 'save')->where('step','[3-8]')->name('draft.save');
 });
@@ -35,4 +36,5 @@ Route::controller(\App\Http\Controllers\OnepayController::class)->group(function
 Route::get('/registration/submitted', [DelegateAccessController::class,'submitted'])->name('delegate.submitted');
 Route::get('/my-registration/document/{charge}/{kind}', [DelegateAccessController::class,'document'])->whereNumber('charge')->whereIn('kind',['qr','calendar'])->name('delegate.document');
 Route::get('/my-registration/confirmation/{charge}', [DelegateAccessController::class,'confirmation'])->whereNumber('charge')->name('delegate.confirmation');
+Route::get('/my-registration/invoice/{charge}', [DelegateAccessController::class,'invoice'])->whereNumber('charge')->name('delegate.invoice');
 Route::get('/my-registration/receipt/{charge}', [DelegateAccessController::class,'receipt'])->whereNumber('charge')->name('delegate.receipt');

@@ -129,5 +129,20 @@
     "Vegetarian": "Ăn chay",
     "Vegan": "Thuần chay",
     "Gluten-free": "Không gluten",
-    "Allergy": "Dị ứng"
+    "Allergy": "Dị ứng",
+    "Regular": "Đại biểu thường",
+    "Student": "Sinh viên",
+    "Retired": "Đã nghỉ hưu",
+    "Industry": "Doanh nghiệp",
+    "Buyer or institution": "Người mua hoặc đơn vị",
+    "Billing address": "Địa chỉ hóa đơn",
+    "Invoice email": "Email nhận hóa đơn",
+    "Tax or VAT ID": "Mã số thuế",
+    "Workshop / Tutorial Only · 1 day": "Chỉ workshop / tutorial · 1 ngày",
+    "Workshop / Tutorial Only · 2 days": "Chỉ workshop / tutorial · 2 ngày",
+    "Both W/T days": "Cả hai ngày workshop / tutorial",
+    "One W/T day": "Một ngày workshop / tutorial",
+    "Tea breaks and lunch on selected days": "Gồm giải lao và bữa trưa trong các ngày đã chọn",
+    "Tea breaks and lunch on the selected day": "Gồm giải lao và bữa trưa trong ngày đã chọn",
+    "Main-track papers require a Main Conference package.": "Bài thuộc chương trình chính cần gói có hội nghị chính."
 }

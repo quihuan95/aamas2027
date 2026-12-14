@@ -24,6 +24,7 @@
     @else
     @forelse($charges as $charge)
     <article><h3>{{ $charge->invoice_ref }}</h3><p>{{ number_format($charge->amount_vnd) }} VND</p>
+    <a href="{{ route('delegate.invoice',[$charge->id,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Xem và in hóa đơn' : 'View and print invoice' }}</a>
     @if($charge->paid_at)<p>{{ $vi ? 'Đã thanh toán' : 'Paid' }}</p>
     <div class="registration-documents">
         <a href="{{ route('delegate.confirmation',['charge'=>$charge->id,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Xem xác nhận đăng ký' : 'View registration confirmation' }}</a>

@@ -49,37 +49,46 @@ if (badge) {
     updateBadge();
 }
 const logistics = document.querySelector('.delegate-logistics');
+document.querySelectorAll('[data-preference]').forEach(group => {
+    const select = group.querySelector('select');
+    const details = document.getElementById(select.getAttribute('aria-controls'));
+    const input = details.querySelector('input, textarea');
+    const sync = () => {
+        const other = select.value === 'Other';
+        details.hidden = !other;
+        input.disabled = !other;
+        input.required = other;
+    };
+    select.addEventListener('change', sync);
+    sync();
+});
 if (logistics) {
     const sync = () => {
         const visa = logistics.querySelector('[name="visa"]').checked;
         const passport = logistics.querySelector('.passport-fields');
         passport.hidden = !visa;
         passport.disabled = !visa;
-        const allergy = logistics.querySelector('[name="allergies"]');
-        allergy.disabled = logistics.querySelector('[name="diet"]').value !== 'Allergy';
-        allergy.closest('label').hidden = allergy.disabled;
     };
     logistics.addEventListener('change', sync);
     sync();
 }
-const category = document.querySelector('select[name="category"]');
-if (category) {
-    const proof = document.querySelector('[data-field="proof"]');
-    const showProof = () => { proof.hidden = category.value !== 'Student/Retired'; };
-    category.addEventListener('change', showProof);
-    showProof();
-}
-
 const wizard = document.querySelector('.delegate .columns form');
 if (wizard) {
     const refresh = () => {
         for (const [name, label] of [['category','Delegate category'],['package','Package']]) {
-            const choice = wizard.querySelector('input[name="'+name+'"]:checked');
+            const choice = wizard.querySelector('input[name="'+name+'"]:checked,select[name="'+name+'"]');
             const output = document.querySelector('[data-summary="'+label+'"]');
-            if (choice && output) output.textContent = choice.value;
+            if (choice && output && choice.value) output.textContent = choice.value;
         }
         const proof = wizard.querySelector('[data-field="proof"]');
-        if (proof) proof.hidden = wizard.querySelector('[name="category"]:checked')?.value !== 'Student/Retired';
+        if (proof) {
+            const category = wizard.elements.category.value;
+            proof.hidden = !['Student','Retired','Student/Retired'].includes(category);
+            wizard.querySelectorAll('[data-fee-group]').forEach(group => {
+                group.hidden = group.dataset.feeGroup !== category;
+            });
+            wizard.querySelector('[data-fee-pending]').hidden = ['Regular','Student'].includes(category);
+        }
         if (wizard.elements.service_cards) {
             wizard.querySelectorAll('.addon').forEach(card => {
                 const enabled = card.querySelector('.addon-action input').checked;
@@ -97,8 +106,8 @@ if (wizard) {
     refresh();
 }
 
-const resend = document.querySelector('[data-resend-wait]');
-if (resend && Number(resend.dataset.resendWait) > 0) {
+document.querySelectorAll('[data-resend-wait]').forEach(resend => {
+    if (!Number(resend.dataset.resendWait)) return;
     const availableAt = Date.now() + Number(resend.dataset.resendWait) * 1000;
     const countdown = resend.querySelector('[data-countdown]');
     function tick() {
@@ -108,7 +117,7 @@ if (resend && Number(resend.dataset.resendWait) > 0) {
         if (seconds) window.setTimeout(tick, 250);
     }
     tick();
-}
+});
 
 const directory = document.querySelector('.site-directory');
 if (directory) {
@@ -150,3 +159,10 @@ if (paperSearch) {
         document.querySelector('[data-paper-empty]').hidden = matches > 0;
     });
 }
+
+document.querySelectorAll('[data-invoice-field]').forEach(output => {
+    const field = document.querySelector('.billing-fields [name="' + output.dataset.invoiceField + '"]');
+    const update = () => { output.textContent = field.value.trim() || '—'; };
+    field.addEventListener('input', update);
+    update();
+});

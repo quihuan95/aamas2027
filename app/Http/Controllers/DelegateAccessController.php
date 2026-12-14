@@ -87,6 +87,17 @@ class DelegateAccessController extends Controller
             ->header('Cache-Control','private, no-store');
     }
 
+    public function invoice(Request $request, int $charge)
+    {
+        $email = $request->session()->get('delegate_email');
+        abort_unless($email, 403);
+        $invoice = DB::table('delegate_charges')->where('id', $charge)->where('email', $email)->firstOrFail();
+        $snapshot = $invoice->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($invoice->invoice_snapshot), true) : [];
+        $billing = $snapshot['billing'] ?? [];
+        app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
+        return response()->view('registration.invoice', compact('invoice','billing','snapshot'))->header('Cache-Control','private, no-store');
+    }
+
     public function receipt(Request $request, int $charge)
     {
         $paid = $this->paidCharge($request,$charge);
@@ -102,7 +113,11 @@ class DelegateAccessController extends Controller
         $email = $request->session()->get('delegate_email');
         $profile = $email ? DB::table('delegate_profiles')->where('email', $email)->first() : null;
 
-        return view(app()->getLocale() === 'en' ? 'registration.profile-en' : 'registration.profile', compact('email', 'profile'));
+        $legacy = $profile ? DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>7])->value('payload') : null;
+        $preferences = $legacy ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($legacy), true) : [];
+        $legacyDiet = implode(' · ', array_filter([$preferences['diet'] ?? '', $preferences['allergies'] ?? '']));
+        $legacyAccess = $preferences['access'] ?? '';
+        return view(app()->getLocale() === 'en' ? 'registration.profile-en' : 'registration.profile', compact('email', 'profile','legacyDiet','legacyAccess'));
     }
 
     public function send(Request $request)
@@ -163,6 +178,12 @@ class DelegateAccessController extends Controller
                 $request->merge(['phone' => $digits]);
             }
         }
+        $preferences = config('profile_preferences');
+        $rules = [];
+        foreach ($preferences as $field => $choices) {
+            $rules[$field] = ['sometimes', 'required', \Illuminate\Validation\Rule::in([...array_keys($choices), 'Other'])];
+            $rules[$field.'_other'] = ["exclude_unless:$field,Other", 'required', 'string', 'max:1000'];
+        }
         $data = $request->validate([
             'given_name' => 'required|string|max:255',
             'family_name' => 'required|string|max:255',
@@ -170,33 +191,31 @@ class DelegateAccessController extends Controller
             'affiliation' => 'required|string|max:255',
             'country' => ['required', \Illuminate\Validation\Rule::in(config('aamas.countries'))],
             'position' => 'required|string|max:255',
+            'gala_dinner' => 'nullable|in:yes,no',
+            ...$rules,
             'orcid' => ['nullable', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/'],
             'phone' => ['nullable','string','regex:/^\+[1-9][0-9]{1,14}$/D'],
         ], ['phone.regex' => $request->query('lang') === 'vi'
             ? 'Nhập số có mã quốc gia (ví dụ +84 912 345 678). Nếu chọn Việt Nam, bạn cũng có thể nhập 0912 345 678.'
             : 'Include the country code (e.g. +84 912 345 678). For Vietnam, you can also enter 0912 345 678.']);
+        foreach ($preferences as $field => $choices) {
+            if (($data[$field] ?? null) === 'Other') {
+                $data[$field] = $data[$field.'_other'];
+                unset($data[$field.'_other']);
+            }
+        }
         DB::table('delegate_profiles')->upsert([
             $data + ['email' => $email, 'created_at' => now(), 'updated_at' => now()],
         ], ['email'], [...array_keys($data), 'updated_at']);
 
         Log::channel('registration')->info('profile.saved', ['email'=>$email]);
 
-        try {
-            Mail::send(['mail.delegate', 'mail.delegate-text'], [], function ($message) use ($email) {
-                $message->to($email)->subject('AAMAS 2027 · Delegate registration / Đăng ký đại biểu');
-            });
-        } catch (\Exception $exception) {
-            report($exception);
-
-            return back()->with('saved', true)->withErrors(['mail' => 'Confirmation email could not be sent / Chưa gửi được email xác nhận.']);
-        }
-
         return redirect()->route('draft.edit', ['step'=>3,'lang'=>$request->query('lang') === 'vi' ? 'vi' : 'en'])->with('saved', true);
     }
 
     public function logout(Request $request)
     {
-        $request->session()->forget(['delegate_email', 'delegate_challenge']);
+        $request->session()->forget(['delegate_email', 'delegate_challenge', 'otp_retry_at']);
         $request->session()->regenerate();
 
         return back();

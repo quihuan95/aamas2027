@@ -1,8 +1,9 @@
-@php($selectedPackage = $saved->get(5,[])['package'] ?? 'Main')
+@php($selectedPackage = old('package', $saved->get(5,[])['package'] ?? 'Main'))
 @if($lang === 'vi')<h2>Gói đăng ký</h2>@endif
 <p>{{ __('Available packages and fees are configured by the Organising Committee.') }}</p>
 <div class="package-options" role="radiogroup" aria-label="{{ __('Registration packages') }}">
     @foreach(config('delegate_choices.package') as $value=>[$title,$days,$details])
+        @continue($value === 'W/T Only' && $selectedPackage !== $value)
         <label class="package-option">
             <input type="radio" name="package" value="{{ $value }}" @checked($value === $selectedPackage) required>
             <strong>{{ __($title) }}</strong>

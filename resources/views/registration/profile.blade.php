@@ -21,6 +21,7 @@
                 <label>{{ __($label) }}<input @if ($key === 'phone') type="tel" autocomplete="tel" placeholder="+84 912 345 678" @endif @if ($key === 'badge_name') data-badge-input @endif class="block w-full rounded border p-2" name="{{ $key }}" value="{{ old($key, $profile?->$key) }}" @required($key !== 'phone') maxlength="{{ ['badge_name'=>30,'country'=>2,'phone'=>32][$key] ?? 255 }}"></label>
                 @endif
             @endforeach
+            @include('registration.personal-preferences')
             <aside class="rounded-lg border p-4">
                 <p class="text-sm">{{ __('Badge preview') }}</p>
                 <strong data-badge-preview></strong><p>AAMAS 2027</p>
@@ -29,10 +30,11 @@
         </form>
         <form method="post" action="{{ route('delegate.logout') }}">@csrf<button>{{ __('Sign out') }}</button></form>
     @elseif (session('delegate_challenge.expires', 0) <= now()->timestamp)
-        <form method="post" action="{{ route('delegate.send') }}" class="my-4 grid gap-3">
+        <form method="post" action="{{ route('delegate.send', ['lang'=>app()->getLocale(), 'next'=>request()->query('next')]) }}" class="my-4 grid gap-3">
             @csrf
-            <label>{{ __('Use the email on your paper or scholarship application.') }}<input type="email" name="email" required autocomplete="email" class="block w-full rounded border p-2"></label>
-            <button class="rounded bg-primary p-2 text-white">{{ __('Email me a code') }}</button>
+            <label>{{ __('Use the email on your paper or scholarship application.') }}<input type="email" name="email" value="{{ old('email') }}" required autocomplete="email" class="block w-full rounded border p-2"></label>
+            @php($wait = max(0, session('otp_retry_at.send', 0) - now()->timestamp))
+            <button data-resend-wait="{{ $wait }}" @disabled($wait > 0) class="rounded bg-primary p-2 text-white">{{ __('Email me a code') }}<span data-countdown>{{ $wait ? ' ('.$wait.'s)' : '' }}</span></button>
         </form>
     @else
         <form method="post" action="{{ route('delegate.verify') }}" class="grid gap-3 otp-form">
@@ -41,7 +43,8 @@
             <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
             <label>{{ __('Six-digit code') }}<input name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required class="block w-full rounded border p-2"></label>
             <div class="otp-actions">
-                <button type="submit" class="rounded bg-primary p-2 text-white">{{ app()->getLocale() === 'vi' ? 'Xác thực và tiếp tục' : 'Verify & continue' }}</button>
+                @php($wait = max(0, session('otp_retry_at.verify', 0) - now()->timestamp))
+            <button data-resend-wait="{{ $wait }}" @disabled($wait > 0) type="submit" class="rounded bg-primary p-2 text-white">{{ app()->getLocale() === 'vi' ? 'Xác thực và tiếp tục' : 'Verify & continue' }}<span data-countdown>{{ $wait ? ' ('.$wait.'s)' : '' }}</span></button>
                 <button type="submit" form="change-email" class="otp-link">{{ app()->getLocale() === 'vi' ? 'Đổi địa chỉ email' : 'Change email address' }}</button>
             </div>
         </form>

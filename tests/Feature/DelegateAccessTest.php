@@ -8,8 +8,27 @@ use Tests\TestCase;
 
 class DelegateAccessTest extends TestCase
 {
+    public function test_send_limit_returns_to_login_and_allows_retry_after_the_wait(): void
+    {
+        $this->freezeTime();
+        $url = route('delegate.send', ['lang'=>'vi', 'next'=>'account']);
+        $form = route('delegate.show', ['lang'=>'vi', 'next'=>'account']);
+        $address = ['email'=>'first@example.org'];
+        foreach (range(1, 20) as $attempt) {
+            if ($attempt > 1) $this->travel(30)->seconds();
+            $this->from($form)->post($url, $address)->assertSessionHasNoErrors();
+        }
+        $this->post($url, $address)->assertRedirect($form)->assertSessionHasErrors('otp');
+        $this->get($form)->assertOk()->assertSeeText('30 giây')->assertSee('data-resend-wait="30"', false);
+        $this->post(route('delegate.logout'));
+        $this->post($url, ['email'=>'second@example.org'])->assertSessionHas('delegate_challenge.email','second@example.org');
+        $this->travel(30)->seconds();
+        $this->post($url, $address)->assertSessionHasNoErrors()->assertSessionHas('delegate_challenge.email','first@example.org');
+    }
+
     public function test_resend_replaces_code_for_the_original_email(): void
     {
+        $this->freezeTime();
         $codes = [];
         Event::listen(MessageSent::class, function ($event) use (&$codes) {
             $this->assertSame('delegate@example.org', $event->message->getTo()[0]->getAddress());
@@ -41,11 +60,12 @@ class DelegateAccessTest extends TestCase
     {
         (require database_path('migrations/2026_12_01_000001_create_delegate_profiles.php'))->up();
         (require database_path('migrations/2026_12_01_000002_add_orcid_to_delegate_profiles.php'))->up();
+        (require database_path('migrations/2026_12_04_000001_create_delegate_draft_steps.php'))->up();
+        (require database_path('migrations/2026_12_14_000001_add_attendance_preferences.php'))->up();
         $code = null;
         Event::listen(MessageSent::class, function ($event) use (&$code) {
             if (str_contains($event->message->getSubject(), 'Delegate registration')) {
-                $this->assertSame('delegate@example.org', $event->message->getTo()[0]->getAddress());
-                return;
+                $this->fail('Saving a profile must not send a confirmation email.');
             }
             preg_match('/\b[0-9]{6}\b/', $event->message->getTextBody(), $matches);
             $code = $matches[0];
@@ -76,6 +96,6 @@ class DelegateAccessTest extends TestCase
         $this->post(route('delegate.logout'))->assertSessionMissing('delegate_email');
         $this->post(route('delegate.send'), compact('email'));
         $this->post(route('delegate.verify'), compact('code'));
-        $this->get(route('delegate.show'))->assertOk()->assertSee('Example University')->assertDontSee('ORCID')->assertDontSee('name="orcid"', false)->assertSee('Badge preview');
+        $this->get(route('delegate.show'))->assertOk()->assertSee('Example University')->assertSee('name="orcid"', false)->assertSee('Badge preview');
     }
 }

@@ -14,6 +14,14 @@ return [
     |
     */
 
+    'paper_sheet' => [
+        'id' => env('AAMAS_PAPER_SHEET_ID'),
+        'range' => env('AAMAS_PAPER_SHEET_RANGE', 'A:Z'),
+        'client_id' => env('AAMAS_PAPER_SHEET_CLIENT_ID'),
+        'client_secret' => env('AAMAS_PAPER_SHEET_CLIENT_SECRET'),
+        'refresh_token' => env('AAMAS_PAPER_SHEET_REFRESH_TOKEN'),
+    ],
+
     'postmark' => [
         'token' => env('POSTMARK_TOKEN'),
     ],
