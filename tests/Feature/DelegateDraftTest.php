@@ -105,9 +105,10 @@ class DelegateDraftTest extends TestCase
         $email = 'author@example.org';
         $this->withSession(['delegate_email'=>$email])->post(route('delegate.save'), [
             'given_name'=>'An','family_name'=>'Le','badge_name'=>'An Le','affiliation'=>'University','country'=>'VN','position'=>'Researcher',
-            'gala_dinner'=>'yes','dietary_requirements'=>'Vegan','orcid'=>'0000000218250097',
+            'gala_dinner'=>'yes','dietary_requirements'=>'Vegan','orcid'=>'0000 0002 1825 0097',
         ])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('delegate_profiles',['email'=>$email,'gala_dinner'=>'yes','dietary_requirements'=>'Vegan','orcid'=>'0000-0002-1825-0097']);
+        $this->get(route('delegate.show'))->assertSee('value="0000 0002 1825 0097"', false);
         config(['services.paper_sheet.id'=>'sample-sheet']);
         \Illuminate\Support\Facades\Http::fakeSequence()
             ->push(['access_token'=>'test-token'])

@@ -41,6 +41,21 @@ if (countdown) {
     window.setInterval(refresh, 30000);
 }
 
+const orcid = document.querySelector('input[name="orcid"]');
+if (orcid) {
+    const compact = value => value.replace(/[ -]/g, '').toUpperCase();
+    orcid.addEventListener('input', event => {
+        const original = orcid.value;
+        const before = compact(original.slice(0, orcid.selectionStart)).length;
+        const formatted = compact(original).match(/.{1,4}/g)?.join(' ') || '';
+        if (formatted === original) return;
+        orcid.value = formatted;
+        let caret = before + Math.floor(Math.max(0, before - 1) / 4);
+        if (event.inputType === 'deleteContentForward' && formatted[caret] === ' ') caret++;
+        orcid.setSelectionRange(caret, caret);
+    });
+}
+
 const badge = document.querySelector('[data-badge-input]');
 if (badge) {
     const preview = document.querySelector('[data-badge-preview]');
