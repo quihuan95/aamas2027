@@ -168,6 +168,10 @@ class DelegateAccessController extends Controller
     {
         $email = $request->session()->get('delegate_email');
         abort_unless($email, 403);
+        $orcid = $request->input('orcid');
+        if (is_string($orcid) && preg_match('/^[0-9]{15}[0-9Xx]$/D', $orcid)) {
+            $request->merge(['orcid' => implode('-', str_split(strtoupper($orcid), 4))]);
+        }
         $phone = $request->input('phone');
         if (is_string($phone) && $phone !== '') {
             $digits = preg_replace('/[ ()-]/', '', $phone);

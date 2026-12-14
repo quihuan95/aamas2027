@@ -1,7 +1,8 @@
 @php
     $vi = app()->getLocale() === 'vi';
+    $orcid = old('orcid', $profile?->orcid);
 @endphp
-<label>ORCID iD<input name="orcid" placeholder="0000-0000-0000-000X" maxlength="19" value="{{ old('orcid', $profile?->orcid) }}"></label>
+<label>ORCID iD<input type="text" name="orcid" placeholder="0000000218250097" maxlength="19" value="{{ is_string($orcid) ? str_replace('-', '', $orcid) : '' }}"></label>
 <label>{{ $vi ? 'Bạn có tham dự Gala Dinner?' : 'Will you attend the Gala Dinner?' }}
     <select name="gala_dinner"><option value="">—</option>
         @foreach(['yes'=>__('Yes'), 'no'=>__('No')] as $value=>$label)
