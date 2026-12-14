@@ -65,3 +65,11 @@ form:has(input[name="package"][value="Main"]:checked) :is([data-field="day_1"],[
 .profile-fields > [data-preference] {
     display: contents;
 }
+.profile-fields .profile-full-name {grid-column: 1 / -1}
+.delegate-badge {overflow:hidden; border:1px solid #cbd8df; border-radius:8px; background:#fff; overflow-wrap:anywhere}
+.badge-conference {background:#0c223d; color:white; border-bottom:4px solid #12a69d; padding:12px 18px; font-weight:700; letter-spacing:.06em}
+.delegate-badge strong {display:block; padding:20px 18px 0; font-size:1.5rem; line-height:1.2}
+.delegate-badge span {display:block; padding:5px 18px 20px; color:#485e70}
+
+.delegate .required-mark {color:#b42318;font-weight:700}
+.delegate #delegate-email-hint {margin:.25rem 0;font-size:.9rem}

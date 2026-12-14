@@ -191,18 +191,23 @@ class DelegateAccessController extends Controller
             $rules[$field] = ['sometimes', 'required', \Illuminate\Validation\Rule::in([...array_keys($choices), 'Other'])];
             $rules[$field.'_other'] = ["exclude_unless:$field,Other", 'required', 'string', 'max:1000'];
         }
+        $legacyName = !$request->has('full_name') && $request->hasAny(['given_name', 'family_name']);
+        $nameRules = $legacyName
+            ? ['given_name'=>'required|string|max:255', 'family_name'=>'required|string|max:255']
+            : ['full_name'=>'required|string|max:511'];
         $data = $request->validate([
-            'given_name' => 'required|string|max:255',
-            'family_name' => 'required|string|max:255',
+            ...$nameRules,
             'badge_name' => 'required|string|max:30',
             'affiliation' => 'required|string|max:255',
             'country' => ['required', \Illuminate\Validation\Rule::in(config('aamas.countries'))],
             'position' => 'required|string|max:255',
-            'gala_dinner' => 'nullable|in:yes,no',
+            'gala_dinner' => 'required|in:yes,no',
             ...$rules,
             'orcid' => ['nullable', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/'],
             'phone' => ['nullable','string','regex:/^\+[1-9][0-9]{1,14}$/D'],
-        ], ['phone.regex' => $request->query('lang') === 'vi'
+        ], ['gala_dinner.required' => $request->query('lang') === 'vi'
+            ? 'Vui lòng chọn Có hoặc Không cho Gala Dinner.' : 'Please select Yes or No for the Gala Dinner.',
+            'phone.regex' => $request->query('lang') === 'vi'
             ? 'Nhập số có mã quốc gia (ví dụ +84 912 345 678). Nếu chọn Việt Nam, bạn cũng có thể nhập 0912 345 678.'
             : 'Include the country code (e.g. +84 912 345 678). For Vietnam, you can also enter 0912 345 678.']);
         foreach ($preferences as $field => $choices) {
@@ -211,8 +216,11 @@ class DelegateAccessController extends Controller
                 unset($data[$field.'_other']);
             }
         }
+        if ($legacyName) {
+            $data['full_name'] = $data['given_name'].' '.$data['family_name'];
+        }
         DB::table('delegate_profiles')->upsert([
-            $data + ['email' => $email, 'created_at' => now(), 'updated_at' => now()],
+            $data + ['given_name'=>'', 'family_name'=>'', 'email' => $email, 'created_at' => now(), 'updated_at' => now()],
         ], ['email'], [...array_keys($data), 'updated_at']);
 
         Log::channel('registration')->info('profile.saved', ['email'=>$email]);

@@ -59,8 +59,14 @@ if (orcid) {
 const badge = document.querySelector('[data-badge-input]');
 if (badge) {
     const preview = document.querySelector('[data-badge-preview]');
-    const updateBadge = () => { preview.textContent = badge.value; };
+    const affiliation = badge.form.elements.affiliation;
+    const organisation = document.querySelector('[data-badge-affiliation]');
+    const updateBadge = () => {
+        preview.textContent = badge.value;
+        organisation.textContent = affiliation.value;
+    };
     badge.addEventListener('input', updateBadge);
+    affiliation.addEventListener('input', updateBadge);
     updateBadge();
 }
 const logistics = document.querySelector('.delegate-logistics');

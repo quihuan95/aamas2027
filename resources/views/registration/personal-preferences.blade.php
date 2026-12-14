@@ -3,8 +3,8 @@
     $orcid = old('orcid', $profile?->orcid);
 @endphp
 <label>ORCID iD<input type="text" name="orcid" placeholder="0000 0002 1825 0097" maxlength="19" spellcheck="false" value="{{ is_string($orcid) ? str_replace('-', ' ', $orcid) : '' }}"></label>
-<label>{{ $vi ? 'Bạn có tham dự Gala Dinner?' : 'Will you attend the Gala Dinner?' }}
-    <select name="gala_dinner"><option value="">—</option>
+<label>{{ $vi ? 'Bạn có tham dự Gala Dinner?' : 'Will you attend the Gala Dinner?' }} <span class="required-mark" aria-hidden="true">*</span>
+    <select name="gala_dinner" required><option value="">—</option>
         @foreach(['yes'=>__('Yes'), 'no'=>__('No')] as $value=>$label)
             <option value="{{ $value }}" @selected(old('gala_dinner', $profile?->gala_dinner) === $value)>{{ $label }}</option>
         @endforeach
@@ -27,7 +27,7 @@
             </select>
         </label>
         <div id="{{ $field }}-details" @if($choice !== 'Other') hidden @endif>
-            <label>{{ $diet ? ($vi ? 'Mô tả chế độ ăn hoặc dị ứng' : 'Describe your dietary needs or allergies') : ($vi ? 'Mô tả hỗ trợ bạn cần' : 'Describe the support you need') }}
+            <label>{{ $diet ? ($vi ? 'Mô tả chế độ ăn hoặc dị ứng' : 'Describe your dietary needs or allergies') : ($vi ? 'Mô tả hỗ trợ bạn cần' : 'Describe the support you need') }} <span class="required-mark" aria-hidden="true">*</span>
                 @if($diet)
                     <input type="text" name="{{ $field }}_other" maxlength="1000" value="{{ old($field.'_other', $custom ? $saved : '') }}" @disabled($choice !== 'Other') @required($choice === 'Other')>
                 @else

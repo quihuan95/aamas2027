@@ -9,30 +9,27 @@
         @if (session('saved'))<p role="status">{{ __('Registration saved') }}</p>@endif
         <form method="post" action="{{ route('delegate.save',['lang'=>app()->getLocale()]) }}" class="profile-fields">
             @csrf
-            @foreach (['given_name'=>'Given name','family_name'=>'Family name','badge_name'=>'Badge name','affiliation'=>'Affiliation','country'=>'Country code (ISO, 2 letters)','position'=>'Position','phone'=>'Phone (optional)'] as $key=>$label)
+            @include('registration.full-name')
+            @foreach (['badge_name'=>'Badge name','affiliation'=>'Affiliation','country'=>'Country code (ISO, 2 letters)','position'=>'Position','phone'=>'Phone (optional)'] as $key=>$label)
                 @if ($key === 'country')
-                    <label>{{ __($label) }}<select name="country" required class="block w-full rounded border p-2">
+                    <label>{{ __($label) }} <span class="required-mark" aria-hidden="true">*</span><select name="country" required class="block w-full rounded border p-2">
                         <option value="">—</option>
                         @foreach (config('aamas.countries') as $country)
                             <option value="{{ $country }}" @selected(old('country', $profile?->country) === $country)>{{ Locale::getDisplayRegion('und_'.$country, app()->getLocale()) }} ({{ $country }})</option>
                         @endforeach
                     </select></label>
                 @else
-                <label>{{ __($label) }}<input @if ($key === 'phone') type="tel" autocomplete="tel" placeholder="+84 912 345 678" @endif @if ($key === 'badge_name') data-badge-input @endif class="block w-full rounded border p-2" name="{{ $key }}" value="{{ old($key, $profile?->$key) }}" @required($key !== 'phone') maxlength="{{ ['badge_name'=>30,'country'=>2,'phone'=>32][$key] ?? 255 }}"></label>
+                <label>{{ __($label) }} @if($key !== 'phone')<span class="required-mark" aria-hidden="true">*</span>@endif<input @if ($key === 'phone') type="tel" autocomplete="tel" placeholder="+84 912 345 678" @endif @if ($key === 'badge_name') data-badge-input @endif class="block w-full rounded border p-2" name="{{ $key }}" value="{{ old($key, $profile?->$key) }}" @required($key !== 'phone') maxlength="{{ ['badge_name'=>30,'country'=>2,'phone'=>32][$key] ?? 255 }}"></label>
                 @endif
             @endforeach
             @include('registration.personal-preferences')
-            <aside class="rounded-lg border p-4">
-                <p class="text-sm">{{ __('Badge preview') }}</p>
-                <strong data-badge-preview></strong><p>AAMAS 2027</p>
-            </aside>
             <button class="rounded bg-primary p-2 text-white">{{ __('Submit registration') }}</button>
         </form>
         <form method="post" action="{{ route('delegate.logout') }}">@csrf<button>{{ __('Sign out') }}</button></form>
     @elseif (session('delegate_challenge.expires', 0) <= now()->timestamp)
         <form method="post" action="{{ route('delegate.send', ['lang'=>app()->getLocale(), 'next'=>request()->query('next')]) }}" class="my-4 grid gap-3">
             @csrf
-            <label>{{ __('Use the email on your paper or scholarship application.') }}<input type="email" name="email" value="{{ old('email') }}" required autocomplete="email" class="block w-full rounded border p-2"></label>
+            @include('registration.email-field')
             @php($wait = max(0, session('otp_retry_at.send', 0) - now()->timestamp))
             <button data-resend-wait="{{ $wait }}" @disabled($wait > 0) class="rounded bg-primary p-2 text-white">{{ __('Email me a code') }}<span data-countdown>{{ $wait ? ' ('.$wait.'s)' : '' }}</span></button>
         </form>
@@ -41,7 +38,7 @@
             @csrf
             <input type="hidden" name="next" value="{{ request()->query('next') === 'account' ? 'account' : 'profile' }}">
             <input type="hidden" name="lang" value="{{ app()->getLocale() }}">
-            <label>{{ __('Six-digit code') }}<input name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required class="block w-full rounded border p-2"></label>
+            <label>{{ __('Six-digit code') }} <span class="required-mark" aria-hidden="true">*</span><input name="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required class="block w-full rounded border p-2"></label>
             <div class="otp-actions">
                 @php($wait = max(0, session('otp_retry_at.verify', 0) - now()->timestamp))
             <button data-resend-wait="{{ $wait }}" @disabled($wait > 0) type="submit" class="rounded bg-primary p-2 text-white">{{ app()->getLocale() === 'vi' ? 'Xác thực và tiếp tục' : 'Verify & continue' }}<span data-countdown>{{ $wait ? ' ('.$wait.'s)' : '' }}</span></button>

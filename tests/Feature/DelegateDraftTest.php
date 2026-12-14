@@ -11,13 +11,27 @@ class DelegateDraftTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_an_existing_split_name_is_shown_as_one_editable_field(): void
+    {
+        $email = 'name@example.org';
+        DB::table('delegate_profiles')->insert([
+            'email'=>$email, 'given_name'=>'Minh An', 'family_name'=>'Lê', 'badge_name'=>'An',
+            'affiliation'=>'University', 'country'=>'VN', 'position'=>'Student',
+        ]);
+        foreach (['en'=>'Full name', 'vi'=>'Họ và tên'] as $lang=>$label) {
+            $this->withSession(['delegate_email'=>$email])->get(route('delegate.show', compact('lang')))
+                ->assertOk()->assertSeeText($label)->assertSee('value="Minh An Lê"', false)
+                ->assertDontSee('name="given_name"', false)->assertDontSee('name="family_name"', false);
+        }
+    }
+
     public function test_drafts_require_verified_identity_and_ignore_disabled_visa_fields(): void
     {
         $url = route('draft.save',7);
         $this->post($url)->assertForbidden();
         $email = 'delegate@example.org';
         $this->withSession(['delegate_email'=>$email])->post(route('delegate.save'), [
-            'given_name'=>'An','family_name'=>'Le','badge_name'=>'An Le','affiliation'=>'University',
+            'given_name'=>'An','family_name'=>'Le','badge_name'=>'An Le','affiliation'=>'University','gala_dinner'=>'no',
             'country'=>'VN','position'=>'Researcher',
         ])->assertRedirect();
         foreach (['A','B','C'] as $id) {
@@ -77,7 +91,7 @@ class DelegateDraftTest extends TestCase
         $email = 'preferences@example.org';
         $this->withSession(['delegate_email'=>$email]);
         $profile = [
-            'given_name'=>'An','family_name'=>'Le','badge_name'=>'An Le','affiliation'=>'University',
+            'given_name'=>'An','family_name'=>'Le','badge_name'=>'An Le','affiliation'=>'University','gala_dinner'=>'no',
             'country'=>'VN','position'=>'Researcher',
         ];
         $this->post(route('delegate.save'), $profile + [

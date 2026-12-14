@@ -62,6 +62,7 @@ class DelegateAccessTest extends TestCase
         (require database_path('migrations/2026_12_01_000002_add_orcid_to_delegate_profiles.php'))->up();
         (require database_path('migrations/2026_12_04_000001_create_delegate_draft_steps.php'))->up();
         (require database_path('migrations/2026_12_14_000001_add_attendance_preferences.php'))->up();
+        (require database_path('migrations/2026_12_14_000003_add_full_name_to_delegate_profiles.php'))->up();
         $code = null;
         Event::listen(MessageSent::class, function ($event) use (&$code) {
             if (str_contains($event->message->getSubject(), 'Delegate registration')) {
@@ -86,12 +87,12 @@ class DelegateAccessTest extends TestCase
         $this->get(route('delegate.account'))->assertOk()->assertSee('Charge information is currently unavailable.');
         (require database_path('migrations/2026_12_04_000003_create_onepay_charges.php'))->up();
         $this->get(route('delegate.account'))->assertOk()->assertSee('No charges have been issued.');
-        $this->post(route('delegate.save'), ['country' => 'ZZ', 'orcid' => 'invalid'])->assertSessionHasErrors(['country', 'orcid']);
+        $this->post(route('delegate.save'), ['country' => 'ZZ', 'orcid' => 'invalid'])->assertSessionHasErrors(['country', 'orcid', 'gala_dinner']);
         $this->post(route('delegate.save'), [
-            'given_name' => 'An', 'family_name' => 'Le', 'badge_name' => 'An Le',
+            'full_name' => 'Lê Minh An', 'badge_name' => 'An Le', 'gala_dinner' => 'no',
             'country' => 'VN', 'affiliation' => 'Example University', 'phone' => '0781 234 567', 'position' => 'Student',
         ])->assertSessionHas('saved');
-        $this->assertDatabaseHas('delegate_profiles', ['email'=>$email,'phone'=>'+84781234567']);
+        $this->assertDatabaseHas('delegate_profiles', ['email'=>$email,'full_name'=>'Lê Minh An','phone'=>'+84781234567']);
         $this->get(route('delegate.account'))->assertOk()->assertSee('Delegate registration received.')->assertSee('landing/conference.css');
         $this->post(route('delegate.logout'))->assertSessionMissing('delegate_email');
         $this->post(route('delegate.send'), compact('email'));
