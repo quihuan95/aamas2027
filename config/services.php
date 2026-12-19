@@ -1,5 +1,7 @@
 <?php
 
+$orcidHost = env('ORCID_SANDBOX', false) ? 'https://sandbox.orcid.org' : 'https://orcid.org';
+
 return [
 
     /*
@@ -14,6 +16,16 @@ return [
     |
     */
 
+    'google' => [
+        'client_id'=>env('GOOGLE_CLIENT_ID'), 'client_secret'=>env('GOOGLE_CLIENT_SECRET'),
+        'authorize'=>'https://accounts.google.com/o/oauth2/v2/auth', 'token'=>'https://oauth2.googleapis.com/token',
+        'scope'=>'openid email profile',
+    ],
+    'orcid' => [
+        'client_id'=>env('ORCID_CLIENT_ID'), 'client_secret'=>env('ORCID_CLIENT_SECRET'),
+        'authorize'=>$orcidHost.'/oauth/authorize', 'token'=>$orcidHost.'/oauth/token',
+        'scope'=>'/authenticate',
+    ],
     'paper_sheet' => [
         'id' => env('AAMAS_PAPER_SHEET_ID'),
         'range' => env('AAMAS_PAPER_SHEET_RANGE', 'A:Z'),

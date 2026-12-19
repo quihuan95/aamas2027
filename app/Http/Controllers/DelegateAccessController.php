@@ -26,7 +26,22 @@ class DelegateAccessController extends Controller
             ? DB::table('delegate_charges')->where('email', $email)->orderByDesc('id')->get()
             : null;
 
-        return view('registration.account', compact('email', 'profile', 'charges'));
+        $letter = Schema::hasTable('delegate_visa_letters') ? DB::table('delegate_visa_letters')->where('email',$email)->first() : null;
+        return response()->view('registration.account', compact('email','profile','charges','letter'))->header('Cache-Control','private, no-store');
+    }
+
+    public function visaLetter(Request $request)
+    {
+        $email = $request->session()->get('delegate_email');
+        abort_unless($email,403);
+        $letter = DB::table('delegate_visa_letters')->where('email',$email)->firstOrFail();
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($letter->path,'AAMAS-2027-invitation.pdf',['Cache-Control'=>'private, no-store']);
+    }
+
+    public function verifyLetter(string $token)
+    {
+        $letter = DB::table('delegate_visa_letters')->where('verification',$token)->firstOrFail();
+        return response('AAMAS 2027 · Visa invitation issued · '.$letter->created_at,200,['Content-Type'=>'text/plain; charset=UTF-8','Cache-Control'=>'no-store']);
     }
 
     private function paidCharge(Request $request, int $id): object
@@ -83,7 +98,9 @@ class DelegateAccessController extends Controller
     {
         app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
         $paid = $this->paidCharge($request,$charge);
-        return response()->view('registration.confirmation', ['charge'=>$paid,'registrationId'=>$this->registrationId($paid->email)])
+        $snapshot = $paid->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($paid->invoice_snapshot), true) : [];
+        $hasLetter = DB::table('delegate_visa_letters')->where('email',$paid->email)->exists();
+        return response()->view('registration.confirmation', ['hasLetter'=>$hasLetter,'snapshot'=>$snapshot,'charge'=>$paid,'registrationId'=>$this->registrationId($paid->email)])
             ->header('Cache-Control','private, no-store');
     }
 
@@ -111,13 +128,27 @@ class DelegateAccessController extends Controller
     {
         app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
         $email = $request->session()->get('delegate_email');
+        if ($request->query('next') === 'group') $request->session()->put('registration_next','group');
         $profile = $email ? DB::table('delegate_profiles')->where('email', $email)->first() : null;
 
-        $legacy = $profile ? DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>7])->value('payload') : null;
-        $preferences = $legacy ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($legacy), true) : [];
-        $legacyDiet = implode(' · ', array_filter([$preferences['diet'] ?? '', $preferences['allergies'] ?? '']));
-        $legacyAccess = $preferences['access'] ?? '';
-        return view(app()->getLocale() === 'en' ? 'registration.profile-en' : 'registration.profile', compact('email', 'profile','legacyDiet','legacyAccess'));
+        return view('registration.profile', compact('email','profile'));
+    }
+
+    public function affiliations(Request $request)
+    {
+        abort_unless($request->session()->has('delegate_email'),403);
+        $query = $request->validate(['q'=>'required|string|min:3|max:150'])['q'];
+        try {
+            $names = \Illuminate\Support\Facades\Cache::remember('ror:'.sha1($query),86400,function () use ($query) {
+                $items = \Illuminate\Support\Facades\Http::acceptJson()->timeout(4)
+                    ->get('https://api.ror.org/v2/organizations',['query'=>$query])->throw()->json('items',[]);
+                return collect($items)->take(8)->map(fn ($item)=>collect($item['names'] ?? [])
+                    ->first(fn ($name)=>in_array('ror_display',$name['types'] ?? []))['value'] ?? null)->filter()->values()->all();
+            });
+        } catch (\Illuminate\Http\Client\HttpClientException) {
+            $names = [];
+        }
+        return response()->json($names);
     }
 
     public function send(Request $request)
@@ -191,17 +222,14 @@ class DelegateAccessController extends Controller
             $rules[$field] = ['sometimes', 'required', \Illuminate\Validation\Rule::in([...array_keys($choices), 'Other'])];
             $rules[$field.'_other'] = ["exclude_unless:$field,Other", 'required', 'string', 'max:1000'];
         }
-        $legacyName = !$request->has('full_name') && $request->hasAny(['given_name', 'family_name']);
-        $nameRules = $legacyName
-            ? ['given_name'=>'required|string|max:255', 'family_name'=>'required|string|max:255']
-            : ['full_name'=>'required|string|max:511'];
         $data = $request->validate([
-            ...$nameRules,
+            'given_name'=>'required|string|max:255',
+            'family_name'=>'required|string|max:255',
             'badge_name' => 'required|string|max:30',
             'affiliation' => 'required|string|max:255',
             'country' => ['required', \Illuminate\Validation\Rule::in(config('aamas.countries'))],
-            'position' => 'required|string|max:255',
-            'gala_dinner' => 'required|in:yes,no',
+            'position' => 'nullable|string|max:255',
+            'gala_dinner' => 'sometimes|in:yes,no',
             ...$rules,
             'orcid' => ['nullable', 'regex:/^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/'],
             'phone' => ['nullable','string','regex:/^\+[1-9][0-9]{1,14}$/D'],
@@ -216,21 +244,23 @@ class DelegateAccessController extends Controller
                 unset($data[$field.'_other']);
             }
         }
-        if ($legacyName) {
-            $data['full_name'] = $data['given_name'].' '.$data['family_name'];
-        }
+        $data['position'] ??= '';
+        $data['full_name'] = $data['given_name'].' '.$data['family_name'];
         DB::table('delegate_profiles')->upsert([
             $data + ['given_name'=>'', 'family_name'=>'', 'email' => $email, 'created_at' => now(), 'updated_at' => now()],
         ], ['email'], [...array_keys($data), 'updated_at']);
 
         Log::channel('registration')->info('profile.saved', ['email'=>$email]);
 
+        if ($request->session()->pull('registration_next') === 'group') {
+            return redirect()->route('group.show',['lang'=>$request->query('lang') === 'vi' ? 'vi' : 'en']);
+        }
         return redirect()->route('draft.edit', ['step'=>3,'lang'=>$request->query('lang') === 'vi' ? 'vi' : 'en'])->with('saved', true);
     }
 
     public function logout(Request $request)
     {
-        $request->session()->forget(['delegate_email', 'delegate_challenge', 'otp_retry_at']);
+        $request->session()->forget(['delegate_email', 'delegate_challenge', 'otp_retry_at','delegate_orcid','delegate_oauth']);
         $request->session()->regenerate();
 
         return back();

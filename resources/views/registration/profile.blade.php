@@ -1,5 +1,6 @@
 @extends('layouts.wizard',['stage'=>$email ? 2 : 1])
-@section('heading',$email ? 'Thông tin cá nhân' : (session('delegate_challenge.expires',0)>now()->timestamp ? 'Xác thực địa chỉ email' : 'Đăng nhập để tiếp tục'))
+@php($vi = app()->getLocale() === 'vi')
+@section('heading',$email ? ($vi ? 'Thông tin cá nhân' : 'Personal information') : ($vi ? 'Tài khoản' : 'Account'))
 @section('form')
     @if ($errors->any())
         <ul role="alert">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
@@ -19,11 +20,12 @@
                         @endforeach
                     </select></label>
                 @else
-                <label>{{ __($label) }} @if($key !== 'phone')<span class="required-mark" aria-hidden="true">*</span>@endif<input @if ($key === 'phone') type="tel" autocomplete="tel" placeholder="+84 912 345 678" @endif @if ($key === 'badge_name') data-badge-input @endif class="block w-full rounded border p-2" name="{{ $key }}" value="{{ old($key, $profile?->$key) }}" @required($key !== 'phone') maxlength="{{ ['badge_name'=>30,'country'=>2,'phone'=>32][$key] ?? 255 }}"></label>
+                <label>{{ __($label) }} @if(!in_array($key,['position','phone']))<span class="required-mark" aria-hidden="true">*</span>@endif<input @if ($key === 'phone') type="tel" autocomplete="tel" placeholder="+84 912 345 678" @endif @if($key === 'affiliation') list="ror-affiliations" data-ror-url="{{ route('delegate.affiliations') }}" @endif @if ($key === 'badge_name') data-badge-input @endif class="block w-full rounded border p-2" name="{{ $key }}" value="{{ old($key, $profile?->$key) }}" @required(!in_array($key,['position','phone'])) maxlength="{{ ['badge_name'=>30,'country'=>2,'phone'=>32][$key] ?? 255 }}"></label>
                 @endif
             @endforeach
+            <datalist id="ror-affiliations"></datalist>
             @include('registration.personal-preferences')
-            <button class="rounded bg-primary p-2 text-white">{{ __('Submit registration') }}</button>
+            <button class="rounded bg-primary p-2 text-white">{{ $vi ? 'Lưu và tiếp tục' : 'Save and continue' }}</button>
         </form>
         <form method="post" action="{{ route('delegate.logout') }}">@csrf<button>{{ __('Sign out') }}</button></form>
     @elseif (session('delegate_challenge.expires', 0) <= now()->timestamp)
@@ -33,6 +35,8 @@
             @php($wait = max(0, session('otp_retry_at.send', 0) - now()->timestamp))
             <button data-resend-wait="{{ $wait }}" @disabled($wait > 0) class="rounded bg-primary p-2 text-white">{{ __('Email me a code') }}<span data-countdown>{{ $wait ? ' ('.$wait.'s)' : '' }}</span></button>
         </form>
+        <p>{{ $vi ? 'Mã OTP có hiệu lực trong 10 phút.' : 'Your six-digit code expires in 10 minutes.' }}</p>
+        @include('registration.social')
     @else
         <form method="post" action="{{ route('delegate.verify') }}" class="grid gap-3 otp-form">
             @csrf

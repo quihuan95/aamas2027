@@ -50,7 +50,7 @@ class DelegateAccessTest extends TestCase
     public function test_approved_deadline_is_displayed_in_both_time_zones(): void
     {
         config(['aamas.early_date' => null]);
-        $this->get(route('registration.fees'))->assertOk()->assertDontSee('data-deadline', false);
+        $this->get(route('registration.fees'))->assertOk()->assertSee('2027-03-17 23:59 AoE')->assertSee('2027-03-18 18:59');
         config(['aamas.early_date' => '2027-04-03']);
         $this->get(route('registration.fees'))->assertOk()
             ->assertSee('2027-04-03 23:59 AoE')->assertSee('2027-04-04 18:59');
@@ -87,9 +87,9 @@ class DelegateAccessTest extends TestCase
         $this->get(route('delegate.account'))->assertOk()->assertSee('Charge information is currently unavailable.');
         (require database_path('migrations/2026_12_04_000003_create_onepay_charges.php'))->up();
         $this->get(route('delegate.account'))->assertOk()->assertSee('No charges have been issued.');
-        $this->post(route('delegate.save'), ['country' => 'ZZ', 'orcid' => 'invalid'])->assertSessionHasErrors(['country', 'orcid', 'gala_dinner']);
+        $this->post(route('delegate.save'), ['country' => 'ZZ', 'orcid' => 'invalid'])->assertSessionHasErrors(['country', 'orcid']);
         $this->post(route('delegate.save'), [
-            'full_name' => 'Lê Minh An', 'badge_name' => 'An Le', 'gala_dinner' => 'no',
+            'given_name' => 'Lê Minh', 'family_name' => 'An', 'badge_name' => 'An Le', 'gala_dinner' => 'no',
             'country' => 'VN', 'affiliation' => 'Example University', 'phone' => '0781 234 567', 'position' => 'Student',
         ])->assertSessionHas('saved');
         $this->assertDatabaseHas('delegate_profiles', ['email'=>$email,'full_name'=>'Lê Minh An','phone'=>'+84781234567']);

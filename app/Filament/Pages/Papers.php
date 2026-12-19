@@ -16,6 +16,40 @@ class Papers extends StaffPage
     protected string $view = 'filament.papers';
     public $file;
 
+    protected function getViewData(): array
+    {
+        $reviews = [];
+        foreach (DB::table('delegate_draft_steps')->where('step',4)->cursor() as $row) {
+            $draft = json_decode(\Illuminate\Support\Facades\Crypt::decryptString($row->payload),true);
+            foreach (preg_split('/\R/', $draft['paper_ids'] ?? '', flags:PREG_SPLIT_NO_EMPTY) as $paperId) {
+                $reviews[] = ['email'=>$row->email,'paper_id'=>$paperId];
+            }
+        }
+        return ['reviews'=>$reviews];
+    }
+
+    public function review(string $email, string $paperId, bool $approved): void
+    {
+        abort_unless(static::canAccess(),403);
+        DB::transaction(function () use ($email,$paperId,$approved) {
+            $query = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4]);
+            $row = $query->lockForUpdate()->firstOrFail();
+            $draft = json_decode(\Illuminate\Support\Facades\Crypt::decryptString($row->payload),true);
+            $ids = preg_split('/\R/', $draft['paper_ids'] ?? '', flags:PREG_SPLIT_NO_EMPTY);
+            if (!in_array($paperId,$ids,true)) return;
+            if ($approved) {
+                if (!DB::table('accepted_papers')->where('paper_id',$paperId)->exists()) {
+                    $this->addError('review','Cần nhập bài vào danh sách bài được nhận trước khi duyệt.');
+                    return;
+                }
+                DB::table('accepted_paper_authors')->insertOrIgnore(['paper_id'=>$paperId,'email'=>$email]);
+            }
+            $draft['paper_reviews'][$paperId] = $approved ? 'approved' : 'declined';
+            $draft['paper_ids'] = implode("\n", array_diff($ids,[$paperId]));
+            $query->update(['payload'=>\Illuminate\Support\Facades\Crypt::encryptString(json_encode($draft,JSON_THROW_ON_ERROR)), 'updated_at'=>now()]);
+        });
+    }
+
     public function import(): void
     {
         abort_unless(static::canAccess(), 403);

@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Support\RegistrationPricing;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
+
+class GroupRegistrationController extends Controller
+{
+    public function show(Request $request)
+    {
+        app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
+        $payer = $request->session()->get('delegate_email');
+        $group = $payer ? DB::table('registration_groups')->where('payer',$payer)->latest('id')->first() : null;
+        $members = $group ? json_decode(Crypt::decryptString($group->roster),true) : [];
+        $groupPaid = $group?->charge_id && DB::table('delegate_charges')->where('id',$group->charge_id)->whereNotNull('paid_at')->exists();
+        $completed = DB::table('delegate_draft_steps')->whereIn('email', array_column($members,'email'))
+            ->where('step',7)->pluck('email')->all();
+        return response()->view('registration.group',compact('payer','group','members','completed','groupPaid'))->header('Cache-Control','private, no-store');
+    }
+
+    public function save(Request $request)
+    {
+        $payer = $request->session()->get('delegate_email');
+        abort_unless($payer,403);
+        $lang = $request->query('lang') === 'vi' ? 'vi' : 'en';
+        $rules = [
+            'members'=>'required|array|min:1|max:100',
+            'members.*.email'=>'required|email|max:254|distinct:ignore_case',
+            'members.*.name'=>'required|string|max:255',
+            'members.*.category'=>['required',Rule::in(array_diff(config('delegate_steps.3.2.category.3'),['Student/Retired']))],
+            'members.*.package'=>['required',Rule::in(array_keys(config('registration_fees.Regular')))],
+        ];
+        $pay = $request->input('action') === 'checkout';
+        if ($pay) $rules += ['buyer'=>'required|string|max:255','address'=>'required|string|max:1000','billing_email'=>'required|email|max:254'];
+        $data = $request->validate($rules);
+        $members = array_values(array_map(fn ($row)=>array_intersect_key($row,array_flip(['email','name','category','package'])), $data['members']));
+        foreach ($members as &$member) $member['email'] = strtolower($member['email']);
+        unset($member);
+        $id = DB::transaction(function () use ($payer,$members,$pay,$data,$lang) {
+            $profile = DB::table('delegate_profiles')->where('email',$payer)->lockForUpdate()->first();
+            if (!$profile) throw \Illuminate\Validation\ValidationException::withMessages(['members'=>__('Please complete your delegate profile first.')]);
+            $group = DB::table('registration_groups')->where('payer',$payer)->latest('id')->lockForUpdate()->first();
+            if ($group?->charge_id) return $group->charge_id;
+            $newData = ['roster'=>Crypt::encryptString(json_encode($members,JSON_THROW_ON_ERROR)),'updated_at'=>now()];
+            if ($group) {
+                DB::table('registration_groups')->where('id',$group->id)->update($newData);
+                $groupId = $group->id;
+            } else {
+                $groupId = DB::table('registration_groups')->insertGetId($newData+['payer'=>$payer,'created_at'=>now()]);
+            }
+            if (!$pay) return null;
+            $settings = RegistrationPricing::settings();
+            $exchange = $settings['usd_vnd'];
+            $total = 0;
+            $rows = [];
+            foreach ($members as $member) {
+                if (DB::table('registration_group_members')->where('email',$member['email'])->exists()) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['members'=>__('A delegate already has a group registration.')]);
+                }
+                DB::table('registration_group_members')->insert(['email'=>$member['email'],'group_id'=>$groupId,'category'=>$member['category'],'package'=>$member['package']]);
+                $quote = RegistrationPricing::quote([3=>$member,5=>$member]);
+                if (!$settings['rates_approved'] || !$exchange || $quote['total'] === null) throw \Illuminate\Validation\ValidationException::withMessages(['members'=>__('Payment awaits approved rates for every delegate and the exchange rate.')]);
+                $total += $quote['total'];
+                $rows[] = [$member['name'].' · '.$quote['rows'][0][0],1,$quote['total'],$quote['total']];
+            }
+            $snapshot = ['billing'=>array_intersect_key($data,array_flip(['buyer','address','billing_email'])),
+                'quote'=>['rows'=>$rows,'total'=>$total],'exchange_rate'=>$exchange,'group_id'=>$groupId];
+            $id = DB::table('delegate_charges')->insertGetId(['invoice_ref'=>'AAMAS27-G'.$groupId,'email'=>$payer,
+                'amount_vnd'=>round($exchange*$total),'invoice_snapshot'=>Crypt::encryptString(json_encode($snapshot,JSON_THROW_ON_ERROR)),
+                'created_at'=>now(),'updated_at'=>now()]);
+            DB::table('registration_groups')->where('id',$groupId)->update(['charge_id'=>$id]);
+            foreach ($members as $member) {
+                $url = route('delegate.show',compact('lang'));
+                $body = $lang === 'vi' ? "Bạn có tên trong đăng ký nhóm AAMAS 2027. Dùng email này để bổ sung thông tin cá nhân, bài báo, chế độ ăn và visa. $url"
+                    : "You are included in an AAMAS 2027 group registration. Sign in with this email to complete your personal, paper, dietary and visa details. $url";
+                dispatch(function () use ($member,$body) {
+                    Mail::raw($body,fn ($mail)=>$mail->to($member['email'])->subject('AAMAS 2027 · Group registration'));
+                })->afterCommit();
+            }
+            return $id;
+        },3);
+        return $id ? redirect()->route('delegate.account',compact('lang')) : redirect()->route('group.show',compact('lang'));
+    }
+}

@@ -10,15 +10,16 @@ class ConferencePageController extends Controller
 {
     public function home(Request $request): View
     {
-        return $this->page($request, 'registration.start');
+        return $this->fees($request);
     }
 
     public function fees(Request $request): View
     {
-        $date = config('aamas.early_date');
+        $settings = \App\Support\RegistrationPricing::settings();
+        $date = $settings['early'];
         $deadline = $date ? \Carbon\CarbonImmutable::createFromFormat('!Y-m-d', $date, 'Etc/GMT+12')->endOfDay() : null;
 
-        return $this->page($request, 'registration.fees')->with('deadline', $deadline);
+        return $this->page($request, 'registration.fees')->with(compact('deadline','settings'));
     }
 
     public function guide(Request $request, string $topic, ?string $section = null): View|RedirectResponse

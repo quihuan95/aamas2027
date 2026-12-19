@@ -9,10 +9,12 @@ return [
                 'vi' => ['Hạng đại biểu', 'Regular dành cho giảng viên và nhà nghiên cứu. Industry dành cho đại biểu doanh nghiệp. Hạng Student/Retired cần minh chứng. Khách mời và người nhận học bổng sử dụng mã được cấp.'],
             ],
             'groups' => [
-                'en' => ['Group Registration', 'The planned group option lets one payer select packages for several delegates and receive a single invoice. Each delegate completes their own paper, dietary and visa information.'],
+                'view' => 'registration.group-link',
+                'en' => ['Group Registration', 'Group registration lets one payer select packages for several delegates and receive a single invoice. Each delegate completes their own paper, dietary and visa information.'],
                 'vi' => ['Đăng ký nhóm', 'Theo quy trình đăng ký nhóm, một người chọn gói cho nhiều đại biểu và nhận một hóa đơn chung. Mỗi đại biểu tự bổ sung bài báo, chế độ ăn và thông tin visa.'],
             ],
             'changes' => [
+                'view' => 'registration.change-policy',
                 'en' => ['Changes and Refunds', 'The proposed policy allows delegates to upgrade by paying the difference and switch workshops on the same day free of charge. Refund terms await approval.'],
                 'vi' => ['Thay đổi và hoàn tiền', 'Theo chính sách đề xuất, đại biểu có thể nâng gói bằng cách trả phần chênh lệch và đổi workshop cùng ngày miễn phí. Điều kiện hoàn tiền đang chờ ban tổ chức phê duyệt.'],
             ],

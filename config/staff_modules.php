@@ -6,8 +6,5 @@ return [
     'Payments' => ['admin', 'finance'],
     'Papers' => ['admin', 'chairs'],
     'Visa' => ['admin', 'visa', 'signer'],
-    'Logistics' => ['admin', 'logistics'],
-    'CheckIn' => ['admin', 'checkin', 'logistics'],
-    'Reports' => ['admin', 'oversight', 'finance', 'logistics', 'chairs'],
     'Settings' => ['admin'],
 ];

@@ -4,6 +4,7 @@
 @php($vi = app()->getLocale() === 'vi')
 <div class="invoice-page">
     @include('registration.invoice-sheet', [
+        'quote'=>$snapshot['quote'] ?? null,
         'package'=>$snapshot['package'] ?? null,
         'services'=>$snapshot['services'] ?? [],
         'extraPapers'=>$snapshot['extra_paper'] ?? 0,

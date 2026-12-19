@@ -10,7 +10,6 @@ use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
-use Filament\Widgets\AccountWidget;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -29,7 +28,7 @@ class AdminPanelProvider extends PanelProvider
             ->login()
             ->darkMode(false)
             ->renderHook('panels::head.end', fn () => view('filament.theme'))
-            ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()], isRequired: true)
+            ->multiFactorAuthentication([\Filament\Auth\MultiFactor\App\AppAuthentication::make()], isRequired: ! app()->environment('local'))
             ->brandName('AAMAS 2027 · HBG/BTC')
             ->maxContentWidth(Width::SevenExtraLarge)
             ->colors([
@@ -37,10 +36,6 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->homeUrl(fn () => \App\Filament\Pages\Overview::getUrl())
-            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
-            ->widgets([
-                AccountWidget::class,
-            ])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

@@ -1,10 +1,15 @@
-.otp-actions { display:flex; align-items:center; flex-wrap:wrap; gap:1.25rem; }
+.otp-actions { display:flex; align-items:stretch; flex-wrap:wrap; gap:.65rem 1.25rem; }
 .otp-form input[name="code"] { max-width:19rem; letter-spacing:.16em; }
 body .otp-actions .otp-link, body .otp-help .otp-link { display:inline; width:auto; border:0; background:none; padding:.25rem 0; color:#146963; font:inherit; font-size:.9rem; text-decoration:underline; cursor:pointer; }
 body .otp-help .otp-link:disabled { color:#617284; cursor:default; text-decoration:none; }
 .otp-help { border-top:1px solid #dee5ec; padding-top:1rem; margin-top:1rem; }
 body .otp-help p, body .otp-help form { margin:0; }
 form#change-email[hidden] { display:none; }
+.policy-table {overflow-x:auto}
+.policy-table table {width:100%;min-width:34rem;border-collapse:collapse}
+.policy-table :is(th,td) {padding:.65rem .85rem;text-align:left;vertical-align:top;border-bottom:1px solid #dee5ec}
+.policy-table thead {background:#eef3f8}
+.delegate .otp-actions button {min-height:44px}
 
 .delegate .bar { position:relative; }
 .delegate .site-directory { margin:0; }

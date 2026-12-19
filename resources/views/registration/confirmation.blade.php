@@ -15,8 +15,17 @@
     <p>{{ $charge
         ? ($vi ? 'Mã QR, biên nhận và lịch hội nghị có trong mục Đăng ký của tôi.' : 'Your QR code, receipt and calendar file are available in My Registration.')
         : ($vi ? 'Đang chờ xác nhận thanh toán. Bạn có thể theo dõi trạng thái trong mục Đăng ký của tôi.' : 'Payment confirmation is pending. You can check the status in My Registration.') }}</p>
+    @if($charge)
+        <img width="128" height="128" src="{{ route('delegate.document',[$charge->id,'qr']) }}" alt="{{ $vi ? 'Mã QR đăng ký' : 'Registration QR code' }}">
+        @if(!empty($snapshot['package']))<p>{{ __('Package') }} · {{ $snapshot['package'] }}</p>@endif
+        @if(!empty($snapshot['papers']))<p>{{ __('Paper coverage') }} · {{ implode(', ',$snapshot['papers']) }}</p>@endif
+    @endif
     <div class="result-actions">
         <a class="action" href="{{ route('delegate.account',['lang'=>app()->getLocale()]) }}">{{ $vi ? 'Xem đăng ký của tôi' : 'View my registration' }}</a>
+        @if($charge)
+            <a class="action outline" href="{{ route('delegate.invoice',[$charge->id,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Xem và in Proforma' : 'View and print proforma' }}</a>
+            @if($hasLetter)<a class="action outline" href="{{ route('delegate.visa-letter') }}">{{ $vi ? 'Tải thư mời đã ký' : 'Download signed invitation' }}</a>@endif
+        @endif
         @if($charge)<a class="action outline" href="{{ route('delegate.receipt',$charge->id) }}">{{ $vi ? 'Tải biên nhận' : 'Download receipt' }}</a>@endif
     </div>
 </article></section>

@@ -14,6 +14,27 @@ class Payments extends StaffPage
     public string $reference = '';
     public string $amount = '';
 
+    public function reconcile(int $id): void
+    {
+        abort_unless(static::canAccess(),403);
+        DB::transaction(function () use ($id) {
+            $charge = DB::table('delegate_charges')->where('id',$id)->lockForUpdate()->firstOrFail();
+            if ($charge->paid_at) return;
+            if (now()->subDays(10)->gt($charge->created_at)) {
+                $this->addError('amount','Đơn đã hết hạn giữ giá. Kiểm tra quỹ phòng và số tiền trước khi lập khoản thu mới.');
+                return;
+            }
+            $snapshot = $charge->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($charge->invoice_snapshot),true) : [];
+            if (($snapshot['billing']['payment_method'] ?? '') === 'International card') return;
+            DB::table('delegate_charges')->where('id',$id)->update(['paid_at'=>now(),'updated_at'=>now()]);
+            $email = $charge->email;
+            dispatch(function () use ($email,$id) {
+                \Illuminate\Support\Facades\Mail::raw('Payment received. '.route('delegate.confirmation',$id),
+                    fn ($mail)=>$mail->to($email)->subject('AAMAS 2027 · Registration confirmation'));
+            })->afterCommit();
+        });
+    }
+
     public function issue(): void
     {
         abort_unless(static::canAccess(), 403);
@@ -24,9 +45,11 @@ class Payments extends StaffPage
             'amount'=>'required|integer|min:1|max:9999999999',
         ]);
         $steps = DB::table('delegate_draft_steps')->where('email', $this->email)
-            ->whereIn('step', [4,5,6,8])->pluck('payload','step')
+            ->whereIn('step', [3,4,5,6,8])->pluck('payload','step')
             ->map(fn ($payload) => json_decode(\Illuminate\Support\Facades\Crypt::decryptString($payload), true));
         $snapshot = [
+            'quote' => \App\Support\RegistrationPricing::quote($steps->all()),
+            'papers' => $steps->get(4,[])['selected'] ?? [],
             'billing' => $steps->get(8, []),
             'package' => $steps->get(5, [])['package'] ?? null,
             'services' => $steps->get(6, []),

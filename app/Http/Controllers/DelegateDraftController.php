@@ -19,16 +19,48 @@ class DelegateDraftController extends Controller
         if (!$email || !DB::table('delegate_profiles')->where('email', $email)->exists()) {
             return redirect()->route('delegate.show', compact('lang'));
         }
-        if ($step === 5) return redirect()->route('draft.edit', ['step'=>3,'lang'=>$lang]);
         app()->setLocale($lang);
         $sections = config('delegate_steps');
         $section = $sections[$step];
         $saved = DB::table('delegate_draft_steps')->where('email', $email)->pluck('payload','step')
             ->map(fn ($value) => json_decode(Crypt::decryptString($value), true, flags: JSON_THROW_ON_ERROR));
         $papers = $step === 4 ? $this->authorPapers($email)->get() : collect();
+        $showPaperStep = !empty($saved->get(3, [])['author']) || !empty($saved->get(4, [])['author'])
+            || ($step === 4 ? $papers->isNotEmpty() : $this->authorPapers($email)->exists());
+        if ($step === 4 && !$showPaperStep) {
+            return redirect()->route('draft.edit', ['step'=>5,'lang'=>$lang]);
+        }
         $profile = DB::table('delegate_profiles')->where('email',$email)->first();
-        return response()->view($lang === 'en' ? 'registration.draft-en' : 'registration.draft', compact('step','section','sections','saved','lang','papers','profile'))
+        return response()->view('registration.draft', compact('step','section','sections','saved','lang','papers','profile','showPaperStep'))
             ->header('Cache-Control','no-store, private');
+    }
+
+    public function preview(Request $request, int $step)
+    {
+        $email = $request->session()->get('delegate_email');
+        abort_unless($email && DB::table('delegate_profiles')->where('email',$email)->exists(),403);
+        $steps = DB::table('delegate_draft_steps')->where('email',$email)->pluck('payload','step')
+            ->map(fn ($value)=>json_decode(Crypt::decryptString($value),true))->all();
+        if ($step === 3) {
+            $category = $request->validate(['category'=>['required',Rule::in(config('delegate_steps.3.2.category.3'))]])['category'];
+            if (($steps[3]['category'] ?? '') !== $category) unset($steps[3]['proof_status']);
+            $steps[3]['category'] = $category;
+        } elseif ($step === 4) {
+            $ids = $request->validate(['selected'=>'nullable|array','selected.*'=>'string|distinct|max:255'])['selected'] ?? [];
+            $count = $this->authorPapers($email)->whereIn('p.paper_id',$ids)->where('p.track','!=','workshop')->count();
+            $steps[4]['extra_paper'] = max(0,(int)ceil($count/2)-1);
+        } elseif ($step === 5) {
+            $steps[5] = $request->validate(['package'=>['required',Rule::in(config('delegate_steps.5.2.package.3'))]]);
+        } else {
+            $steps[6] = $request->validate([
+                'guest_dinners'=>'nullable|integer|min:0|max:100','transfer'=>'nullable|boolean',
+                'transfer_direction'=>'required_if:transfer,1|in:Arrival,Departure,Arrival and departure',
+                'hotel'=>'nullable|boolean','room'=>'required_if:hotel,1|in:Deluxe,Deluxe Lake View',
+                'arrival'=>'required_if:hotel,1|date_format:Y-m-d','departure'=>'required_if:hotel,1|date_format:Y-m-d|after:arrival',
+            ]);
+        }
+        $quote = \App\Support\RegistrationPricing::quote($steps,$email);
+        return response()->json(['total'=>$quote['total']])->header('Cache-Control','private, no-store');
     }
 
     public function lookup(Request $request)
@@ -54,14 +86,12 @@ class DelegateDraftController extends Controller
                 $index = fn (array $names) => array_key_first(array_intersect($header, $names));
                 $id = $index(['id','paper id','paper_id','mã bài']);
                 $title = $index(['title','paper title','tên bài']);
-                $authors = $index(['email','author email','author_emails']);
-                if ($id === null || $title === null || $authors === null) throw new \UnexpectedValueException('Invalid paper sheet header');
+                if ($id === null || $title === null) throw new \UnexpectedValueException('Invalid paper sheet header');
                 $matches = [];
                 foreach ($rows as $row) {
                     $paperId = trim($row[$id] ?? '');
                     $paperTitle = trim($row[$title] ?? '');
-                    $keys = [$paperId,$paperTitle,...preg_split('/[;,]/', $row[$authors] ?? '')];
-                    if ($paperId !== '' && $paperTitle !== '' && in_array(mb_strtolower($query), array_map(fn ($key)=>mb_strtolower(trim($key)), $keys), true)) {
+                    if ($paperTitle !== '' && mb_strtolower($paperId) === mb_strtolower($query)) {
                         $matches[$paperId] = ['paper_id'=>$paperId, 'title'=>$paperTitle];
                     }
                 }
@@ -70,9 +100,8 @@ class DelegateDraftController extends Controller
                 return $target->withErrors(['lookup'=>$vi ? 'Chưa đọc được Google Sheet. Vui lòng thử lại hoặc liên hệ ban tổ chức.' : 'The paper sheet is unavailable. Please retry or contact the organisers.']);
             }
         }
-        $matches = DB::table('accepted_papers as p')->leftJoin('accepted_paper_authors as a','a.paper_id','=','p.paper_id')
-            ->where('p.paper_id',$query)->orWhere('p.title',$query)->orWhere('a.email',strtolower($query))
-            ->distinct()->get(['p.paper_id','p.title'])->map(fn ($row)=>(array)$row)->all();
+        $matches = DB::table('accepted_papers')->where('paper_id',$query)
+            ->get(['paper_id','title'])->map(fn ($row)=>(array)$row)->all();
         return $target->with('paper_matches', $matches);
     }
 
@@ -88,8 +117,11 @@ class DelegateDraftController extends Controller
         $email = $request->session()->get('delegate_email');
         abort_unless($email && DB::table('delegate_profiles')->where('email',$email)->exists(), 403);
         app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
+        if (now('Asia/Ho_Chi_Minh')->toDateString() >= '2027-04-30' && DB::table('delegate_charges')->where('email',$email)->whereNotNull('paid_at')->exists()) {
+            return back()->withErrors(['registration'=>__('Self-service changes have closed. Contact the organising committee.')]);
+        }
+        $pricing = \App\Support\RegistrationPricing::settings();
         $fields = config("delegate_steps.$step")[2];
-        if ($step === 3) $fields += config('delegate_steps.5')[2];
         $rules = [];
         foreach ($fields as $key => $field) {
             $rules[$key] = [$field[4] ?? 'nullable', ...match ($field[2]) {
@@ -97,7 +129,7 @@ class DelegateDraftController extends Controller
                 'checkbox' => ['boolean'],
                 'date' => ['date_format:Y-m-d'],
                 'email' => ['email','max:254'],
-                'number' => ['integer','between:0,5'],
+                'number' => ['integer','between:0,'.$pricing['limit']],
                 default => ['string','max:2000'],
             }];
         }
@@ -109,67 +141,124 @@ class DelegateDraftController extends Controller
                 }
             }
         }
-        if (in_array($step, [3,5], true) && $request->input('package') === 'Main') {
+        if ($step === 5) {
+            foreach ([1,2] as $day) {
+                $options = array_filter(array_map('trim',preg_split('/\R/',$pricing['workshop_'.$day] ?? '')));
+                if ($options) $rules['day_'.$day][] = Rule::in($options);
+            }
+        }
+        if ($step === 5 && $request->input('package') === 'Main') {
             $rules['day_1'] = $rules['day_2'] = ['exclude'];
         }
-        if (in_array($step, [3,5], true) && $request->input('package') === 'Main + 1 W/T Day') {
+        if ($step === 5 && in_array($request->input('package'), ['Main + 1 W/T Day','W/T Only (1 day)'], true)) {
+            if (!$request->filled('day_2')) $rules['day_1'][] = 'required';
             $rules['day_1'][] = 'prohibits:day_2';
         }
+        if ($step === 5 && in_array($request->input('package'), ['Main + 2 W/T Days','W/T Only (2 days)'], true)) {
+            $rules['day_1'][] = 'required';
+            $rules['day_2'][] = 'required';
+        }
+        if ($step === 5 && str_starts_with((string) $request->input('package'), 'W/T Only')) {
+            $rules['doctoral_consortium'][] = 'prohibited';
+        }
+        if ($step === 3) $rules['invitation_code'][] = 'required_if:category,Invited/Scholarship';
         if ($step === 6) {
+            $rules['transfer_direction'][] = 'required_if:transfer,1';
             $rules['departure'][] = 'after:arrival';
-            foreach (['transfer_type','transfer_direction'] as $key) {
+            foreach (['transfer_type','transfer_direction','flight_number','flight_date','flight_time'] as $key) {
                 array_unshift($rules[$key], 'exclude_unless:transfer,1');
             }
             if (!$request->boolean('dinner_enabled') && $request->has('service_cards')) {
                 unset($rules['guest_dinners'], $rules['companions']);
             } elseif ($request->boolean('dinner_enabled')) {
-                $rules['guest_dinners'] = ['required','integer','between:1,5'];
+                $rules['guests'] = ['sometimes','array','max:'.min((int)$pricing['limit'],max(0,$request->integer('guest_dinners')))];
+                $rules['guests.*'] = ['array:name,diet'];
+                $rules['guests.*.name'] = $rules['guests.*.diet'] = ['nullable','string','max:255'];
+                $rules['guest_dinners'] = ['required','integer','between:1,'.$pricing['limit']];
             }
         }
-        if ($step === 8) $rules['policies'] = ['accepted'];
-        $needsProof = $step === 3 && in_array($request->input('category'), ['Student','Retired','Student/Retired'], true);
+        if ($step === 7) {
+            foreach (['conduct','terms','privacy'] as $key) $rules[$key] = ['accepted'];
+            foreach (['dob','gender','nationality','arrival_date','departure_date','port'] as $key) {
+                array_unshift($rules[$key], 'exclude_unless:visa,1');
+                $rules[$key][] = 'required_if:visa,1';
+            }
+            $rules['before_payment'] = ['exclude_unless:visa,1','nullable','boolean'];
+            $rules['expiry'][] = 'after_or_equal:2027-11-07';
+            $rules['dob'][] = 'before:today';
+            $rules['departure_date'][] = 'after_or_equal:arrival_date';
+            $rules['allergies'][] = 'required_if:diet,Allergy';
+        }
+        $needsProof = $step === 3 && in_array($request->input('category'), ['Student','Retired','Student/Retired','Local / LMIC'], true);
         if ($needsProof) {
             $previous = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>3])->value('payload');
             $proof = $previous ? (json_decode(Crypt::decryptString($previous), true)['proof_path'] ?? null) : null;
+            if ($previous && (json_decode(Crypt::decryptString($previous),true)['category'] ?? null) !== $request->input('category')) $proof = null;
             $rules['proof'] = [$proof ? 'nullable' : 'required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'];
         }
         // Passport fields must never enter the unencrypted session as flashed input.
         $validator = validator($request->all(), $rules);
         if ($validator->fails()) {
             $response = back()->withErrors($validator);
-            if ($step === 7) return $response->withInput($request->only(['visa','logistics_form']));
+            if ($step === 7) return $response->withInput($request->only(['visa','logistics_form','conduct','terms','privacy','attendee_list','sponsors','photos','volunteer','wheelchair','interpreter','nursing']));
             if ($step === 8) return $response->withInput($request->only(array_keys($fields)));
             return $step === 6 ? $response->withInput($request->only([...array_keys($fields), 'service_cards','dinner_enabled'])) : $response->withInput($request->only(array_keys($fields)));
         }
         $data = $validator->validated();
+        if ($step === 7 && !$request->boolean('visa')) {
+            unset($data['before_payment']);
+        }
+        if ($step === 3 && $data['category'] === 'Student' && DB::table('accepted_papers')->where('registered_by_email',$email)->exists()) {
+            $previous = DB::table('delegate_draft_steps')->where(['step'=>3,'email'=>$email])->value('payload');
+            if ($previous && (json_decode(Crypt::decryptString($previous),true)['category'] ?? '') !== 'Student') {
+                return back()->withErrors(['category'=>__('Transfer paper coverage before downgrading to Student.')]);
+            }
+        }
+        if ($step === 3) {
+            $codes = \App\Support\RegistrationPricing::codes($pricing);
+            foreach (['discount_code','invitation_code'] as $field) {
+                if (empty($data[$field])) continue;
+                $entry = $codes[$data[$field]] ?? null;
+                if (!$entry) return back()->withInput()->withErrors([$field=>__('Unrecognised code.')]);
+                if ($entry['email'] && $entry['email'] !== strtolower($email)) return back()->withInput()->withErrors([$field=>__('This code was issued to another email.')]);
+            }
+        }
+        if ($step === 5 && !empty($data['doctoral_consortium'])) {
+            $selected = preg_split('/[\s,;]+/',strtolower($pricing['dc_emails'] ?? ''), flags:PREG_SPLIT_NO_EMPTY);
+            if (!in_array(strtolower($email),$selected,true)) return back()->withInput()->withErrors(['doctoral_consortium'=>__('Doctoral Consortium selection has not been confirmed for this email.')]);
+        }
         if ($step === 4) {
             $ids = $request->validate(['selected'=>'nullable|array','selected.*'=>'string|distinct|max:255'])['selected'] ?? [];
+            if (array_key_exists('author',$data) && !$data['author']) {
+                $ids = [];
+                unset($data['paper_ids']);
+            }
             $papers = $this->authorPapers($email)->whereIn('p.paper_id',$ids)->get();
             abort_unless($papers->count() === count($ids), 422);
             if ($papers->contains(fn ($p) => $p->registered_by_email && $p->registered_by_email !== $email)) {
                 return back()->withErrors(['selected'=>$request->query('lang') === 'vi' ? 'Một bài đã được đồng tác giả đăng ký. Hãy kiểm tra lại danh sách.' : 'A co-author has already registered one of these papers. Please review your selection.']);
             }
+            $categoryPayload = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>3])->value('payload');
+            $category = $categoryPayload ? json_decode(Crypt::decryptString($categoryPayload),true)['category'] ?? null : null;
+            if ($papers->contains('track','main') && $pricing['main_policy'] === 'B' && !in_array($category,['Regular','Industry'])) {
+                return back()->withErrors(['selected'=>__('Upgrade to Regular, or ask a co-author to cover this paper.')]);
+            }
+            $presenters = $request->validate(['paper_presenters'=>'nullable|array','paper_presenters.*'=>'nullable|string|max:255'])['paper_presenters'] ?? [];
+            $data['paper_presenters'] = array_intersect_key($presenters,array_flip($ids));
             $data['selected'] = $ids;
             $data['main'] = $papers->contains('track','main');
             $data['extra_paper'] = max(0,(int) ceil($papers->where('track','!=','workshop')->count()/2)-1);
         }
-        if ($step === 4 && $data['main']) {
-            $previous = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>5])->value('payload');
-            if ($previous && str_starts_with(json_decode(Crypt::decryptString($previous), true)['package'] ?? '', 'W/T Only')) {
-                return back()->withErrors(['selected'=>__('Main-track papers require a Main Conference package.')]);
+        if ($step === 3 && $pricing['main_policy'] === 'B' && !in_array($data['category'],['Regular','Industry'])) {
+            $payload = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4])->value('payload');
+            if ($payload && (json_decode(Crypt::decryptString($payload),true)['main'] ?? false)) {
+                return back()->withErrors(['category'=>__('Upgrade to Regular, or ask a co-author to cover this paper.')]);
             }
         }
-        if (in_array($step, [3,5], true) && str_starts_with($data['package'], 'W/T Only')) {
+        if ($step === 5 && str_starts_with($data['package'], 'W/T Only')) {
             $payload = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4])->value('payload');
             if ($payload && (json_decode(Crypt::decryptString($payload),true)['main'] ?? false)) {
                 return back()->withErrors(['package'=>__('Main-track papers require a Main Conference package.')]);
-            }
-        }
-        if ($step === 7) {
-            // Older drafts kept dietary preferences and consent alongside the passport fields.
-            $legacy = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>7])->value('payload');
-            if ($legacy) {
-                $data += array_intersect_key(json_decode(Crypt::decryptString($legacy), true), array_flip(['diet','allergies','access','policies','updates']));
             }
         }
         if ($needsProof) {
@@ -179,24 +268,132 @@ class DelegateDraftController extends Controller
             }
             unset($data['proof']);
             $data['proof_path'] = $proof;
-            $data['proof_status'] = 'pending';
+            $data['proof_status'] = $request->hasFile('proof') ? 'pending' : (json_decode(Crypt::decryptString($previous),true)['proof_status'] ?? 'pending');
         }
-        $now = now();
-        $payloads = [$step => $data];
-        if ($step === 3) {
-            $packageFields = config('delegate_steps.5')[2];
-            $payloads[5] = array_intersect_key($data, $packageFields);
-            $payloads[3] = array_diff_key($data, $packageFields);
+        DB::transaction(function () use ($email,$step,$data) {
+            if ($step === 4) {
+                DB::table('delegate_profiles')->where('email',$email)->lockForUpdate()->first();
+                $prior = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4])->lockForUpdate()->first();
+                $priorData = $prior ? json_decode(Crypt::decryptString($prior->payload),true) : [];
+                $data['paper_reviews'] = $priorData['paper_reviews'] ?? [];
+                if ($data['author'] ?? true) {
+                    $requests = trim(($priorData['paper_ids'] ?? '')."\n".($data['paper_ids'] ?? ''));
+                    $data['paper_ids'] = implode("\n", array_unique(preg_split('/\R/', $requests, flags:PREG_SPLIT_NO_EMPTY)));
+                }
+            }
+            DB::table('delegate_draft_steps')->upsert([[
+                'email'=>$email,'step'=>$step,'payload'=>Crypt::encryptString(json_encode($data,JSON_THROW_ON_ERROR)),
+                'created_at'=>now(),'updated_at'=>now(),
+            ]], ['email','step'], ['payload','updated_at']);
+        },3);
+        if ($step === 8 && $request->input('action') === 'checkout') {
+            return $this->checkout($request, $email);
         }
-        $rows = [];
-        foreach ($payloads as $number => $payload) {
-            $rows[] = ['email'=>$email, 'step'=>$number, 'payload'=>Crypt::encryptString(json_encode($payload, JSON_THROW_ON_ERROR)),
-                'created_at'=>$now, 'updated_at'=>$now];
-        }
-        DB::table('delegate_draft_steps')->upsert($rows, ['email','step'], ['payload','updated_at']);
         Log::channel('registration')->info('draft.step_saved', ['email'=>$email, 'step'=>$step]);
         $lang = $request->query('lang') === 'vi' ? 'vi' : 'en';
         return $step === 8 ? redirect()->route('delegate.submitted', compact('lang'))
-            : redirect()->route('draft.edit', ['step'=>$step===4 ? 6 : $step+1,'lang'=>$lang]);
+            : redirect()->route('draft.edit', ['step'=>$step === 3 && !$request->boolean('author') && !$this->authorPapers($email)->exists() ? 5 : $step+1,'lang'=>$lang]);
+    }
+
+    private function checkout(Request $request, string $email)
+    {
+        $lang = app()->getLocale();
+        $charge = DB::transaction(function () use ($email) {
+            $profile = DB::table('delegate_profiles')->where('email',$email)->lockForUpdate()->first();
+            $reference = sprintf('AAMAS27-%06d',$profile->id);
+            $steps = DB::table('delegate_draft_steps')->where('email',$email)->lockForUpdate()->pluck('payload','step')
+                ->map(fn ($payload)=>json_decode(Crypt::decryptString($payload),true))->all();
+            $choices = ['category'=>$steps[3]['category'] ?? '', 'discount'=>$steps[3]['discount_code'] ?? '',
+                'package'=>$steps[5]['package'] ?? '', 'services'=>$steps[6] ?? [], 'papers'=>$steps[4]['selected'] ?? [],'billing'=>$steps[8] ?? []];
+            $existing = DB::table('delegate_charges')->where('invoice_ref',$reference)->first();
+            if ($existing) {
+                if (!$existing->paid_at && now()->subDays(10)->gt($existing->created_at)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('The payment hold has expired. Contact the organising committee.')]);
+                }
+                $issued = $existing->invoice_snapshot ? json_decode(Crypt::decryptString($existing->invoice_snapshot),true) : [];
+                if (isset($issued['choices']) && $issued['choices'] != $choices) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Contact registration support to adjust the issued invoice.')]);
+                }
+                return $existing;
+            }
+
+            $logistics = $steps[7] ?? [];
+            if (empty($steps[3]['category']) || empty($steps[5]['package']) || empty($logistics['terms']) || empty($logistics['privacy']) || empty($logistics['conduct'])) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Complete the category, package and consent steps before payment.')]);
+            }
+            $settings = \App\Support\RegistrationPricing::settings();
+            $groupMember = DB::table('registration_group_members')->where('email',$email)->first();
+            if ($groupMember && ($steps[3]['category'] !== $groupMember->category || $steps[5]['package'] !== $groupMember->package)) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Your group order covers').' · '.$groupMember->category.' · '.$groupMember->package]);
+            }
+            if ($groupMember && !DB::table('registration_groups as g')->join('delegate_charges as c','c.id','=','g.charge_id')
+                ->where('g.id',$groupMember->group_id)->whereNotNull('c.paid_at')->exists()) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Your group payment is awaiting confirmation.')]);
+            }
+            $quote = \App\Support\RegistrationPricing::quote($steps,$email);
+            if (!$settings['rates_approved'] || $quote['total'] === null || empty($settings['usd_vnd'])) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Your draft is saved. Payment awaits confirmation of the applicable fees and exchange rate.')]);
+            }
+            $papers = $steps[4]['selected'] ?? [];
+            if ($quote['total'] > 0 && (($steps[8]['payment_method'] === 'International bank transfer' && empty($settings['swift'])) ||
+                ($steps[8]['payment_method'] === 'Domestic bank transfer' && empty($settings['vietqr'])))) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Bank transfer instructions await confirmation.')]);
+            }
+            if ($papers) {
+                $records = DB::table('accepted_papers')->whereIn('paper_id',$papers)->orderBy('paper_id')->lockForUpdate()->get();
+                if ($records->count() !== count($papers) || $records->contains(fn ($p)=>$p->registered_by_email && $p->registered_by_email !== $email)) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Review paper coverage before payment.')]);
+                }
+                if ($records->contains('track','main') && (str_starts_with($steps[5]['package'],'W/T Only') ||
+                    ($settings['main_policy'] === 'pending') ||
+                    ($settings['main_policy'] === 'B' && !in_array($steps[3]['category'],['Regular','Industry'])))) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Main-track coverage requires an eligible category and Main package under the confirmed author policy.')]);
+                }
+                DB::table('accepted_papers')->whereIn('paper_id',$papers)->update(['registered_by_email'=>$email]);
+            }
+            // Serialise inventory checks across payers before reserving any room nights or Gala tickets.
+            DB::table('registration_settings')->where('key','registration')->lockForUpdate()->first();
+            $allocations = [];
+            $services = $steps[6] ?? [];
+            if (!empty($services['guest_dinners'])) {
+                $allocations[] = ['Gala','2027-05-05',(int)$services['guest_dinners'],$settings['gala_stock']];
+            }
+            if (!empty($services['hotel'])) {
+                if (empty($settings['hotel_deadline']) || now('Asia/Ho_Chi_Minh')->toDateString() > $settings['hotel_deadline']) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Hotel booking is unavailable.')]);
+                }
+                $checkIn = \Carbon\CarbonImmutable::parse($services['arrival']);
+                $checkOut = \Carbon\CarbonImmutable::parse($services['departure']);
+                if ($checkOut->diffInDays($checkIn, true) > 366) {
+                    throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Review the hotel arrival and departure dates.')]);
+                }
+                for ($day = $checkIn; $day < $checkOut; $day = $day->addDay()) {
+                    $allocations[] = [$services['room'],$day->toDateString(),1,$settings[$services['room'] === 'Deluxe' ? 'deluxe_stock' : 'lake_stock']];
+                }
+            }
+            foreach ($allocations as [$item,$day,$quantity,$capacity]) {
+                $used = DB::table('registration_allocations as a')->join('delegate_charges as c','c.id','=','a.charge_id')
+                    ->where(['a.item'=>$item,'a.day'=>$day])->where(fn ($q)=>$q->whereNotNull('c.paid_at')->orWhere('a.expires_at','>',now()))->lockForUpdate()->get()->sum('quantity');
+                if (!is_numeric($capacity) || $used+$quantity > $capacity) throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Unavailable').' · '.$item.' · '.$day]);
+            }
+            $snapshot = ['choices'=>$choices,'billing'=>$steps[8],'package'=>$steps[5]['package'],'services'=>$steps[6] ?? [],'papers'=>$papers,
+                'extra_paper'=>$steps[4]['extra_paper'] ?? 0,'quote'=>$quote,'exchange_rate'=>$settings['usd_vnd'],'swift'=>$settings['swift'],'vietqr'=>$settings['vietqr']];
+            $id = DB::table('delegate_charges')->insertGetId(['email'=>$email,'invoice_ref'=>$reference,
+                'amount_vnd'=>round($quote['total']*$settings['usd_vnd']), 'paid_at'=>$quote['total'] == 0 ? now() : null,
+                'invoice_snapshot'=>Crypt::encryptString(json_encode($snapshot,JSON_THROW_ON_ERROR)), 'created_at'=>now(),'updated_at'=>now()]);
+            if ($quote['total'] > 0 && $steps[8]['payment_method'] !== 'International card') {
+                $url = route('delegate.invoice',$id);
+                dispatch(function () use ($email,$url) {
+                    \Illuminate\Support\Facades\Mail::raw("Your proforma invoice and bank transfer instructions: $url",
+                        fn ($mail)=>$mail->to($email)->subject('AAMAS 2027 · Proforma invoice'));
+                })->afterCommit();
+            }
+            foreach ($allocations as [$item,$day,$quantity]) {
+                DB::table('registration_allocations')->insert(['charge_id'=>$id,'item'=>$item,'day'=>$day,'quantity'=>$quantity,'expires_at'=>now()->addDays(10)]);
+            }
+            return DB::table('delegate_charges')->find($id);
+        },3);
+        if ($charge->paid_at) return redirect()->route('delegate.confirmation',[$charge->id,'lang'=>$lang]);
+        return redirect()->route('delegate.account',compact('lang'));
     }
 }

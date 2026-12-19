@@ -11,17 +11,17 @@ class DelegateDraftTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_an_existing_split_name_is_shown_as_one_editable_field(): void
+    public function test_an_existing_split_name_is_preserved_in_both_fields(): void
     {
         $email = 'name@example.org';
         DB::table('delegate_profiles')->insert([
             'email'=>$email, 'given_name'=>'Minh An', 'family_name'=>'Lê', 'badge_name'=>'An',
             'affiliation'=>'University', 'country'=>'VN', 'position'=>'Student',
         ]);
-        foreach (['en'=>'Full name', 'vi'=>'Họ và tên'] as $lang=>$label) {
+        foreach (['en'=>'Given name', 'vi'=>'Tên'] as $lang=>$label) {
             $this->withSession(['delegate_email'=>$email])->get(route('delegate.show', compact('lang')))
-                ->assertOk()->assertSeeText($label)->assertSee('value="Minh An Lê"', false)
-                ->assertDontSee('name="given_name"', false)->assertDontSee('name="family_name"', false);
+                ->assertOk()->assertSeeText($label)->assertSee('value="Minh An"', false)
+                ->assertSee('name="given_name"', false)->assertSee('name="family_name"', false);
         }
     }
 
@@ -38,30 +38,26 @@ class DelegateDraftTest extends TestCase
             DB::table('accepted_papers')->insert(['paper_id'=>$id,'title'=>"Paper $id",'track'=>'main','paper_type'=>'full']);
             DB::table('accepted_paper_authors')->insert(['paper_id'=>$id,'email'=>$email]);
         }
-        $this->post(route('draft.save',4), ['selected'=>['A','B','C']])->assertRedirect(route('draft.edit',['step'=>6,'lang'=>'en']));
+        $this->post(route('draft.save',4), ['selected'=>['A','B','C']])->assertRedirect(route('draft.edit',['step'=>5,'lang'=>'en']));
         $paperDraft = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4])->value('payload');
         $this->assertSame(1,json_decode(Crypt::decryptString($paperDraft),true)['extra_paper']);
         $this->post(route('draft.save',5), ['package'=>'W/T Only'])->assertSessionHasErrors('package');
         $this->post(route('draft.save',4), ['selected'=>['unknown']])->assertStatus(422);
         DB::table('accepted_papers')->where('paper_id','B')->update(['registered_by_email'=>'coauthor@example.org']);
         $this->get(route('draft.edit',4))->assertOk()->assertSeeText('Registered by a co-author')
-            ->assertSee('value="B" disabled', false)->assertSeeText('Available');
+            ->assertSee('value="B" disabled', false)->assertSeeText('Presenter');
         $this->post(route('draft.save',4), ['selected'=>['B']])->assertSessionHasErrors('selected');
-        $this->get(route('draft.edit',5))->assertRedirect(route('draft.edit',['step'=>3,'lang'=>'en']));
-        $this->get(route('draft.edit',3))->assertOk()
-            ->assertSeeText('Materials, tea breaks, lunches and Welcome Reception')
-            ->assertSeeText('Choose one Workshop / Tutorial date')
-            ->assertSeeText('Choose sessions for each W/T day')
-            ->assertSeeText('Tea breaks and lunch on selected days')
-            ->assertSeeText('Doctoral Consortium is included at no additional charge for selected delegates');
-        $this->post(route('draft.save',3), ['category'=>'Regular','package'=>'Main + 1 W/T Day','day_1'=>'A','day_2'=>'B'])->assertSessionHasErrors('day_1');
-        $this->post(route('draft.save',3), ['category'=>'Regular','package'=>'Main + 2 W/T Days','day_1'=>'Workshop A','day_2'=>'Tutorial B'])
-            ->assertRedirect(route('draft.edit',['step'=>4,'lang'=>'en']));
-        $this->get(route('draft.edit',3))->assertSee('value="Main + 2 W/T Days" checked',false)->assertSee('Tutorial B');
+        $this->get(route('draft.edit',3))->assertOk()->assertDontSee('name="package"',false);
+        $this->post(route('draft.save',3), ['category'=>'Regular'])->assertRedirect(route('draft.edit',['step'=>4,'lang'=>'en']));
+        $this->get(route('draft.edit',5))->assertOk()->assertSeeText('Gala Dinner included');
+        $this->post(route('draft.save',5), ['package'=>'Main + 1 W/T Day','day_1'=>'A','day_2'=>'B'])->assertSessionHasErrors('day_1');
+        $this->post(route('draft.save',5), ['package'=>'Main + 2 W/T Days','day_1'=>'Workshop A','day_2'=>'Tutorial B'])
+            ->assertRedirect(route('draft.edit',['step'=>6,'lang'=>'en']));
+        $this->get(route('draft.edit',5))->assertSee('value="Main + 2 W/T Days"',false)->assertSee('Tutorial B');
         $services = ['service_cards'=>1,'dinner_enabled'=>1,'guest_dinners'=>2,'transfer'=>1,
             'transfer_direction'=>'Arrival','hotel'=>1,'room'=>'Deluxe','arrival'=>'2027-05-03','departure'=>'2027-05-07'];
         $this->post(route('draft.save',6), $services)->assertRedirect(route('draft.edit',['step'=>7,'lang'=>'en']));
-        $this->get(route('draft.edit',6))->assertSeeText('Conference Dinner — Additional Ticket')->assertSeeText('Airport Transfer — Noi Bai Airport')
+        $this->get(route('draft.edit',6))->assertSeeText('Extra Gala Dinner tickets')->assertSeeText('Airport Transfer — Noi Bai Airport')
             ->assertSee('value="Arrival" selected',false)->assertSee('value="Deluxe" selected',false)->assertSee('value="2"',false);
         $this->post(route('draft.save',6), ['service_cards'=>1])->assertRedirect();
         $stored = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>6])->value('payload');
@@ -70,10 +66,10 @@ class DelegateDraftTest extends TestCase
             foreach ([3,4,6,7,8] as $step) $this->get(route('draft.edit',compact('step','lang')))->assertOk();
         }
         $this->post(route('draft.save',3),['category'=>'Student/Retired'])->assertSessionHasErrors('proof');
-        $this->get(route('draft.edit',7))->assertSee('role="switch"',false)->assertDontSee('name="sponsors"',false);
+        $this->get(route('draft.edit',7))->assertSee('role="switch"',false)->assertSee('name="sponsors"',false);
         $this->post($url,['visa'=>1])->assertSessionHasErrors(['passport']);
         $this->post($url,['visa'=>1,'passport_name'=>'Example Delegate','passport'=>'SAMPLE123',
-            'expiry'=>'2031-03-01','policies'=>1])->assertRedirect(route('draft.edit',['step'=>8,'lang'=>'en']));
+            'expiry'=>'2031-03-01','conduct'=>1,'terms'=>1,'privacy'=>1,'nationality'=>'VN','dob'=>'1990-01-01','gender'=>'F','port'=>'Noi Bai','arrival_date'=>'2027-05-02','departure_date'=>'2027-05-08'])->assertRedirect(route('draft.edit',['step'=>8,'lang'=>'en']));
         $this->get(route('draft.edit',8))->assertSeeText('VietQR')->assertSeeText('SWIFT transfer')
             ->assertSeeText('Bank-transfer orders hold the displayed price for 10 days.')->assertDontSee('SAMPLE123');
         $this->post(route('draft.save',8), ['policies'=>1,'buyer'=>'Example','address'=>'Hanoi','billing_email'=>'test@example.org',
@@ -81,10 +77,10 @@ class DelegateDraftTest extends TestCase
         $this->get(route('delegate.submitted'))->assertOk()->assertSeeText('Payment confirmation is pending')->assertDontSeeText('Download receipt');
         $this->get(route('draft.edit',8))->assertSee('value="International bank transfer" checked',false);
 
-        $this->post($url,['passport'=>'discard-me','diet'=>'Vegan','policies'=>1])->assertRedirect();
+        $this->post($url,['passport'=>'discard-me','diet'=>'Vegan','conduct'=>1,'terms'=>1,'privacy'=>1])->assertRedirect();
         $payload = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>7])->value('payload');
         $this->assertStringNotContainsString('Vegan',$payload);
-        $this->assertSame([],json_decode(Crypt::decryptString($payload),true));
+        $this->assertArrayNotHasKey('passport',json_decode(Crypt::decryptString($payload),true));
     }
     public function test_profile_preferences_only_save_details_for_other(): void
     {
@@ -102,19 +98,101 @@ class DelegateDraftTest extends TestCase
             'accessibility'=>'Other','accessibility_other'=>'Quiet room',
         ])->assertSessionHasNoErrors();
         foreach (['vi','en'] as $lang) {
-            $this->get(route('delegate.show',compact('lang')))->assertOk()
-                ->assertSee('value="Other" selected',false)->assertSee('type="text" name="dietary_requirements_other"',false)
-                ->assertSee('value="Sesame allergy"',false)->assertSeeText('Quiet room');
+            $this->get(route('draft.edit',['step'=>7,'lang'=>$lang]))->assertOk()
+                ->assertSee('value="Sesame allergy"',false)->assertSee('value="Quiet room"',false);
         }
         $this->post(route('delegate.save'), $profile + [
             'dietary_requirements'=>'Vegan','dietary_requirements_other'=>'Sesame allergy',
             'accessibility'=>'None','accessibility_other'=>'Quiet room',
         ])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('delegate_profiles', ['email'=>$email,'dietary_requirements'=>'Vegan','accessibility'=>'None']);
-        $this->get(route('delegate.show'))->assertSee('value="Vegan" selected',false)->assertDontSee('Sesame allergy')->assertDontSee('Quiet room');
+        $this->get(route('draft.edit',7))->assertSee('value="Vegan" selected',false)->assertDontSee('Sesame allergy')->assertDontSee('Quiet room');
     }
 
-    public function test_paper_lookup_accepts_each_sheet_key_and_handles_unavailable_sheet(): void
+    public function test_individual_checkout_locks_the_price_and_group_checkout_issues_one_invoice(): void
+    {
+        $email = 'payer@example.org';
+        $this->withSession(['delegate_email'=>$email]);
+        $this->post(route('delegate.save'),['given_name'=>'An','family_name'=>'Le','badge_name'=>'An','country'=>'VN','affiliation'=>'Example'])->assertSessionHasNoErrors();
+        DB::table('registration_settings')->insert(['key'=>'registration','value'=>json_encode(['rates_approved'=>true,'usd_vnd'=>25000,'gala_stock'=>2,'swift'=>'Test bank'])]);
+        $this->travelTo(\Carbon\Carbon::parse('2027-02-01'));
+        $this->post(route('draft.save',3),['category'=>'Local / LMIC'])->assertSessionHasErrors('proof');
+        $this->post(route('draft.save',3),['category'=>'Invited/Scholarship'])->assertSessionHasErrors('invitation_code');
+        $this->post(route('draft.save',3),['category'=>'Industry'])->assertRedirect(route('draft.edit',['step'=>5,'lang'=>'en']));
+        $this->post(route('draft.save',5),['package'=>'W/T Only (1 day)'])->assertSessionHasErrors('day_1');
+        $this->post(route('draft.save',5),['package'=>'Main'])->assertSessionHasNoErrors();
+        $this->post(route('draft.save',6),['dinner_enabled'=>1,'guest_dinners'=>2])->assertSessionHasNoErrors();
+        $this->postJson(route('draft.preview',5),['package'=>'Main + 1 W/T Day'])->assertOk()->assertJsonPath('total',1195);
+        $this->postJson(route('draft.preview',6),['guest_dinners'=>1])->assertOk()->assertJsonPath('total',910);
+        $this->assertSame(775.0,\App\Support\RegistrationPricing::quote([3=>['category'=>'Student','proof_status'=>'rejected'],5=>['package'=>'Main']])['total']);
+        $consent = ['terms'=>1,'privacy'=>1,'conduct'=>1];
+        $this->post(route('draft.save',7),$consent+['visa'=>1,'expiry'=>'2027-11-06'])->assertSessionHasErrors('expiry');
+        $this->post(route('draft.save',7),$consent)->assertSessionHasNoErrors();
+        $billing = ['buyer'=>'Example','address'=>'Hanoi','billing_email'=>$email,'payment_method'=>'International bank transfer','action'=>'checkout'];
+        $this->post(route('draft.save',8),$billing)->assertSessionHasNoErrors();
+        $this->post(route('draft.save',8),$billing)->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('delegate_charges',1);
+        $this->assertDatabaseHas('delegate_charges',['amount_vnd'=>1045*25000]);
+        $this->get(route('group.show'))->assertOk();
+        $group = ['members'=>[['email'=>'member@example.org','name'=>'Member','category'=>'Retired','package'=>'Main']]];
+        $this->post(route('group.save'),$group)->assertSessionHasNoErrors();
+        $this->post(route('group.save'),$group+$billing)->assertSessionHasNoErrors();
+        $this->post(route('group.save'),$group+$billing)->assertSessionHasNoErrors();
+        $this->assertDatabaseCount('delegate_charges',2);
+        $this->assertDatabaseHas('delegate_charges',['amount_vnd'=>450*25000,'email'=>$email]);
+        $this->get(route('group.show'))->assertOk()->assertSeeText('member@example.org');
+        \Illuminate\Support\Facades\Storage::fake('local');
+        $member = 'member@example.org';
+        $this->withSession(['delegate_email'=>$member])->post(route('delegate.save'),[
+            'given_name'=>'Group','family_name'=>'Member','badge_name'=>'Member','country'=>'VN','affiliation'=>'Example',
+        ])->assertSessionHasNoErrors();
+        $this->post(route('draft.save',3),['category'=>'Retired','proof'=>\Illuminate\Http\UploadedFile::fake()->create('proof.pdf',2,'application/pdf')])->assertSessionHasNoErrors();
+        $this->post(route('draft.save',5),['package'=>'Main'])->assertSessionHasNoErrors();
+        $this->post(route('draft.save',7),$consent)->assertSessionHasNoErrors();
+        $this->post(route('draft.save',8),$billing)->assertSessionHasErrors('checkout');
+        DB::table('delegate_charges')->where('invoice_ref','like','AAMAS27-G%')->update(['paid_at'=>now()]);
+        $this->post(route('draft.save',8),$billing)->assertSessionHasNoErrors();
+        $this->assertTrue(DB::table('delegate_charges')->where(['email'=>$member,'amount_vnd'=>0])->whereNotNull('paid_at')->exists());
+    }
+
+    public function test_author_declaration_table_and_manual_paper_review(): void
+    {
+        $email = 'review@example.org';
+        $this->withSession(['delegate_email'=>$email])->post(route('delegate.save'), [
+            'given_name'=>'Mai','family_name'=>'Le','badge_name'=>'Mai Le','country'=>'VN','affiliation'=>'University',
+        ])->assertSessionHasNoErrors();
+        $this->get(route('draft.edit',4))->assertRedirect(route('draft.edit',['step'=>5,'lang'=>'en']));
+        $this->post(route('draft.save',3),['category'=>'Industry','author'=>1])->assertRedirect(route('draft.edit',['step'=>4,'lang'=>'en']));
+        foreach (['en'=>['I am an author of an accepted paper','Title','Cover','Presenter','Find by Paper ID'],
+                  'vi'=>['Tôi là tác giả bài được nhận','Tên bài','Giữ chỗ','Người trình bày','Tìm theo Paper ID']] as $lang=>$labels) {
+            $this->get(route('draft.edit',['step'=>4,'lang'=>$lang]))->assertOk()
+                ->assertSeeTextInOrder([$labels[0],'Paper ID',$labels[1],'Track',$labels[2],$labels[3],$labels[4],'Extra Paper Registration']);
+        }
+        DB::table('accepted_papers')->insert(['paper_id'=>'R1','title'=>'Sample paper','track'=>'main','paper_type'=>'full']);
+        $this->post(route('draft.save',4),['author'=>1,'paper_ids'=>'R1'])->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('accepted_paper_authors',['email'=>$email,'paper_id'=>'R1']);
+        $this->actingAs(\App\Models\User::factory()->create(['staff_role'=>'admin']));
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('admin'));
+        \Livewire\Livewire::test(\App\Filament\Pages\Papers::class)->assertSee('R1')->call('review',$email,'R1',true)->assertHasNoErrors();
+        $this->get(route('draft.edit',4))->assertOk()->assertSeeText('Sample paper')->assertSeeText('Approved');
+    }
+
+    public function test_admin_can_edit_registration_rates_and_review_operational_pages(): void
+    {
+        $admin = \App\Models\User::factory()->create(['staff_role'=>'admin']);
+        $this->actingAs($admin);
+        \Filament\Facades\Filament::setCurrentPanel(\Filament\Facades\Filament::getPanel('admin'));
+        \Livewire\Livewire::test(\App\Filament\Pages\Settings::class)
+            ->set('values.gala',140)->set('values.limit',4)
+            ->set('values.dc_emails',"first@example.org\nsecond@example.org")->call('save')->assertHasNoErrors();
+        $this->assertSame("first@example.org\nsecond@example.org", \App\Support\RegistrationPricing::settings()['dc_emails']);
+        $this->get(route('registration.fees'))->assertOk()->assertSeeText('USD 140');
+        foreach ([\App\Filament\Pages\Delegates::class,\App\Filament\Pages\Visa::class,\App\Filament\Pages\Payments::class] as $page) {
+            \Livewire\Livewire::test($page)->assertStatus(200);
+        }
+    }
+
+    public function test_paper_lookup_matches_only_the_paper_id_and_handles_unavailable_sheet(): void
     {
         $email = 'author@example.org';
         $this->withSession(['delegate_email'=>$email])->post(route('delegate.save'), [
@@ -128,8 +206,9 @@ class DelegateDraftTest extends TestCase
             ->push(['access_token'=>'test-token'])
             ->push(['values'=>[['Email','ID','Title'],[$email,'A42','A sample paper']]])
             ->pushStatus(403);
-        foreach ([$email,'A42','A sample paper'] as $key) {
-            $this->post(route('papers.lookup'),['lookup'=>$key])->assertSessionHas('paper_matches', [['paper_id'=>'A42','title'=>'A sample paper']]);
+        $this->post(route('papers.lookup'),['lookup'=>'A42'])->assertSessionHas('paper_matches', [['paper_id'=>'A42','title'=>'A sample paper']]);
+        foreach ([$email,'A sample paper'] as $key) {
+            $this->post(route('papers.lookup'),['lookup'=>$key])->assertSessionHas('paper_matches', []);
         }
         $this->post(route('papers.lookup'),['lookup'=>'Missing'])->assertSessionHas('paper_matches', []);
         config(['services.paper_sheet.id'=>'unavailable']);

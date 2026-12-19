@@ -1,12 +1,15 @@
-<form method="post" action="{{ route('papers.lookup',['lang'=>$lang]) }}">
-@csrf
-<label>{{ $lang==='vi' ? 'Tra cứu bằng email tác giả, mã bài hoặc tên bài đầy đủ' : 'Look up a paper by author email, paper ID or full title' }}
-<input name="lookup" maxlength="1000" required type="search"></label>
-<button>{{ $lang==='vi' ? 'Tra cứu bài báo' : 'Find paper' }}</button>
-</form>
+<label>{{ $vi ? 'Tìm theo Paper ID (khi email không khớp)' : 'Find by Paper ID (when your email does not match)' }}
+    <input form="paper-lookup" name="lookup" maxlength="255" required type="search">
+</label>
+<button form="paper-lookup">{{ $vi ? 'Tìm bài' : 'Find paper' }}</button>
 @if(session()->has('paper_matches'))
-<div role="status">@forelse(session('paper_matches') as $match)
-<p><strong>{{ $match['paper_id'] }}</strong> · {{ $match['title'] }}</p>
-@empty<p>{{ $lang==='vi' ? 'Không tìm thấy bài phù hợp.' : 'No matching paper found.' }}</p>
-@endforelse</div>
+    @forelse(session('paper_matches') as $match)
+        <label><input type="checkbox" name="paper_ids" value="{{ $match['paper_id'] }}">
+            {{ $match['paper_id'] }} · {{ $match['title'] }} — {{ $vi ? 'Yêu cầu BTC xác minh' : 'Request organiser review' }}</label>
+    @empty
+        <p role="status">{{ $vi ? 'Không tìm thấy mã bài.' : 'Paper ID not found.' }}</p>
+    @endforelse
+@endif
+@if(!empty($draft['paper_ids']))
+    <p>{{ $vi ? 'Mã bài đã gửi xác minh' : 'Paper IDs submitted for review' }}: {{ $draft['paper_ids'] }}</p>
 @endif

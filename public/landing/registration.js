@@ -65,7 +65,14 @@ if (badge) {
         preview.textContent = badge.value;
         organisation.textContent = affiliation.value;
     };
-    badge.addEventListener('input', updateBadge);
+    let automatic = !badge.value;
+    const fillName = () => {
+        if (automatic) badge.value = [badge.form.elements.given_name.value, badge.form.elements.family_name.value].filter(Boolean).join(' ').slice(0, 30);
+        updateBadge();
+    };
+    for (const field of [badge.form.elements.given_name, badge.form.elements.family_name]) field.addEventListener('input', fillName);
+    badge.addEventListener('input', () => { automatic = !badge.value; updateBadge(); });
+    fillName();
     affiliation.addEventListener('input', updateBadge);
     updateBadge();
 }
@@ -104,11 +111,17 @@ if (wizard) {
         const proof = wizard.querySelector('[data-field="proof"]');
         if (proof) {
             const category = wizard.elements.category.value;
-            proof.hidden = !['Student','Retired','Student/Retired'].includes(category);
-            wizard.querySelectorAll('[data-fee-group]').forEach(group => {
-                group.hidden = group.dataset.feeGroup !== category;
+            proof.hidden = !['Student','Retired','Student/Retired','Local / LMIC'].includes(category);
+        }
+        if (wizard.elements.package) {
+            const selected = wizard.elements.package.value;
+            wizard.querySelectorAll('[data-field="day_1"],[data-field="day_2"]').forEach(row => {
+                row.hidden = selected === 'Main';
+                row.querySelector('select').disabled = row.hidden;
             });
-            wizard.querySelector('[data-fee-pending]').hidden = ['Regular','Student'].includes(category);
+            const dc = wizard.querySelector('[data-dc]');
+            dc.hidden = selected.startsWith('W/T Only');
+            dc.querySelector('input').disabled = dc.hidden;
         }
         if (wizard.elements.service_cards) {
             wizard.querySelectorAll('.addon').forEach(card => {
@@ -117,14 +130,52 @@ if (wizard) {
                     field.disabled = !enabled;
                 });
             });
+            wizard.querySelectorAll('[data-guest-index]').forEach(row => {
+                const active = wizard.elements.dinner_enabled?.checked && Number(row.dataset.guestIndex) < Number(wizard.elements.guest_dinners.value);
+                row.hidden = !active;
+                row.disabled = !active;
+            });
             const vi = document.documentElement.lang === 'vi';
-            const services = [wizard.elements.hotel.checked && (vi ? 'Khách sạn' : 'Hotel'), wizard.elements.transfer.checked && (vi ? 'Đưa đón sân bay' : 'Airport transfer'),
-                wizard.elements.dinner_enabled.checked && Number(wizard.elements.guest_dinners.value) > 0 && (vi ? 'Vé tiệc × ' : 'Dinner × ')+wizard.elements.guest_dinners.value];
+            const services = [wizard.elements.hotel?.checked && (vi ? 'Khách sạn' : 'Hotel'), wizard.elements.transfer.checked && (vi ? 'Đưa đón sân bay' : 'Airport transfer'),
+                wizard.elements.dinner_enabled?.checked && Number(wizard.elements.guest_dinners.value) > 0 && (vi ? 'Vé tiệc × ' : 'Dinner × ')+wizard.elements.guest_dinners.value];
             document.querySelector('[data-summary="Additional services"]').textContent = services.filter(Boolean).join(', ') || '—';
         }
     };
     wizard.addEventListener('input', refresh);
     refresh();
+}
+
+const priceForm = document.querySelector('form[data-preview]');
+if (priceForm) {
+    const output = document.querySelector('[data-total]');
+    const fields = new Set(['category','package','selected[]','guest_dinners','transfer','transfer_direction','hotel','room','arrival','departure']);
+    let timer;
+    let lastRequest;
+    const updatePrice = () => {
+        clearTimeout(timer);
+        lastRequest?.abort();
+        lastRequest = new AbortController();
+        const {signal} = lastRequest;
+        output.textContent = output.dataset.pending;
+        timer = setTimeout(async () => {
+            const body = new URLSearchParams();
+            for (const [name,value] of new FormData(priceForm)) {
+                if (fields.has(name) && value !== '') body.append(name,value);
+            }
+            try {
+                const response = await fetch(priceForm.dataset.preview, {
+                    method:'POST', signal, body, headers:{Accept:'application/json','X-CSRF-TOKEN':priceForm.elements._token.value}
+                });
+                if (!response.ok) return;
+                const {total} = await response.json();
+                if (!signal.aborted && total !== null) {
+                    output.textContent = Number(total).toLocaleString(document.documentElement.lang,{minimumFractionDigits:2,maximumFractionDigits:2}) + ' USD';
+                }
+            } catch { /* Keep pending until a valid quote is available. */ }
+        },180);
+    };
+    priceForm.addEventListener('change',updatePrice);
+    updatePrice();
 }
 
 document.querySelectorAll('[data-resend-wait]').forEach(resend => {
@@ -167,18 +218,19 @@ if (directory) {
     });
 }
 
-const paperSearch = document.querySelector('[data-paper-search]');
-if (paperSearch) {
-    const rows = document.querySelectorAll('.paper-row');
-    paperSearch.addEventListener('input', () => {
-        const id = paperSearch.value.trim().toLowerCase();
-        let matches = 0;
-        rows.forEach(row => {
-            row.hidden = !row.querySelector('.paper-id').textContent.toLowerCase().includes(id);
-            if (!row.hidden) matches++;
-        });
-        document.querySelector('[data-paper-empty]').hidden = matches > 0;
-    });
+const paperAuthor = document.querySelector('[data-paper-author]');
+if (paperAuthor) {
+    const fields = document.querySelector('[data-paper-fields]');
+    const updatePapers = () => {
+        fields.hidden = fields.disabled = !paperAuthor.checked;
+        const warning = fields.querySelector('[data-paper-upgrade]');
+        if (warning) warning.hidden = !fields.querySelector('[data-upgrade="1"]:checked:not(:disabled)');
+        const count = fields.querySelectorAll('[data-extra-eligible="1"]:checked:not(:disabled)').length;
+        fields.querySelector('[data-extra-count]').textContent = Math.max(0, Math.ceil(count / 2) - 1);
+    };
+    paperAuthor.addEventListener('change', updatePapers);
+    fields.addEventListener('change', updatePapers);
+    updatePapers();
 }
 
 document.querySelectorAll('[data-invoice-field]').forEach(output => {
@@ -187,3 +239,57 @@ document.querySelectorAll('[data-invoice-field]').forEach(output => {
     field.addEventListener('input', update);
     update();
 });
+
+const roster = document.querySelector('[data-group-members]');
+if (roster) {
+    let next = roster.children.length;
+    document.querySelector('[data-add-member]').addEventListener('click', () => {
+        const member = roster.firstElementChild.cloneNode(true);
+        member.querySelectorAll('[name]').forEach(field => {
+            field.name = field.name.replace(/members\[\d+\]/, 'members[' + next + ']');
+            if (field.tagName === 'SELECT') field.selectedIndex = 0;
+            else field.value = '';
+        });
+        next++;
+        roster.append(member);
+        member.querySelector('input').focus();
+    });
+    roster.addEventListener('click', event => {
+        if (event.target.matches('[data-remove-member]') && roster.children.length > 1) event.target.closest('fieldset').remove();
+    });
+}
+
+const affiliationInput = document.querySelector('[data-ror-url]');
+if (affiliationInput) {
+    let timer;
+    const list = document.querySelector('#ror-affiliations');
+    affiliationInput.addEventListener('input', () => {
+        clearTimeout(timer);
+        list.replaceChildren();
+        const query = affiliationInput.value.trim();
+        if (query.length < 3) return;
+        timer = setTimeout(async () => {
+            try {
+                const url = new URL(affiliationInput.dataset.rorUrl);
+                url.searchParams.set('q', query);
+                const response = await fetch(url, {headers: {Accept:'application/json'}});
+                if (!response.ok) return;
+                const names = await response.json();
+                if (affiliationInput.value.trim() === query) list.replaceChildren(...names.map(name => new Option(name,name)));
+            } catch { /* Free-text affiliations remain available offline. */ }
+        },350);
+    });
+}
+
+// Keep the current step visible when the progress bar overflows on a phone.
+const progressViewport = document.querySelector('.progress-scroll');
+if (progressViewport) {
+    const current = progressViewport.querySelector('[aria-current="step"]');
+    const centerCurrentStep = () => {
+        if (!current || progressViewport.scrollWidth <= progressViewport.clientWidth) return;
+        const offset = current.getBoundingClientRect().left - progressViewport.getBoundingClientRect().left;
+        progressViewport.scrollLeft += offset - (progressViewport.clientWidth - current.offsetWidth) / 2;
+    };
+    centerCurrentStep();
+    window.addEventListener('resize', centerCurrentStep);
+}

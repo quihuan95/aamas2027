@@ -1,9 +1,12 @@
 @php
     $vi = $lang === 'vi';
     $services = old('service_cards') ? session()->getOldInput() : $saved->get(6, []);
+    $pricing = \App\Support\RegistrationPricing::settings();
+    $ticketLimit = \App\Support\RegistrationPricing::remainingGalaTickets($pricing);
+    $price = fn ($amount) => is_numeric($amount) ? number_format($amount,2).' USD' : ($vi ? 'Chờ BTC' : 'Pending');
     $options = [
-        'dinner_enabled' => [$vi ? 'Tiệc hội nghị — Vé bổ sung' : 'Conference Dinner — Additional Ticket', $vi ? 'Dành cho người đi cùng hoặc đại biểu đủ điều kiện' : 'For an accompanying guest or eligible delegate', $vi ? 'Thêm vé' : 'Add ticket', ['guest_dinners','companions']],
-        'transfer' => [$vi ? 'Đưa đón sân bay Nội Bài' : 'Airport Transfer — Noi Bai Airport', $vi ? 'Chọn chiều đón / tiễn và loại dịch vụ' : 'Select arrival / departure and transfer type', $vi ? 'Chọn' : 'Select', ['transfer_direction','transfer_type']],
+        'dinner_enabled' => [$vi ? 'Vé Gala Dinner mua thêm · '.$pricing['gala'].' USD' : 'Extra Gala Dinner tickets · USD '.$pricing['gala'], $vi ? 'Mỗi đại biểu được mua thêm tối đa '.$pricing['limit'].' vé' : 'Up to '.$pricing['limit'].' extra tickets per delegate', $vi ? 'Thêm vé' : 'Add ticket', ['guest_dinners','companions']],
+        'transfer' => [$vi ? 'Đưa đón sân bay Nội Bài' : 'Airport Transfer — Noi Bai Airport', $vi ? 'Chọn chiều đón / tiễn và nhập thông tin chuyến bay' : 'Select a transfer direction and enter your flight details', $vi ? 'Chọn' : 'Select', ['transfer_direction','flight_number','flight_date','flight_time']],
         'hotel' => ['JW Marriott Hotel Hanoi', $vi ? 'Đặt phòng cho chính bạn' : 'Book a room for your own stay', $vi ? 'Chọn phòng' : 'Choose room', ['room','arrival','departure','room_notes']],
     ];
 @endphp
@@ -11,17 +14,37 @@
 <p>{{ $vi ? 'Chỉ chọn những dịch vụ bạn cần.' : 'Select only the services you need.' }}</p>
 <input type="hidden" name="service_cards" value="1">
 @foreach($options as $key=>[$title,$description,$action,$keys])
+    @continue($key === 'hotel' && !empty($pricing['hotel_deadline']) && now('Asia/Ho_Chi_Minh')->toDateString() > $pricing['hotel_deadline'])
+    @continue($key === 'dinner_enabled' && $ticketLimit === 0)
     @php($on = $key === 'dinner_enabled' && !old('service_cards') ? !empty($services['guest_dinners']) : !empty($services[$key]))
     <section class="addon">
         <div class="addon-head">
             <div><h3>{{ $title }}</h3><p>{{ $description }}</p></div>
             <label class="addon-action">
-                <input type="checkbox" name="{{ $key }}" value="1" @checked($on) aria-label="{{ $action }} · {{ $title }}">
-                <span>{{ $action }}</span><span>{{ $vi ? 'Bỏ chọn' : 'Remove' }}</span>
+                <input class="delegate-switch" type="checkbox" role="switch" name="{{ $key }}" value="1" @checked($on) aria-label="{{ $action }} · {{ $title }}" aria-controls="addon-fields-{{ $key }}">
             </label>
         </div>
-        <div class="addon-fields">
+        <div class="addon-fields" id="addon-fields-{{ $key }}">
+        @if($key === 'transfer')
+            <p>{{ $vi ? 'Đón' : 'Arrival' }} · {{ $price($pricing['pickup']) }} / {{ $vi ? 'Tiễn' : 'Departure' }} · {{ $price($pricing['dropoff']) }}</p>
+        @elseif($key === 'hotel')
+            <p>Deluxe · {{ $price($pricing['Deluxe']) }} / {{ $vi ? 'đêm' : 'night' }}<br>
+            Deluxe Lake View · {{ $price($pricing['Deluxe Lake View']) }} / {{ $vi ? 'đêm' : 'night' }}</p>
+            @if(!empty($pricing['hotel_terms']))<p>{{ $pricing['hotel_terms'] }}</p>@endif
+        @endif
         @foreach($keys as $fieldKey)
+            @if($fieldKey === 'companions')
+                <div data-gala-guests>
+                @for($guest=0; $guest<$ticketLimit; $guest++)
+                    <fieldset data-guest-index="{{ $guest }}"><legend>{{ $vi ? 'Vé' : 'Ticket' }} {{ $guest+1 }}</legend>
+                    @foreach(['name'=>($vi ? 'Tên khách' : 'Guest name'),'diet'=>($vi ? 'Chế độ ăn' : 'Dietary need')] as $keyName=>$label)
+                        <label>{{ $label }}<input name="guests[{{ $guest }}][{{ $keyName }}]" value="{{ $services['guests'][$guest][$keyName] ?? '' }}" maxlength="255"></label>
+                    @endforeach</fieldset>
+                @endfor
+                @if(!empty($services['companions']))<label>{{ $vi ? 'Thông tin khách đã lưu' : 'Previously saved guest details' }}<textarea name="companions">{{ $services['companions'] }}</textarea></label>@endif
+                </div>
+                @continue
+            @endif
             @php($field = $section[2][$fieldKey])
             @if($fieldKey === 'transfer_type' && !$field[3])
                 <p>{{ $vi ? 'Loại dịch vụ đưa đón đang chờ Ban tổ chức xác nhận.' : 'Transfer types are awaiting confirmation.' }}</p>
@@ -35,7 +58,7 @@
             @elseif($field[2] === 'textarea')
                 <textarea name="{{ $fieldKey }}" maxlength="2000">{{ $services[$fieldKey] ?? '' }}</textarea>
             @else
-                <input type="{{ $field[2] }}" name="{{ $fieldKey }}" @if($fieldKey === 'guest_dinners') min="1" max="5" @endif value="{{ $services[$fieldKey] ?? ($fieldKey === 'guest_dinners' ? 1 : '') }}">
+                <input type="{{ $field[2] }}" name="{{ $fieldKey }}" @if($fieldKey === 'guest_dinners') min="1" max="{{ $ticketLimit }}" @endif value="{{ $services[$fieldKey] ?? ($fieldKey === 'guest_dinners' ? 1 : '') }}">
             @endif
             </label>
         @endforeach

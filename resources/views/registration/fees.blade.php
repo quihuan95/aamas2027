@@ -3,21 +3,38 @@
 @section('content')
   <section class="wrap fee-page">
     <div class="card">
-      <h1 class="text-4xl font-bold text-gray-900 mb-6">{{ __('Delegate registration') }}</h1>
-
-<p class="mb-8 text-gray-600">{{ __('Delegate registration is open. Verify your email and submit your profile to register.') }}</p><p class="mb-8"><a class="rounded bg-primary px-4 py-2 text-white" href="{{ route('delegate.show', ['lang' => app()->getLocale()]) }}">{{ __('Prepare my profile') }}</a></p>
+@php($vi = app()->getLocale() === 'vi')
+<h1>AAMAS 2027 · {{ $vi ? 'Phiếu đăng ký tham dự' : 'Registration form' }}</h1>
+<p>The 26th International Conference on Autonomous Agents and Multiagent Systems · 3–7 May 2027 · JW Marriott Hotel Hanoi, Vietnam</p>
+@include('registration.progress',['stage'=>0])
 @if ($deadline)
-    <p class="mb-6"><strong>{{ __('Early registration deadline') }}</strong><br>
+    <p class="mb-6"><strong>{{ app()->getLocale() === 'vi' ? 'Hạn Early (dự kiến)' : 'Early registration deadline (proposed)' }}</strong><br>
         <time datetime="{{ $deadline->toIso8601String() }}">{{ $deadline->format('Y-m-d H:i') }} AoE</time>
         · {{ $deadline->setTimezone('Asia/Ho_Chi_Minh')->format('Y-m-d H:i') }} ({{ __('Hanoi') }})
         <span class="block" data-deadline="{{ $deadline->toIso8601String() }}" data-ended="{{ __('Early registration has ended.') }}"></span>
     </p>
 @endif
-<p class="mb-6"><a class="font-semibold text-primary underline" href="{{ route('conference.guide', ['topic'=>'register','section'=>'groups','lang'=>app()->getLocale()]) }}">{{ app()->getLocale() === 'vi' ? 'Đăng ký theo nhóm' : 'Register for a Group' }}</a></p>
+<p>{{ app()->getLocale() === 'vi' ? 'Lịch dự kiến · Late đến' : 'Proposed schedule · Late through' }} {{ $settings['late'] }} (23:59 AoE) · On-site {{ app()->getLocale() === 'vi' ? 'sau hạn Late' : 'after Late' }}</p>
 <section id="packages" class="mb-8 scroll-mt-24"><h2 class="mb-4 text-2xl font-bold">{{ __('Package') }}</h2>
 @include('registration.fee-table')
-<p class="mb-4">{{ __('Main registration includes three conference days, materials, breaks, lunches and the Welcome Reception. Regular and Industry also include the Conference Dinner.') }}</p>
-<p class="mb-6">{{ __('Workshop-only registration includes breaks and lunch on the selected days. Selected Doctoral Consortium delegates can attend the consortium with a Main registration.') }}</p>
+<div class="reference-fees"><table><caption>{{ $vi ? 'Quyền lợi theo gói' : 'What is included' }}</caption>
+<thead><tr><th>{{ $vi ? 'Quyền lợi' : 'Benefit' }}</th><th>{{ $vi ? 'Gói có Main' : 'Main packages' }}</th><th>W/T only</th></tr></thead><tbody>
+@foreach([
+    ['Workshop/Tutorial (03–04/05)', $vi ? 'Theo số ngày chọn' : 'Selected days', $vi ? '1 hoặc 2 ngày' : '1 or 2 days'],
+    [$vi ? 'Hội nghị chính (05–07/05), tài liệu' : 'Main conference (5–7 May) and materials', __('Yes'), __('No')],
+    [$vi ? 'Giải lao và bữa trưa' : 'Tea breaks and lunch', __('Yes'), $vi ? 'Vào ngày W/T' : 'On W/T days'],
+    ['Welcome Reception', __('Yes'), __('No')],
+    ['Gala Dinner', $vi ? 'Có, mọi hạng' : 'All categories', $vi ? 'Có thể mua thêm' : 'Extra ticket available'],
+    ['Doctoral Consortium', $vi ? 'Miễn phí cho đại biểu được chọn' : 'Free for selected delegates', '—']
+] as [$benefit,$main,$workshop])
+<tr><th scope="row">{{ $benefit }}</th><td>{{ $main }}</td><td>{{ $workshop }}</td></tr>
+@endforeach
+</tbody></table></div>
+<p>{{ $vi ? 'Mỗi đại biểu được mua thêm tối đa '.$settings['limit'].' vé Gala Dinner, kể cả khi gói đã gồm vé.' : 'Each delegate may buy up to '.$settings['limit'].' extra Gala Dinner tickets, including delegates with a ticket in their package.' }} USD {{ $settings['gala'] }} / {{ $vi ? 'vé' : 'ticket' }}.</p>
+<div class="fee-actions">
+    <a class="action" href="{{ route('delegate.show',['lang'=>app()->getLocale()]) }}">{{ $vi ? 'Đăng ký ngay' : 'Register now' }}</a>
+    <a class="action" href="{{ route('group.show',['lang'=>app()->getLocale()]) }}">{{ $vi ? 'Đăng ký theo nhóm' : 'Register for a Group' }}</a>
+</div>
 <article class="grid max-w-7xl gap-3 rounded-lg bg-gray-50 p-6"><h2 class="text-xl font-bold">{{ __('Find your attendance package') }}</h2>
 <label for="main">{{ __('Will you attend the main conference?') }}</label>
 <select class="rounded border bg-white p-2" id="main"><option value="1">{{ __('Yes') }}</option><option value="0">{{ __('No') }}</option></select>
@@ -27,7 +44,7 @@
 <select class="rounded border bg-white p-2" id="paper"><option value="0">{{ __('No') }}</option><option value="1">{{ __('Yes') }}</option></select>
 <p><strong><output id="result" aria-live="polite"></output></strong></p></article>
 </section><section id="authors" class="mb-8 scroll-mt-24"><h2 class="mb-4 text-2xl font-bold">{{ __('For authors') }}</h2>
-{{ __('Use the email on your paper submission. When registration opens, you can select your accepted papers and their presenters. One registration covers up to two papers. Each additional pair requires an Extra Paper Registration.') }}
+{{ $vi ? 'Dùng email nộp bài để chọn bài được nhận và người trình bày. Mỗi đăng ký giữ chỗ hai bài. Mỗi hai bài tiếp theo cần thêm một Extra Paper Registration.' : 'Use your submission email to select accepted papers and their presenters. One registration covers two papers. Each additional pair requires an Extra Paper Registration.' }}
 </section><section id="hotel" class="mb-8 scroll-mt-24"><h2 class="mb-4 text-2xl font-bold">{{ __('Staying in Hanoi') }}</h2>
 {{ __('Delegates can book one Deluxe or Deluxe Lake View room for themselves at JW Marriott Hotel Hanoi during registration. Availability varies by night.') }}
 </section>
@@ -40,6 +57,7 @@
     ] as [$question, $answer])
         <details class="border-b py-3"><summary class="cursor-pointer font-semibold">{{ __($question) }}</summary><p class="mt-2">{{ __($answer) }}</p></details>
     @endforeach
+    @if(!empty($settings['support_email']))<p><a href="mailto:{{ $settings['support_email'] }}">{{ $settings['support_email'] }}</a> · {{ $vi ? 'Phản hồi trong hai ngày làm việc.' : 'Response within two working days.' }}</p>@endif
     <p class="mt-4"><a class="underline" href="{{ route('conference.guide', ['topic'=>'register','section'=>'changes','lang'=>app()->getLocale()]) }}">{{ __('Changes and refunds') }}</a> ·
     <a class="underline" href="{{ route('conference.guide', ['topic'=>'travel','section'=>'visa','lang'=>app()->getLocale()]) }}">{{ __('Visa invitation') }}</a></p>
 </section>

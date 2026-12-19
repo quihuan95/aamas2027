@@ -31,7 +31,9 @@ class OnepayController extends Controller
         return DB::transaction(function () use ($request, $charge, $email) {
             $bill = DB::table('delegate_charges')->where(['id'=>$charge,'email'=>$email])->lockForUpdate()->first();
             abort_unless($bill, 404);
-            abort_if($bill->paid_at, 409);
+            abort_if($bill->paid_at || !$bill->amount_vnd || ($bill->invoice_snapshot && now()->subDays(10)->gt($bill->created_at)), 409);
+            $snapshot = $bill->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($bill->invoice_snapshot),true) : [];
+            abort_if(in_array($snapshot['billing']['payment_method'] ?? '', ['International bank transfer','Domestic bank transfer']),409);
             $pending = DB::table('onepay_attempts')->where(['charge_id'=>$charge,'status'=>'pending'])->first();
             $ref = $pending?->reference ?? (string) Str::ulid();
             if (!$pending) DB::table('onepay_attempts')->insert([
@@ -69,6 +71,14 @@ class OnepayController extends Controller
             if ($code === '0') {
                 $number = $params['vpc_TransactionNo'] ?? '';
                 abort_if($number === '', 400);
+                if (!$bill->paid_at) {
+                    $email = $bill->email;
+                    $url = route('delegate.confirmation',$chargeId);
+                    dispatch(function () use ($email,$url) {
+                        \Illuminate\Support\Facades\Mail::raw("Your payment has been received. Confirmation and receipt: $url",
+                            fn ($mail)=>$mail->to($email)->subject('AAMAS 2027 · Registration confirmation'));
+                    })->afterCommit();
+                }
                 DB::table('delegate_charges')->where('id',$chargeId)->whereNull('paid_at')->update(['paid_at'=>now(),'updated_at'=>now()]);
                 DB::table('onepay_attempts')->where('reference',$ref)->update(['status'=>'paid','transaction_no'=>$number,'updated_at'=>now()]);
             } else {

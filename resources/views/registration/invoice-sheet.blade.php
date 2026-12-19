@@ -27,6 +27,14 @@
             @endif
         </dl>
     </div>
+    @if(!empty($billing['po']))<p>PO · {{ $billing['po'] }}</p>@endif
+    @if($invoice && !$invoice->paid_at)
+        @if(($billing['payment_method'] ?? '') === 'International bank transfer' && !empty($snapshot['swift']))
+            <p>SWIFT · {{ $snapshot['swift'] }}</p>
+        @elseif(($billing['payment_method'] ?? '') === 'Domestic bank transfer' && !empty($snapshot['vietqr']))
+            <img src="{{ $snapshot['vietqr'] }}" alt="VietQR" width="200">
+        @endif
+    @endif
     @include('registration.invoice-items')
-    <div class="invoice-total"><strong>{{ __('Total') }}</strong><strong>{{ $invoice ? number_format($invoice->amount_vnd).' VND' : __('To be calculated') }}</strong></div>
+    <div class="invoice-total"><strong>{{ __('Total') }}</strong><strong>{{ $invoice ? number_format($invoice->amount_vnd).' VND' : (isset($quote['total']) ? number_format($quote['total'],2).' USD' : __('To be calculated')) }}</strong></div>
 </article>

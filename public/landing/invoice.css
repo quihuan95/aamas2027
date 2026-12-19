@@ -29,6 +29,13 @@
 @container (max-width: 415px) {
     .invoice-parties {grid-template-columns: 1fr; gap: 18px}
     .invoice-sheet .invoice-meta {justify-content: start; text-align: left}
+    .invoice-lines thead {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+    .invoice-lines,.invoice-lines tbody {display:block}
+    .invoice-lines tr {display:grid;gap:.4em;padding:.8em 0;border-top:1px solid #dce0e2}
+    .invoice-sheet .invoice-lines td {padding:0}
+    .invoice-lines td:first-child {font-weight:700}
+    .invoice-lines td[data-label] {display:flex;justify-content:space-between;gap:1em;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:normal}
+    .invoice-lines td[data-label]::before {content:attr(data-label);text-align:left;color:#485e70}
 }
 @page invoice {size: A4 portrait; margin: 16mm}
 @media print {

@@ -1,0 +1,40 @@
+@extends('layouts.delegate')
+@php($vi = app()->getLocale() === 'vi')
+@section('content')
+<section class="wrap"><article class="card">
+<h1>{{ $vi ? 'Đăng ký theo nhóm' : 'Group registration' }}</h1>
+<p>{{ $vi ? 'Một người thanh toán và nhận hóa đơn chung. Mỗi đại biểu tự khai bài báo, chế độ ăn và visa.' : 'One payer receives a consolidated invoice. Each delegate completes their own papers, dietary needs and visa details.' }}</p>
+@if(!$payer)
+<a class="action" href="{{ route('delegate.show',['lang'=>app()->getLocale(),'next'=>'group']) }}">{{ $vi ? 'Đăng nhập bằng email của người trả tiền' : 'Sign in with the payer’s email' }}</a>
+@elseif($group?->charge_id)
+<p>{{ $groupPaid ? ($vi ? 'Hóa đơn chung đã thanh toán' : 'Group invoice paid') : ($vi ? 'Hóa đơn chung đang chờ thanh toán' : 'Group invoice awaiting payment') }}</p>
+@foreach($members as $member)<p>{{ $member['name'] }} · {{ $member['email'] }} · {{ in_array($member['email'],$completed) ? ($vi ? 'Đã khai thông tin hậu cần' : 'Logistics details submitted') : ($vi ? 'Chờ đại biểu bổ sung thông tin' : 'Awaiting delegate details') }}</p>@endforeach
+<a href="{{ route('delegate.invoice',[$group->charge_id,'lang'=>app()->getLocale()]) }}">{{ __('Invoice') }}</a>
+@else
+@foreach($errors->all() as $message)<p role="alert">{{ $message }}</p>@endforeach
+<form method="post" action="{{ route('group.save',['lang'=>app()->getLocale()]) }}">@csrf
+<div data-group-members>
+@foreach(old('members',$members ?: [[]]) as $index=>$member)
+<fieldset><legend>{{ $vi ? 'Đại biểu' : 'Delegate' }}</legend>
+@foreach(['email'=>'Email','name'=>($vi ? 'Họ tên' : 'Full name')] as $field=>$label)
+<label>{{ $label }} <input required name="members[{{ $index }}][{{ $field }}]" type="{{ $field === 'email' ? 'email' : 'text' }}" value="{{ $member[$field] ?? '' }}"></label>
+@endforeach
+@foreach(['category'=>array_diff(config('delegate_steps.3.2.category.3'),['Student/Retired']), 'package'=>array_keys(config('registration_fees.Regular'))] as $field=>$options)
+<label>{{ __($field === 'category' ? 'Delegate category' : 'Package') }}
+<select name="members[{{ $index }}][{{ $field }}]">@foreach($options as $option)<option value="{{ $option }}" @selected(($member[$field] ?? '') === $option)>{{ __($option) }}</option>@endforeach</select></label>
+@endforeach
+<button type="button" data-remove-member>{{ $vi ? 'Xóa đại biểu' : 'Remove delegate' }}</button></fieldset>
+@endforeach</div>
+<button type="button" data-add-member>{{ $vi ? 'Thêm đại biểu' : 'Add delegate' }}</button>
+<h2>{{ $vi ? 'Thông tin hóa đơn chung' : 'Group invoice details' }}</h2>
+@foreach(['buyer'=>__('Buyer or institution'),'address'=>__('Billing address'),'billing_email'=>__('Invoice email')] as $field=>$label)
+<label>{{ $label }} <input name="{{ $field }}" value="{{ old($field,$field === 'billing_email' ? $payer : '') }}"></label>
+@endforeach
+<div class="group-actions">
+    <button name="action" value="draft">{{ __('Save draft') }}</button>
+    <button name="action" value="checkout">{{ $vi ? 'Thanh toán cho nhóm' : 'Pay for group' }}</button>
+</div>
+</form>
+@endif
+</article></section>
+@endsection
