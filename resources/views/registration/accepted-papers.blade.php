@@ -8,7 +8,7 @@
 @endphp
 <label class="consent-row">
     <input type="hidden" name="author" value="0">
-    <input type="checkbox" name="author" value="1" data-paper-author @checked($author)>
+    <input type="checkbox" role="switch" class="delegate-switch" name="author" value="1" data-paper-author @checked($author)>
     <span>{{ $vi ? 'Tôi là tác giả bài được nhận' : 'I am an author of an accepted paper' }}</span>
 </label>
 <fieldset data-paper-fields>
@@ -26,7 +26,7 @@
                 <th scope="row">{{ $paper->paper_id }}</th>
                 <td class="coverage-title">{{ $paper->title }}</td>
                 <td><span class="coverage-label" aria-hidden="true">Track</span>{{ Str::headline($paper->track) }}</td>
-                <td><span class="coverage-label" aria-hidden="true">{{ $vi ? 'Giữ chỗ' : 'Cover' }}</span><input type="checkbox" name="selected[]" data-upgrade="{{ $showUpgrade && $paper->track === 'main' ? 1 : 0 }}" data-extra-eligible="{{ $paper->track !== 'workshop' ? 1 : 0 }}" aria-label="{{ $vi ? 'Giữ chỗ' : 'Cover' }} {{ $paper->paper_id }}" value="{{ $paper->paper_id }}" @disabled($locked) @checked(!$locked && in_array($paper->paper_id,old('selected',$draft['selected'] ?? [])))>
+                <td><span class="coverage-label" aria-hidden="true">{{ $vi ? 'Giữ chỗ' : 'Cover' }}</span><input type="checkbox" role="switch" class="delegate-switch" name="selected[]" data-upgrade="{{ $showUpgrade && $paper->track === 'main' ? 1 : 0 }}" data-extra-eligible="{{ $paper->track !== 'workshop' ? 1 : 0 }}" aria-label="{{ $vi ? 'Giữ chỗ' : 'Cover' }} {{ $paper->paper_id }}" value="{{ $paper->paper_id }}" @disabled($locked) @checked(!$locked && in_array($paper->paper_id,old('selected',$draft['selected'] ?? [])))>
                     @if($locked)<small class="coverage-owner">{{ $vi ? 'Đã được '.($paper->owner_name ?: 'đồng tác giả').' đăng ký' : 'Registered by '.($paper->owner_name ?: 'a co-author') }}</small>@endif
                 </td>
                 <td><span class="coverage-label" aria-hidden="true">{{ $vi ? 'Người trình bày' : 'Presenter' }}</span>@unless($locked)<input aria-label="{{ $vi ? 'Người trình bày' : 'Presenter' }} · {{ $paper->paper_id }}" name="paper_presenters[{{ $paper->paper_id }}]" maxlength="255" value="{{ $draft['paper_presenters'][$paper->paper_id] ?? '' }}">@else — @endunless</td>

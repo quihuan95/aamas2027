@@ -12,7 +12,7 @@
             'Phí đăng ký và thanh toán' => [
                 'early'=>['Hạn Early (AoE)','date'], 'late'=>['Hạn Late (AoE)','date'],
                 'extra'=>['Phí đăng ký bài bổ sung (USD)','number'],
-                'usd_vnd'=>['Tỷ giá VND/USD','number'],
+                'usd_vnd'=>['Tỷ giá bán USD của Vietcombank','rate'],
                 'swift'=>['Hướng dẫn chuyển khoản SWIFT','textarea'],
                 'vietqr'=>['URL HTTPS ảnh VietQR','url'],
                 'rates_approved'=>['BTC đã duyệt biểu phí để mở thanh toán','checkbox'],
@@ -39,11 +39,14 @@
             @foreach($fields as $key=>[$label,$type])
                 <label class="{{ $type === 'checkbox' ? 'staff-check' : '' }}">
                 @if($type === 'checkbox')
-                    <input type="checkbox" wire:model="values.{{ $key }}"> {{ $label }}
+                    <input type="checkbox" role="switch" class="delegate-switch" wire:model="values.{{ $key }}"> {{ $label }}
                 @else
                     <span>{{ $label }}</span>
                     @if($type === 'textarea')
                         <textarea rows="3" wire:model="values.{{ $key }}"></textarea>
+                    @elseif($type === 'rate')
+                        @php($exchange = \App\Support\VietcombankRate::usdSell())
+                        <output>{{ $exchange === null ? 'Tạm thời chưa lấy được tỷ giá' : number_format($exchange, 2, ',', '.').' VND / USD' }}</output>
                     @elseif($type === 'select')
                         <select wire:model="values.main_policy"><option value="pending">Chờ BTC quyết định</option><option value="A">A · Mọi hạng</option><option value="B">B · Regular / Industry</option></select>
                     @else

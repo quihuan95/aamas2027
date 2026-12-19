@@ -129,7 +129,8 @@ class DelegateDraftTest extends TestCase
         $this->post(route('draft.save',7),$consent+['visa'=>1,'expiry'=>'2027-11-06'])->assertSessionHasErrors('expiry');
         $this->post(route('draft.save',7),$consent)->assertSessionHasNoErrors();
         $billing = ['buyer'=>'Example','address'=>'Hanoi','billing_email'=>$email,'payment_method'=>'International bank transfer','action'=>'checkout'];
-        $this->post(route('draft.save',8),$billing)->assertSessionHasNoErrors();
+        $this->post(route('draft.save',8),$billing)->assertRedirect(route('draft.edit',['step'=>8,'lang'=>'en']));
+        $this->get(route('draft.edit',8))->assertOk()->assertSeeText('Test bank')->assertDontSeeText('Pay with OnePay');
         $this->post(route('draft.save',8),$billing)->assertSessionHasNoErrors();
         $this->assertDatabaseCount('delegate_charges',1);
         $this->assertDatabaseHas('delegate_charges',['amount_vnd'=>1045*25000]);

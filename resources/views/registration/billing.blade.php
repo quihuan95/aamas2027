@@ -21,7 +21,7 @@
 @foreach(config('delegate_choices.payment_method') as $value=>[$title,$description])
 <label class="choice"><input type="radio" required name="payment_method" value="{{ $value }}" @checked(old('payment_method',$saved->get(8,[])['payment_method'] ?? '')===$value)><span>{{ __($title) }}<small>{{ __($description) }}</small></span></label>
 @endforeach</fieldset>
-@php($exchange = \App\Support\RegistrationPricing::settings()['usd_vnd'])
-<p>VietQR · {{ is_numeric($exchange) ? number_format($exchange).' VND / USD' : ($vi ? 'Tỷ giá chờ BTC xác nhận' : 'Exchange rate pending confirmation') }}</p>
+@php($exchange = \App\Support\VietcombankRate::usdSell())
+<p>{{ $vi ? 'Tỷ giá bán USD của Vietcombank' : 'Vietcombank USD selling rate' }} · {{ is_numeric($exchange) ? number_format($exchange, 2, $vi ? ',' : '.', $vi ? '.' : ',').' VND / USD' : ($vi ? 'Tạm thời chưa lấy được tỷ giá' : 'Rate temporarily unavailable') }}</p>
 <p class="package-note">{{ $vi ? 'Đơn chuyển khoản giữ mức giá đã hiển thị trong 10 ngày. Đơn được xác nhận sau khi đối soát khoản tiền đã nhận.' : 'Bank-transfer orders hold the displayed price for 10 days. Confirmation follows reconciliation of funds.' }}</p>
 

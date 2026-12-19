@@ -34,12 +34,17 @@ class OnepayController extends Controller
             abort_if($bill->paid_at || !$bill->amount_vnd || ($bill->invoice_snapshot && now()->subDays(10)->gt($bill->created_at)), 409);
             $snapshot = $bill->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($bill->invoice_snapshot),true) : [];
             abort_if(in_array($snapshot['billing']['payment_method'] ?? '', ['International bank transfer','Domestic bank transfer']),409);
+            $processing = DB::table('onepay_attempts')->where(['charge_id'=>$charge,'status'=>'processing'])->exists();
+            if ($processing) return redirect()->route('delegate.invoice',[$charge,'lang'=>$request->query('lang')]);
             $pending = DB::table('onepay_attempts')->where(['charge_id'=>$charge,'status'=>'pending'])->first();
             $ref = $pending?->reference ?? (string) Str::ulid();
             if (!$pending) DB::table('onepay_attempts')->insert([
                 'charge_id'=>$charge,'reference'=>$ref,'created_at'=>now(),'updated_at'=>now(),
             ]);
             $params = [
+                'vpc_Currency'=>'VND','Title'=>'AAMAS 2027','AgainLink'=>isset($snapshot['choices'])
+                    ? route('draft.edit',[8,'lang'=>$request->query('lang') === 'vi' ? 'vi' : 'en'])
+                    : route('delegate.invoice',$charge),
                 'vpc_Version'=>'2','vpc_Command'=>'pay','vpc_AccessCode'=>config('onepay.access_code'),
                 'vpc_Merchant'=>config('onepay.merchant'),'vpc_Locale'=>$request->query('lang')==='vi'?'vn':'en',
                 'vpc_ReturnURL'=>route('onepay.return'),'vpc_CallbackURL'=>route('onepay.ipn'),
@@ -63,7 +68,9 @@ class OnepayController extends Controller
             abort_unless($chargeId, 404);
             $bill = DB::table('delegate_charges')->where('id',$chargeId)->lockForUpdate()->first();
             $attempt = DB::table('onepay_attempts')->where('reference',$ref)->first();
-            abort_unless(($params['vpc_Amount'] ?? null) === (string) ($bill->amount_vnd * 100)
+            abort_unless(($params['vpc_Currency'] ?? 'VND') === 'VND'
+                && ($params['vpc_CurrencyCode'] ?? 'VND') === 'VND'
+                && ($params['vpc_Amount'] ?? null) === (string) ($bill->amount_vnd * 100)
                 && ($params['vpc_OrderInfo'] ?? null) === $bill->invoice_ref, 400);
             $code = $params['vpc_TxnResponseCode'] ?? '';
             abort_if($code === '', 400);
@@ -79,16 +86,34 @@ class OnepayController extends Controller
                             fn ($mail)=>$mail->to($email)->subject('AAMAS 2027 · Registration confirmation'));
                     })->afterCommit();
                 }
-                DB::table('delegate_charges')->where('id',$chargeId)->whereNull('paid_at')->update(['paid_at'=>now(),'updated_at'=>now()]);
+                $bill->paid_at ??= now();
+                DB::table('delegate_charges')->where('id',$chargeId)->whereNull('paid_at')->update(['paid_at'=>$bill->paid_at,'updated_at'=>now()]);
                 DB::table('onepay_attempts')->where('reference',$ref)->update(['status'=>'paid','transaction_no'=>$number,'updated_at'=>now()]);
             } else {
-                DB::table('onepay_attempts')->where('reference',$ref)->update(['status'=>'failed','updated_at'=>now()]);
+                $status = match ($code) {
+                    '100', '300' => 'processing',
+                    '98', '99' => 'cancelled',
+                    default => 'failed',
+                };
+                if (in_array($attempt->status, ['pending','processing'], true)) {
+                    DB::table('onepay_attempts')->where('reference',$ref)->update(['status'=>$status,'updated_at'=>now()]);
+                }
             }
             return $bill;
         }, 3);
-        if ($request->routeIs('onepay.return') && $params['vpc_TxnResponseCode'] === '0'
+        if ($request->routeIs('onepay.return') && $request->session()->get('delegate_email') === $bill->email) {
+            $request->session()->flash('onepay_result_invoice', $bill->id);
+        }
+        if ($request->routeIs('onepay.return') && $bill->paid_at
             && $request->session()->get('delegate_email') === $bill->email) {
             return redirect()->route('delegate.confirmation', ['charge'=>$bill->id,'lang'=>($params['vpc_Locale'] ?? '') === 'vn' ? 'vi' : 'en']);
+        }
+        if ($request->routeIs('onepay.return') && $request->session()->get('delegate_email') === $bill->email
+            && preg_match('/^AAMAS27-\d+$/D', $bill->invoice_ref)) {
+            return redirect()->route('draft.edit',[8,'lang'=>($params['vpc_Locale'] ?? '') === 'vn' ? 'vi' : 'en']);
+        }
+        if ($request->routeIs('onepay.return') && $request->session()->get('delegate_email') === $bill->email) {
+            return redirect()->route('delegate.invoice',[$bill->id,'lang'=>($params['vpc_Locale'] ?? '') === 'vn' ? 'vi' : 'en']);
         }
         return $request->routeIs('onepay.ipn')
             ? response('responsecode=1&desc=confirm-success',200,['Content-Type'=>'text/plain'])

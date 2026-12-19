@@ -24,6 +24,9 @@ class OnepayTest extends TestCase
         $result = $this->withSession(['delegate_email'=>$email])->post($url)->assertRedirect();
         parse_str(parse_url($result->headers->get('Location'),PHP_URL_QUERY),$request);
         $this->assertSame('4500000',$request['vpc_Amount']);
+        $this->assertSame('VND',$request['vpc_Currency']);
+        $this->assertSame(route('delegate.invoice',$id),$request['AgainLink']);
+        $this->assertSame('AAMAS 2027',$request['Title']);
         $this->post($url)->assertRedirect();
         $this->assertDatabaseCount('onepay_attempts',1);
         $params = ['vpc_Amount'=>'4500000','vpc_MerchTxnRef'=>$request['vpc_MerchTxnRef'],'vpc_Merchant'=>'TEST',
@@ -36,10 +39,23 @@ class OnepayTest extends TestCase
         };
         $this->get(route('onepay.ipn',$params))->assertStatus(400);
         $this->get(route('onepay.ipn',$sign(['vpc_Amount'=>'2']+$params)))->assertStatus(400);
+        $this->get(route('onepay.ipn',$sign(['vpc_CurrencyCode'=>'USD']+$params)))->assertStatus(400);
         $this->assertDatabaseHas('delegate_charges',['id'=>$id,'paid_at'=>null]);
+        $invoice = route('delegate.invoice',[$id,'lang'=>'en']);
+        foreach (['300'=>'OnePay is processing your payment','99'=>'Payment cancelled','21'=>'Payment failed'] as $code=>$message) {
+            $notification = $sign(['vpc_TxnResponseCode'=>(string) $code]+$params);
+            $this->get(route('onepay.return',$notification))->assertRedirect($invoice);
+            $this->get($invoice)->assertOk()->assertSeeText($message)->assertSee('<dialog id="payment-result-dialog"',false);
+            $this->get($invoice)->assertDontSee('<dialog id="payment-result-dialog"',false);
+            if ($code === 99) {
+                $retry = $this->post($url)->assertRedirect();
+                parse_str(parse_url($retry->headers->get('Location'),PHP_URL_QUERY),$newRequest);
+                $params['vpc_MerchTxnRef'] = $newRequest['vpc_MerchTxnRef'];
+            }
+        }
         $this->get(route('onepay.ipn',$sign($params)))->assertSeeText('responsecode=1&desc=confirm-success',false);
         $this->get(route('onepay.return',$sign($params)))->assertRedirect(route('delegate.confirmation',['charge'=>$id,'lang'=>'en']));
-        $this->get(route('delegate.confirmation',$id))->assertOk()->assertSeeText(sprintf('AAMAS27-%06d',$profileId))->assertSeeText('Download receipt');
+        $this->get(route('delegate.confirmation',$id))->assertOk()->assertSeeText(sprintf('AAMAS27-%06d',$profileId))->assertSeeText('Payment successful')->assertSeeText('Download receipt')->assertSee('<dialog id="payment-result-dialog"',false);
         $this->get(route('delegate.document',[$id,'qr']))->assertOk()->assertSee('<svg',false);
         $this->get(route('delegate.document',[$id,'calendar']))->assertOk()->assertSee('BEGIN:VEVENT');
         $this->get(route('delegate.receipt',$id))->assertOk()->assertSee('INV1');

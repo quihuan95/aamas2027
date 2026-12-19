@@ -31,7 +31,11 @@ class DelegateDraftController extends Controller
             return redirect()->route('draft.edit', ['step'=>5,'lang'=>$lang]);
         }
         $profile = DB::table('delegate_profiles')->where('email',$email)->first();
-        return response()->view('registration.draft', compact('step','section','sections','saved','lang','papers','profile','showPaperStep'))
+        $invoice = $step === 8 ? DB::table('delegate_charges')
+            ->where(['email'=>$email,'invoice_ref'=>sprintf('AAMAS27-%06d',$profile->id)])->first() : null;
+        $snapshot = $invoice?->invoice_snapshot ? json_decode(Crypt::decryptString($invoice->invoice_snapshot),true) : [];
+        $paymentStatus = $invoice ? DB::table('onepay_attempts')->where('charge_id',$invoice->id)->orderByDesc('reference')->value('status') : null;
+        return response()->view('registration.draft', compact('step','section','sections','saved','lang','papers','profile','showPaperStep','invoice','snapshot','paymentStatus'))
             ->header('Cache-Control','no-store, private');
     }
 
@@ -298,7 +302,8 @@ class DelegateDraftController extends Controller
     private function checkout(Request $request, string $email)
     {
         $lang = app()->getLocale();
-        $charge = DB::transaction(function () use ($email) {
+        $exchange = \App\Support\VietcombankRate::usdSell();
+        $charge = DB::transaction(function () use ($email,$exchange) {
             $profile = DB::table('delegate_profiles')->where('email',$email)->lockForUpdate()->first();
             $reference = sprintf('AAMAS27-%06d',$profile->id);
             $steps = DB::table('delegate_draft_steps')->where('email',$email)->lockForUpdate()->pluck('payload','step')
@@ -331,8 +336,14 @@ class DelegateDraftController extends Controller
                 throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Your group payment is awaiting confirmation.')]);
             }
             $quote = \App\Support\RegistrationPricing::quote($steps,$email);
-            if (!$settings['rates_approved'] || $quote['total'] === null || empty($settings['usd_vnd'])) {
-                throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Your draft is saved. Payment awaits confirmation of the applicable fees and exchange rate.')]);
+            if (!$settings['rates_approved']) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Your draft is saved. Payment will open once the organising committee approves the fee schedule.')]);
+            }
+            if ($quote['total'] === null) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Your draft is saved. A price is missing for an item in your registration.')]);
+            }
+            if ($exchange === null) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('The Vietcombank exchange rate is temporarily unavailable. Please try again shortly.')]);
             }
             $papers = $steps[4]['selected'] ?? [];
             if ($quote['total'] > 0 && (($steps[8]['payment_method'] === 'International bank transfer' && empty($settings['swift'])) ||
@@ -377,9 +388,9 @@ class DelegateDraftController extends Controller
                 if (!is_numeric($capacity) || $used+$quantity > $capacity) throw \Illuminate\Validation\ValidationException::withMessages(['checkout'=>__('Unavailable').' · '.$item.' · '.$day]);
             }
             $snapshot = ['choices'=>$choices,'billing'=>$steps[8],'package'=>$steps[5]['package'],'services'=>$steps[6] ?? [],'papers'=>$papers,
-                'extra_paper'=>$steps[4]['extra_paper'] ?? 0,'quote'=>$quote,'exchange_rate'=>$settings['usd_vnd'],'swift'=>$settings['swift'],'vietqr'=>$settings['vietqr']];
+                'extra_paper'=>$steps[4]['extra_paper'] ?? 0,'quote'=>$quote,'exchange_rate'=>$exchange,'swift'=>$settings['swift'],'vietqr'=>$settings['vietqr']];
             $id = DB::table('delegate_charges')->insertGetId(['email'=>$email,'invoice_ref'=>$reference,
-                'amount_vnd'=>round($quote['total']*$settings['usd_vnd']), 'paid_at'=>$quote['total'] == 0 ? now() : null,
+                'amount_vnd'=>round($quote['total']*$exchange), 'paid_at'=>$quote['total'] == 0 ? now() : null,
                 'invoice_snapshot'=>Crypt::encryptString(json_encode($snapshot,JSON_THROW_ON_ERROR)), 'created_at'=>now(),'updated_at'=>now()]);
             if ($quote['total'] > 0 && $steps[8]['payment_method'] !== 'International card') {
                 $url = route('delegate.invoice',$id);
@@ -394,6 +405,9 @@ class DelegateDraftController extends Controller
             return DB::table('delegate_charges')->find($id);
         },3);
         if ($charge->paid_at) return redirect()->route('delegate.confirmation',[$charge->id,'lang'=>$lang]);
-        return redirect()->route('delegate.account',compact('lang'));
+        if ($request->input('payment_method') === 'International card' && config('onepay.merchant') && config('onepay.access_code') && config('onepay.secret')) {
+            return app(OnepayController::class)->start($request,$charge->id);
+        }
+        return redirect()->route('draft.edit',['step'=>8,'lang'=>$lang]);
     }
 }

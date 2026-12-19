@@ -2,6 +2,22 @@
 <link rel="stylesheet" href="{{ asset('landing/invoice.css') }}?v={{ filemtime(public_path('landing/invoice.css')) }}">
 @endpush
 <article class="invoice-sheet" aria-labelledby="invoice-title">
+    @if($invoice && !$invoice->paid_at)
+        @php
+            $status = $paymentStatus ?? \Illuminate\Support\Facades\DB::table('onepay_attempts')->where('charge_id',$invoice->id)->orderByDesc('reference')->value('status');
+            $message = match ($status) {
+                'failed' => $vi ? 'Thanh toán không thành công. Bạn có thể thử lại từ hóa đơn này.' : 'Payment failed. You can retry this invoice.',
+                'cancelled' => $vi ? 'Giao dịch đã hủy. Bạn có thể thanh toán lại khi sẵn sàng.' : 'Payment cancelled. You can try again when you are ready.',
+                'processing' => $vi ? 'OnePay đang xử lý giao dịch. Vui lòng chờ xác nhận trước khi thanh toán lại.' : 'OnePay is processing your payment. Please wait for confirmation before paying again.',
+                'pending' => $vi ? 'Chưa nhận được kết quả thanh toán từ OnePay.' : 'No payment result has been received from OnePay yet.',
+                default => null,
+            };
+        @endphp
+        @if($message)<p role="status"><strong>{{ $message }}</strong></p>@endif
+        @if($message && session('onepay_result_invoice') === $invoice->id)
+            @include('registration.payment-dialog', ['message'=>$message,'bill'=>$invoice])
+        @endif
+    @endif
     <div class="invoice-heading">
         <h2 id="invoice-title">{{ $vi ? 'Hóa đơn' : 'Invoice' }}</h2>
     </div>

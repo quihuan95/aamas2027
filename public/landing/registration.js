@@ -1,3 +1,9 @@
+const paymentDialog = document.getElementById('payment-result-dialog');
+if (paymentDialog) {
+    paymentDialog.querySelector('button').addEventListener('click', () => paymentDialog.close());
+    paymentDialog.showModal();
+}
+
 if (document.querySelector("#packages #result")) {
     const main = document.querySelector('#main');
     const days = document.querySelector('#days');

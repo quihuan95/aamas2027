@@ -10,6 +10,12 @@
 <section class="wrap"><article class="card registration-result">
     <span class="result-check" aria-hidden="true">✓</span>
     <h1>{{ $heading }}</h1>
+    @if($charge?->paid_at && $charge->amount_vnd > 0)
+        @if(session('onepay_result_invoice') === $charge->id)
+            @include('registration.payment-dialog', ['message'=>$vi ? 'Thanh toán thành công.' : 'Payment successful.','bill'=>$charge])
+        @endif
+        <p role="status"><strong>{{ $vi ? 'Thanh toán thành công' : 'Payment successful' }}</strong> · {{ $charge->invoice_ref }} · {{ number_format($charge->amount_vnd, 0, '.', $vi ? '.' : ',') }} VND</p>
+    @endif
     @if($registrationId)<strong>{{ $vi ? 'Mã đăng ký' : 'Registration ID' }}: {{ $registrationId }}</strong>
     @elseif($charge)<strong>{{ $vi ? 'Mã hóa đơn' : 'Invoice reference' }}: {{ $charge->invoice_ref }}</strong>@endif
     <p>{{ $charge

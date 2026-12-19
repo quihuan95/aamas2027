@@ -29,7 +29,7 @@ class Settings extends StaffPage
             'values.workshop_1'=>'nullable|string|max:20000','values.workshop_2'=>'nullable|string|max:20000','values.dc_emails'=>'nullable|string|max:50000',
             'values.limit'=>'required|integer|min:0|max:100', 'values.main_policy'=>'required|in:pending,A,B',
         ];
-        foreach (['usd_vnd','gala','extra','pickup','dropoff','Deluxe','Deluxe Lake View'] as $key)
+        foreach (['gala','extra','pickup','dropoff','Deluxe','Deluxe Lake View'] as $key)
             $rules['values.'.$key] = ($key === 'gala' ? 'required' : 'nullable').'|numeric|min:0';
         foreach (['Regular','Student','Local / LMIC'] as $group)
             foreach (array_keys(config('registration_fees.Regular')) as $package)

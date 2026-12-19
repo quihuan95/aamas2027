@@ -39,6 +39,8 @@
         <a href="{{ route('delegate.document',[$charge->id,'qr']) }}">{{ $vi ? 'Tải mã QR' : 'Download QR code' }}</a>
         <a href="{{ route('delegate.document',[$charge->id,'calendar']) }}">{{ $vi ? 'Tải lịch hội nghị' : 'Download calendar file' }}</a>
     </div>
+    @elseif($profile && $charge->invoice_ref === sprintf('AAMAS27-%06d',$profile->id))
+    <a class="action" href="{{ route('draft.edit',[8,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Đến bước 8 · Thanh toán' : 'Go to step 8 · Payment' }}</a>
     @elseif(in_array($billing['payment_method'] ?? '', ['International bank transfer','Domestic bank transfer']))
     <p>{{ $vi ? 'Xem hướng dẫn chuyển khoản trong hóa đơn.' : 'See the invoice for transfer instructions.' }}</p>
     @elseif(config('onepay.merchant') && config('onepay.access_code') && config('onepay.secret'))

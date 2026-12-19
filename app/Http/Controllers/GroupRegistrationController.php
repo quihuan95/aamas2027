@@ -41,7 +41,8 @@ class GroupRegistrationController extends Controller
         $members = array_values(array_map(fn ($row)=>array_intersect_key($row,array_flip(['email','name','category','package'])), $data['members']));
         foreach ($members as &$member) $member['email'] = strtolower($member['email']);
         unset($member);
-        $id = DB::transaction(function () use ($payer,$members,$pay,$data,$lang) {
+        $exchange = $pay ? \App\Support\VietcombankRate::usdSell() : null;
+        $id = DB::transaction(function () use ($payer,$members,$pay,$data,$lang,$exchange) {
             $profile = DB::table('delegate_profiles')->where('email',$payer)->lockForUpdate()->first();
             if (!$profile) throw \Illuminate\Validation\ValidationException::withMessages(['members'=>__('Please complete your delegate profile first.')]);
             $group = DB::table('registration_groups')->where('payer',$payer)->latest('id')->lockForUpdate()->first();
@@ -55,7 +56,9 @@ class GroupRegistrationController extends Controller
             }
             if (!$pay) return null;
             $settings = RegistrationPricing::settings();
-            $exchange = $settings['usd_vnd'];
+            if ($exchange === null) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['members'=>__('The Vietcombank exchange rate is temporarily unavailable. Please try again shortly.')]);
+            }
             $total = 0;
             $rows = [];
             foreach ($members as $member) {
@@ -64,7 +67,7 @@ class GroupRegistrationController extends Controller
                 }
                 DB::table('registration_group_members')->insert(['email'=>$member['email'],'group_id'=>$groupId,'category'=>$member['category'],'package'=>$member['package']]);
                 $quote = RegistrationPricing::quote([3=>$member,5=>$member]);
-                if (!$settings['rates_approved'] || !$exchange || $quote['total'] === null) throw \Illuminate\Validation\ValidationException::withMessages(['members'=>__('Payment awaits approved rates for every delegate and the exchange rate.')]);
+                if (!$settings['rates_approved'] || $quote['total'] === null) throw \Illuminate\Validation\ValidationException::withMessages(['members'=>__('Payment awaits approved fees for every delegate.')]);
                 $total += $quote['total'];
                 $rows[] = [$member['name'].' · '.$quote['rows'][0][0],1,$quote['total'],$quote['total']];
             }

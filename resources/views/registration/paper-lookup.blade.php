@@ -4,7 +4,7 @@
 <button form="paper-lookup">{{ $vi ? 'Tìm bài' : 'Find paper' }}</button>
 @if(session()->has('paper_matches'))
     @forelse(session('paper_matches') as $match)
-        <label><input type="checkbox" name="paper_ids" value="{{ $match['paper_id'] }}">
+        <label><input type="checkbox" role="switch" class="delegate-switch" name="paper_ids" value="{{ $match['paper_id'] }}">
             {{ $match['paper_id'] }} · {{ $match['title'] }} — {{ $vi ? 'Yêu cầu BTC xác minh' : 'Request organiser review' }}</label>
     @empty
         <p role="status">{{ $vi ? 'Không tìm thấy mã bài.' : 'Paper ID not found.' }}</p>
