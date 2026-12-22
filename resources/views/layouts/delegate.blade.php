@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="{{ app()->getLocale() }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@yield('title','Delegate Registration') · AAMAS 2027</title><link rel="stylesheet" href="{{ asset('landing/conference.css') }}"><link rel="stylesheet" href="{{ asset('landing/delegate.css') }}">
+<title>@yield('title','Delegate Registration') · AAMAS 2027</title><link rel="stylesheet" href="{{ asset('landing/registration-pages.css') }}"><link rel="stylesheet" href="{{ asset('landing/delegate.css') }}">
 <link rel="stylesheet" href="{{ asset('landing/switch.css') }}">
 @stack('styles')
 <script defer src="{{ asset('landing/registration.js') }}?v={{ filemtime(public_path('landing/registration.js')) }}"></script></head><body class="delegate">

@@ -1,4 +1,4 @@
-/* Shared by registration forms and the Filament panel, including its sign-in form. */
+/* Optional settings in the form and Filament panel. */
 :is(.delegate, .fi-body) input[type="checkbox"] {
     appearance: none;
     box-sizing: border-box;

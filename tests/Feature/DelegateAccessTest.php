@@ -93,7 +93,7 @@ class DelegateAccessTest extends TestCase
             'country' => 'VN', 'affiliation' => 'Example University', 'phone' => '0781 234 567', 'position' => 'Student',
         ])->assertSessionHas('saved');
         $this->assertDatabaseHas('delegate_profiles', ['email'=>$email,'full_name'=>'Lê Minh An','phone'=>'+84781234567']);
-        $this->get(route('delegate.account'))->assertOk()->assertSee('Delegate registration received.')->assertSee('landing/conference.css');
+        $this->get(route('delegate.account'))->assertOk()->assertSee('Your delegate profile is saved.')->assertSee('landing/registration-pages.css');
         $this->post(route('delegate.logout'))->assertSessionMissing('delegate_email');
         $this->post(route('delegate.send'), compact('email'));
         $this->post(route('delegate.verify'), compact('code'));

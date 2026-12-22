@@ -2,6 +2,9 @@
 <link rel="stylesheet" href="{{ asset('landing/invoice.css') }}?v={{ filemtime(public_path('landing/invoice.css')) }}">
 @endpush
 <article class="invoice-sheet" aria-labelledby="invoice-title">
+    @php
+        $expired = $expired ?? ($invoice?->transfer_hold_until && now()->greaterThanOrEqualTo($invoice->transfer_hold_until));
+    @endphp
     @if($invoice && !$invoice->paid_at)
         @php
             $status = $paymentStatus ?? \Illuminate\Support\Facades\DB::table('onepay_attempts')->where('charge_id',$invoice->id)->orderByDesc('reference')->value('status');
@@ -20,6 +23,9 @@
     @endif
     <div class="invoice-heading">
         <h2 id="invoice-title">{{ $vi ? 'Hóa đơn' : 'Invoice' }}</h2>
+        @if(!empty($snapshot['test_mode']) || (!$invoice && \App\Support\RegistrationPricing::testCheckout()))
+            <p role="status">{{ $vi ? 'Hóa đơn kiểm thử. Không thu tiền thật.' : 'Test invoice. No real money is collected.' }}</p>
+        @endif
     </div>
     <div class="invoice-parties">
         <div>
@@ -38,6 +44,10 @@
                 <dt>{{ $vi ? 'Số hóa đơn' : 'Invoice no.' }}</dt><dd>{{ $invoice->invoice_ref }}</dd>
                 @if($invoice->created_at)<dt>{{ $vi ? 'Ngày lập' : 'Date' }}</dt><dd>{{ substr($invoice->created_at, 0, 10) }}</dd>@endif
                 <dt>{{ $vi ? 'Thanh toán' : 'Payment' }}</dt><dd>{{ $invoice->paid_at ? ($vi ? 'Đã thanh toán' : 'Paid') : ($vi ? 'Chưa thanh toán' : 'Awaiting payment') }}</dd>
+                @if(!$invoice->paid_at && $invoice->transfer_hold_until)
+                    <dt>{{ $vi ? 'Giữ giá đến (giờ Hà Nội)' : 'Price held until (Hanoi time)' }}</dt>
+                    <dd>{{ \Carbon\CarbonImmutable::parse($invoice->transfer_hold_until)->setTimezone('Asia/Ho_Chi_Minh')->format('d/m/Y H:i') }}</dd>
+                @endif
             @else
                 <dt>{{ $vi ? 'Trạng thái' : 'Status' }}</dt><dd>{{ $vi ? 'Bản dự kiến' : 'Draft' }}</dd>
             @endif
@@ -45,7 +55,11 @@
     </div>
     @if(!empty($billing['po']))<p>PO · {{ $billing['po'] }}</p>@endif
     @if($invoice && !$invoice->paid_at)
-        @if(($billing['payment_method'] ?? '') === 'International bank transfer' && !empty($snapshot['swift']))
+        @if($expired)
+            <p role="status">{{ $vi ? 'Đã hết hạn giữ giá. Liên hệ Ban tổ chức trước khi chuyển khoản.' : 'The price hold has expired. Contact the Organising Committee before transferring funds.' }}</p>
+        @elseif(!empty($snapshot['test_mode']) && in_array($billing['payment_method'] ?? '', ['International bank transfer', 'Domestic bank transfer'], true))
+            <p role="status">{{ $vi ? 'Chuyển khoản mô phỏng. Không chuyển tiền. BTC có thể xác nhận trong trang Thanh toán & Hóa đơn.' : 'Simulated bank transfer. Do not send money. An organiser can confirm it in Payments & Invoices.' }}</p>
+        @elseif(($billing['payment_method'] ?? '') === 'International bank transfer' && !empty($snapshot['swift']))
             <p>SWIFT · {{ $snapshot['swift'] }}</p>
         @elseif(($billing['payment_method'] ?? '') === 'Domestic bank transfer' && !empty($snapshot['vietqr']))
             <img src="{{ $snapshot['vietqr'] }}" alt="VietQR" width="200">

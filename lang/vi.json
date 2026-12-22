@@ -73,7 +73,7 @@
     "Dates": "Thời gian",
     "Venue": "Địa điểm",
     "Location": "Thành phố",
-    "Help Centre": "Trợ giúp",
+    "Help Centre": "Trung tâm hỗ trợ",
     "Registration fees": "Phí đăng ký",
     "Contact": "Liên hệ",
     " & Logistics": " và hậu cần",
@@ -177,5 +177,17 @@
     "Retired delegates": "Đại biểu đã nghỉ hưu, áp dụng giá Student",
     "Delegates working in Vietnam or a low- or middle-income country": "Đại biểu làm việc tại Việt Nam hoặc quốc gia thu nhập thấp, trung bình",
     "Keynote speakers, committee members, volunteers and invited guests": "Diễn giả chính, ban tổ chức, tình nguyện viên và khách mời",
-    "SWIFT transfer · Sender pays bank charges": "Chuyển khoản SWIFT · Người chuyển chịu phí ngân hàng"
+    "SWIFT transfer · Sender pays bank charges": "Chuyển khoản SWIFT · Người chuyển chịu phí ngân hàng",
+    "The 26th International Conference on Autonomous Agents and Multiagent Systems": "Hội nghị quốc tế lần thứ 26 về tác tử tự trị và hệ đa tác tử",
+    "My Registration": "Đăng ký của tôi",
+    "Pending": "Đang chờ",
+    "Completed": "Đã xử lý",
+    "Declined": "Đã từ chối",
+    "This room is sold out for your stay. Try :room.": "Loại phòng này đã hết trong các ngày đã chọn. Hãy thử :room.",
+    "No rooms are available for these dates.": "Hết phòng trong các ngày đã chọn.",
+    "Your change request was sent for review.": "Đã gửi yêu cầu thay đổi để BTC xem xét.",
+    "A request of this kind is already under review.": "Một yêu cầu cùng loại đang chờ xử lý.",
+    "The deadline to transfer this registration has passed.": "Đã qua hạn chuyển nhượng đăng ký.",
+    "Transfer paper coverage before cancelling or downgrading to Student.": "Hãy chuyển quyền giữ chỗ bài cho đồng tác giả trước khi hủy hoặc hạ xuống hạng Student.",
+    "To change your package or attendance days, send a request in My Registration.": "Để đổi gói hoặc ngày tham dự, gửi yêu cầu trong mục Đăng ký của tôi."
 }

@@ -14,30 +14,64 @@ class Payments extends StaffPage
     public string $reference = '';
     public string $amount = '';
 
+    public function changeEvidence(int $id)
+    {
+        abort_unless(static::canAccess(), 403);
+        $path = DB::table('registration_change_requests')->where('id', $id)->value('evidence_path');
+        abort_unless($path, 404);
+
+        return \Illuminate\Support\Facades\Storage::disk('local')->download($path, null, ['Cache-Control' => 'private, no-store']);
+    }
+
+    public function reviewChange(int $id, bool $completed): void
+    {
+        abort_unless(static::canAccess(), 403);
+
+        DB::transaction(function () use ($id, $completed) {
+            $change = DB::table('registration_change_requests')->where('id', $id)->lockForUpdate()->firstOrFail();
+            if ($change->status !== 'pending') {
+                return;
+            }
+
+            if ($completed && in_array($change->kind, ['cancel', 'visa_denial', 'downgrade_student'], true)) {
+                $charge = DB::table('delegate_charges')->where('id', $change->charge_id)->lockForUpdate()->firstOrFail();
+                \App\Http\Controllers\RegistrationChangeController::requireTransferOfCoverage($charge);
+            }
+
+            DB::table('registration_change_requests')->where('id', $id)->update([
+                'status' => $completed ? 'completed' : 'declined',
+                'reviewed_by' => auth()->id(),
+                'reviewed_at' => now(),
+                'updated_at' => now(),
+            ]);
+        }, 3);
+    }
+
     public function reconcile(int $id): void
     {
         abort_unless(static::canAccess(),403);
+        abort_unless(config('aamas.payments_enabled'), 503);
         DB::transaction(function () use ($id) {
             $charge = DB::table('delegate_charges')->where('id',$id)->lockForUpdate()->firstOrFail();
             if ($charge->paid_at) return;
-            if (now()->subDays(10)->gt($charge->created_at)) {
+            if ($charge->transfer_hold_until ? now()->greaterThanOrEqualTo($charge->transfer_hold_until) : now()->subDays(10)->gt($charge->created_at)) {
                 $this->addError('amount','Đơn đã hết hạn giữ giá. Kiểm tra quỹ phòng và số tiền trước khi lập khoản thu mới.');
                 return;
             }
             $snapshot = $charge->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($charge->invoice_snapshot),true) : [];
+            abort_unless((\App\Support\RegistrationPricing::testCheckout() !== null) === !empty($snapshot['test_mode']), 409);
             if (($snapshot['billing']['payment_method'] ?? '') === 'International card') return;
             DB::table('delegate_charges')->where('id',$id)->update(['paid_at'=>now(),'updated_at'=>now()]);
-            $email = $charge->email;
-            dispatch(function () use ($email,$id) {
-                \Illuminate\Support\Facades\Mail::raw('Payment received. '.route('delegate.confirmation',$id),
-                    fn ($mail)=>$mail->to($email)->subject('AAMAS 2027 · Registration confirmation'));
-            })->afterCommit();
+            $lang = ($snapshot['lang'] ?? '') === 'vi' ? 'vi' : 'en';
+            dispatch(fn () => \App\Mail\RegistrationNotices::paymentConfirmed($id, $lang))->afterCommit();
         });
     }
 
     public function issue(): void
     {
         abort_unless(static::canAccess(), 403);
+        abort_unless(config('aamas.payments_enabled'), 503);
+        abort_if(\App\Support\RegistrationPricing::testCheckout() !== null, 409);
         $this->email = strtolower(trim($this->email));
         $this->validate([
             'email'=>'required|email|exists:delegate_profiles,email',

@@ -14,7 +14,7 @@
 <p>{{ $vi ? 'Chỉ chọn những dịch vụ bạn cần.' : 'Select only the services you need.' }}</p>
 <input type="hidden" name="service_cards" value="1">
 @foreach($options as $key=>[$title,$description,$action,$keys])
-    @continue($key === 'hotel' && !empty($pricing['hotel_deadline']) && now('Asia/Ho_Chi_Minh')->toDateString() > $pricing['hotel_deadline'])
+    @continue($key === 'hotel' && !\App\Support\RegistrationPricing::hotelOpen($pricing))
     @continue($key === 'dinner_enabled' && $ticketLimit === 0)
     @php($on = $key === 'dinner_enabled' && !old('service_cards') ? !empty($services['guest_dinners']) : !empty($services[$key]))
     <section class="addon">
@@ -28,9 +28,15 @@
         @if($key === 'transfer')
             <p>{{ $vi ? 'Đón' : 'Arrival' }} · {{ $price($pricing['pickup']) }} / {{ $vi ? 'Tiễn' : 'Departure' }} · {{ $price($pricing['dropoff']) }}</p>
         @elseif($key === 'hotel')
-            <p>Deluxe · {{ $price($pricing['Deluxe']) }} / {{ $vi ? 'đêm' : 'night' }}<br>
-            Deluxe Lake View · {{ $price($pricing['Deluxe Lake View']) }} / {{ $vi ? 'đêm' : 'night' }}</p>
+            <p>{{ $vi ? 'Mỗi đại biểu đặt một phòng đứng tên mình. Không ở ghép và không đặt hộ.' : 'Each delegate may reserve one room in their own name. Shared rooms and bookings on someone else’s behalf are unavailable.' }}</p>
+            @if(is_numeric($pricing['Deluxe']) || is_numeric($pricing['Deluxe Lake View']))
+                <p>Deluxe · {{ $price($pricing['Deluxe']) }} / {{ $vi ? 'đêm' : 'night' }}<br>
+                Deluxe Lake View · {{ $price($pricing['Deluxe Lake View']) }} / {{ $vi ? 'đêm' : 'night' }}</p>
+            @else
+                <p>{{ $vi ? 'Chọn loại phòng mong muốn. Ban tổ chức sẽ xác nhận quyền lợi và chi phí áp dụng.' : 'Choose your preferred room type. The Organising Committee will confirm room benefits and any applicable charges.' }}</p>
+            @endif
             @if(!empty($pricing['hotel_terms']))<p>{{ $pricing['hotel_terms'] }}</p>@endif
+            <p>{{ $vi ? 'Đại biểu tự thanh toán chi phí phát sinh tại khách sạn.' : 'Incidental hotel expenses are payable by the delegate.' }}</p>
         @endif
         @foreach($keys as $fieldKey)
             @if($fieldKey === 'companions')

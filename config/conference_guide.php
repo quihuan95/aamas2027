@@ -45,7 +45,7 @@ return [
         'label' => ['en' => 'Visa & Travel', 'vi' => 'Visa và đi lại'],
         'sections' => [
             'hotel' => [
-                'view' => 'registration.hotel-details',
+                'view' => 'information.hotel-details',
                 'en' => ['JW Marriott Hanoi', 'The booking plan offers Deluxe and Deluxe Lake View rooms. Each delegate may reserve one room in their own name. Availability is checked for each night. Rates, dates and cancellation terms await confirmation.'],
                 'vi' => ['JW Marriott Hà Nội', 'Có hai loại phòng dự kiến là Deluxe và Deluxe Lake View. Mỗi đại biểu được đặt một phòng đứng tên mình. Quỹ phòng tính theo từng đêm. Giá, ngày mở bán và điều kiện hủy đang chờ xác nhận.'],
             ],

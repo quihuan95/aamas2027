@@ -25,7 +25,14 @@ class Papers extends StaffPage
                 $reviews[] = ['email'=>$row->email,'paper_id'=>$paperId];
             }
         }
-        return ['reviews'=>$reviews];
+        $uncovered = DB::table('accepted_papers as papers')
+            ->leftJoin('delegate_charges as charge', 'charge.id', '=', 'papers.coverage_charge_id')
+            ->select('papers.*', 'charge.paid_at as coverage_paid_at', 'charge.transfer_hold_until')
+            ->orderBy('papers.paper_id')->cursor()
+            ->filter(fn ($paper) => \App\Support\PaperCoverage::isRequired($paper)
+                && !\App\Support\PaperCoverage::isConfirmed($paper));
+
+        return ['reviews'=>$reviews, 'uncovered'=>$uncovered->take(50)];
     }
 
     public function review(string $email, string $paperId, bool $approved): void
@@ -82,6 +89,7 @@ class Papers extends StaffPage
                             throw ValidationException::withMessages(['file'=>"Registered delegate must be an author on row $line."]);
                         }
                         $coverage['registered_by_email'] = $owner ?: null;
+                        $coverage['coverage_charge_id'] = null;
                     }
                     DB::table('accepted_papers')->updateOrInsert(['paper_id'=>$id],[
                         ...$coverage, 'title'=>$title,'track'=>strtolower($track),'paper_type'=>$type,

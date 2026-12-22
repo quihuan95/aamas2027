@@ -40,4 +40,3 @@
 <h2 class="mb-2 text-2xl font-bold">{{ $vi ? 'Từ sân bay Nội Bài' : 'From Noi Bai International Airport' }}</h2>
 <p class="leading-relaxed text-gray-700">{{ $vi ? 'Sân bay Nội Bài (HAN) cách khách sạn khoảng 28,8 km. Khách sạn có dịch vụ đưa đón tính phí và yêu cầu đặt trước. Bạn có thể gọi số khách sạn để hỏi giá cho chuyến bay của mình.' : 'The hotel is approximately 28.8 km from Noi Bai International Airport (HAN). Its paid airport transfer requires an advance reservation. Call the hotel for a quote for your arrival.' }}</p>
 <p class="mt-3"><a class="text-primary underline" href="https://www.marriott.com/en-us/hotels/hanjw-jw-marriott-hotel-hanoi/overview/">{{ $vi ? 'Xem vị trí và thông tin dịch vụ trên Marriott' : 'View location and services on Marriott' }}</a></p>
-<h2 class="mb-2 mt-8 text-2xl font-bold">{{ $vi ? 'Đặt phòng dành cho đại biểu AAMAS 2027' : 'AAMAS 2027 delegate bookings' }}</h2>

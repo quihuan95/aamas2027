@@ -35,7 +35,7 @@ class DelegateDraftTest extends TestCase
             'country'=>'VN','position'=>'Researcher',
         ])->assertRedirect();
         foreach (['A','B','C'] as $id) {
-            DB::table('accepted_papers')->insert(['paper_id'=>$id,'title'=>"Paper $id",'track'=>'main','paper_type'=>'full']);
+            DB::table('accepted_papers')->insert(['paper_id'=>$id,'title'=>"Paper $id",'track'=>$id === 'C' ? 'workshop' : 'main','paper_type'=>'full']);
             DB::table('accepted_paper_authors')->insert(['paper_id'=>$id,'email'=>$email]);
         }
         $this->post(route('draft.save',4), ['selected'=>['A','B','C']])->assertRedirect(route('draft.edit',['step'=>5,'lang'=>'en']));
@@ -51,10 +51,10 @@ class DelegateDraftTest extends TestCase
         $this->post(route('draft.save',3), ['category'=>'Regular'])->assertRedirect(route('draft.edit',['step'=>4,'lang'=>'en']));
         $this->get(route('draft.edit',5))->assertOk()->assertSeeText('Gala Dinner included');
         $this->post(route('draft.save',5), ['package'=>'Main + 1 W/T Day','day_1'=>'A','day_2'=>'B'])->assertSessionHasErrors('day_1');
-        $this->post(route('draft.save',5), ['package'=>'Main + 2 W/T Days','day_1'=>'Workshop A','day_2'=>'Tutorial B'])
+        $this->post(route('draft.save',5), ['package'=>'Main + 2 W/T Days','day_1'=>'Workshop 1','day_2'=>'Workshop 2'])
             ->assertRedirect(route('draft.edit',['step'=>6,'lang'=>'en']));
-        $this->get(route('draft.edit',5))->assertSee('value="Main + 2 W/T Days"',false)->assertSee('Tutorial B');
-        $services = ['service_cards'=>1,'dinner_enabled'=>1,'guest_dinners'=>2,'transfer'=>1,
+        $this->get(route('draft.edit',5))->assertSee('value="Main + 2 W/T Days"',false)->assertSee('Workshop 2');
+        $services = ['service_cards'=>1,'dinner_enabled'=>1,'guest_dinners'=>2,'guests'=>[['name'=>'Guest One'],['name'=>'Guest Two']],'transfer'=>1,
             'transfer_direction'=>'Arrival','hotel'=>1,'room'=>'Deluxe','arrival'=>'2027-05-03','departure'=>'2027-05-07'];
         $this->post(route('draft.save',6), $services)->assertRedirect(route('draft.edit',['step'=>7,'lang'=>'en']));
         $this->get(route('draft.edit',6))->assertSeeText('Extra Gala Dinner tickets')->assertSeeText('Airport Transfer — Noi Bai Airport')
@@ -74,7 +74,9 @@ class DelegateDraftTest extends TestCase
             ->assertSeeText('Bank-transfer orders hold the displayed price for 10 days.')->assertDontSee('SAMPLE123');
         $this->post(route('draft.save',8), ['policies'=>1,'buyer'=>'Example','address'=>'Hanoi','billing_email'=>'test@example.org',
             'payment_method'=>'International bank transfer'])->assertRedirect(route('delegate.submitted',['lang'=>'en']));
-        $this->get(route('delegate.submitted'))->assertOk()->assertSeeText('Payment confirmation is pending')->assertDontSeeText('Download receipt');
+        $this->get(route('delegate.submitted'))->assertOk()
+            ->assertSeeText('You can continue editing the draft in My Registration.')
+            ->assertDontSeeText('Registration ID:')->assertDontSeeText('Download receipt');
         $this->get(route('draft.edit',8))->assertSee('value="International bank transfer" checked',false);
 
         $this->post($url,['passport'=>'discard-me','diet'=>'Vegan','conduct'=>1,'terms'=>1,'privacy'=>1])->assertRedirect();
@@ -121,7 +123,7 @@ class DelegateDraftTest extends TestCase
         $this->post(route('draft.save',3),['category'=>'Industry'])->assertRedirect(route('draft.edit',['step'=>5,'lang'=>'en']));
         $this->post(route('draft.save',5),['package'=>'W/T Only (1 day)'])->assertSessionHasErrors('day_1');
         $this->post(route('draft.save',5),['package'=>'Main'])->assertSessionHasNoErrors();
-        $this->post(route('draft.save',6),['dinner_enabled'=>1,'guest_dinners'=>2])->assertSessionHasNoErrors();
+        $this->post(route('draft.save',6),['dinner_enabled'=>1,'guest_dinners'=>2,'guests'=>[['name'=>'Guest One'],['name'=>'Guest Two']]])->assertSessionHasNoErrors();
         $this->postJson(route('draft.preview',5),['package'=>'Main + 1 W/T Day'])->assertOk()->assertJsonPath('total',1195);
         $this->postJson(route('draft.preview',6),['guest_dinners'=>1])->assertOk()->assertJsonPath('total',910);
         $this->assertSame(775.0,\App\Support\RegistrationPricing::quote([3=>['category'=>'Student','proof_status'=>'rejected'],5=>['package'=>'Main']])['total']);

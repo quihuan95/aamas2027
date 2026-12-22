@@ -8,6 +8,15 @@ use Illuminate\Support\Str;
 
 class OnepayController extends Controller
 {
+    private function assertPaymentMode(array $snapshot): void
+    {
+        $testMode = \App\Support\RegistrationPricing::testCheckout() !== null;
+        abort_unless($testMode === !empty($snapshot['test_mode']), 409);
+        if ($testMode) {
+            abort_unless(config('onepay.endpoint') === 'https://mtf.onepay.vn/paygate/vpcpay.op', 503);
+        }
+    }
+
     private function signature(array $params): string
     {
         $key = (string) config('onepay.secret');
@@ -25,6 +34,7 @@ class OnepayController extends Controller
 
     public function start(Request $request, int $charge)
     {
+        abort_unless(config('aamas.payments_enabled'), 503);
         $email = $request->session()->get('delegate_email');
         abort_unless($email, 403);
         abort_unless(config('onepay.merchant') && config('onepay.access_code'), 503);
@@ -33,6 +43,7 @@ class OnepayController extends Controller
             abort_unless($bill, 404);
             abort_if($bill->paid_at || !$bill->amount_vnd || ($bill->invoice_snapshot && now()->subDays(10)->gt($bill->created_at)), 409);
             $snapshot = $bill->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($bill->invoice_snapshot),true) : [];
+            $this->assertPaymentMode($snapshot);
             abort_if(in_array($snapshot['billing']['payment_method'] ?? '', ['International bank transfer','Domestic bank transfer']),409);
             $processing = DB::table('onepay_attempts')->where(['charge_id'=>$charge,'status'=>'processing'])->exists();
             if ($processing) return redirect()->route('delegate.invoice',[$charge,'lang'=>$request->query('lang')]);
@@ -67,6 +78,8 @@ class OnepayController extends Controller
             $chargeId = DB::table('onepay_attempts')->where('reference',$ref)->value('charge_id');
             abort_unless($chargeId, 404);
             $bill = DB::table('delegate_charges')->where('id',$chargeId)->lockForUpdate()->first();
+            $this->assertPaymentMode($bill->invoice_snapshot
+                ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($bill->invoice_snapshot), true, flags: JSON_THROW_ON_ERROR) : []);
             $attempt = DB::table('onepay_attempts')->where('reference',$ref)->first();
             abort_unless(($params['vpc_Currency'] ?? 'VND') === 'VND'
                 && ($params['vpc_CurrencyCode'] ?? 'VND') === 'VND'
@@ -79,12 +92,10 @@ class OnepayController extends Controller
                 $number = $params['vpc_TransactionNo'] ?? '';
                 abort_if($number === '', 400);
                 if (!$bill->paid_at) {
-                    $email = $bill->email;
-                    $url = route('delegate.confirmation',$chargeId);
-                    dispatch(function () use ($email,$url) {
-                        \Illuminate\Support\Facades\Mail::raw("Your payment has been received. Confirmation and receipt: $url",
-                            fn ($mail)=>$mail->to($email)->subject('AAMAS 2027 · Registration confirmation'));
-                    })->afterCommit();
+                    $lang = ($params['vpc_Locale'] ?? '') === 'vn' ? 'vi' : 'en';
+                    dispatch(fn () => \App\Mail\RegistrationNotices::paymentConfirmed($chargeId, $lang))->afterCommit();
+                } else {
+                    \Illuminate\Support\Facades\Log::channel('registration')->warning('payment.additional_settlement', ['charge' => $chargeId]);
                 }
                 $bill->paid_at ??= now();
                 DB::table('delegate_charges')->where('id',$chargeId)->whereNull('paid_at')->update(['paid_at'=>$bill->paid_at,'updated_at'=>now()]);

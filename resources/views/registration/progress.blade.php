@@ -26,6 +26,7 @@
     <div class="progress-scroll" tabindex="0">
         <ol class="progress-track">
             @foreach($names as $id=>$name)
+                @continue($id === 4 && $stage >= 3 && empty($showPaperStep))
                 <li @class(['is-past'=>$id < $stage && ($id !== 4 || !empty($showPaperStep))]) @if($id === $stage) aria-current="step" @endif>
                     @if(isset($links[$id]) && $id !== $stage)<a href="{{ $links[$id] }}">@else<span class="progress-label">@endif
                         <span class="progress-number">{{ $id }}</span>

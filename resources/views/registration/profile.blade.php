@@ -6,6 +6,9 @@
         <ul role="alert">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
     @endif
     @if ($email)
+        @if($matchedAuthor)
+            <p role="status">{{ $vi ? 'Email đã xác thực khớp với danh sách tác giả. Bạn có thể chọn bài ở bước 4.' : 'Your verified email matches the author list. You can select your papers in step 4.' }}</p>
+        @endif
         <p>{{ $email }}</p>
         @if (session('saved'))<p role="status">{{ __('Registration saved') }}</p>@endif
         <form method="post" action="{{ route('delegate.save',['lang'=>app()->getLocale()]) }}" class="profile-fields">

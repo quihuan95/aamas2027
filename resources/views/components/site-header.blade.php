@@ -1,26 +1,40 @@
-<header class="event-header">
-  <nav class="event-nav" aria-label="Main navigation">
-    <div class="event-nav-inner">
-      <div class="event-nav-bar">
-        <a class="event-brand" href="{{ route('home') }}" aria-label="Home">AAMAS 2027</a>
-        <button class="event-menu-toggle" type="button" aria-expanded="false" aria-controls="event-menu" aria-label="Open Menu">
-          <x-heroicon-o-bars-3 class="menu-open-icon" aria-hidden="true" />
-          <x-heroicon-o-x-mark class="menu-close-icon" aria-hidden="true" />
-        </button>
-      </div>
-      <div class="event-menu" id="event-menu"><a href="{{ route('registration.fees', ['lang'=>app()->getLocale()]) }}">{{ __('Delegate registration') }}</a>
-        <details><summary>{{ __('Conference information') }}</summary><div class="guide-links">
+@php($lang = app()->getLocale())
+<header class="site-header">
+  <div class="bar">
+    <a class="brand" href="{{ route('home', ['lang' => $lang]) }}">AAMAS 2027</a>
+    <nav aria-label="{{ __('Conference information') }}">
+      <details class="site-directory">
+        <summary>
+          <span>{{ __('Conference information') }}</span>
+          <svg class="directory-chevron" aria-hidden="true" width="12" height="12" viewBox="0 0 12 12">
+            <path d="M2 4L6 8L10 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </summary>
+        <div class="directory-panel">
           @foreach(config('conference_guide') as $topic => $guide)
-            <section><strong>{{ $guide['label'][app()->getLocale()] }}</strong>
-            @foreach($guide['sections'] as $key => $entry)
-              <a href="{{ route('conference.guide', ['topic'=>$topic, 'section'=>$key, 'lang'=>app()->getLocale()]) }}">{{ $entry[app()->getLocale()][0] }}</a>
-            @endforeach
-            </section>
+            <details class="directory-group" name="conference-directory"
+                @if(request()->route('topic') === $topic || (!request()->route('topic') && $loop->first)) open @endif>
+              <summary>{{ $guide['label'][$lang] }}</summary>
+              <ul>
+                @foreach($guide['sections'] as $key => $entry)
+                  <li>
+                    <a href="{{ route('conference.guide', [$topic, $key, 'lang' => $lang]) }}"
+                       @if(request()->route('topic') === $topic && request()->route('section') === $key) aria-current="page" @endif>
+                      {{ $entry[$lang][0] }}
+                    </a>
+                  </li>
+                @endforeach
+              </ul>
+            </details>
           @endforeach
-        </div></details>
-        <a href="{{ route('delegate.account', ['lang'=>app()->getLocale()]) }}">{{ __('My Registration') }}</a>
-        @unless(request()->routeIs('home'))<a href="{{ request()->fullUrlWithQuery(['lang'=>app()->getLocale()==='vi'?'en':'vi']) }}">{{ app()->getLocale()==='vi'?'EN':'VI' }}</a>@endunless</div>
-    </div>
-  </nav>
-  <div class="menu-backdrop" aria-hidden="true"></div>
+        </div>
+      </details>
+      @if(config('aamas.registration_open'))
+        <a href="{{ route('registration.start', ['lang' => $lang]) }}">{{ __('Registration') }}</a>
+      @endif
+      <a href="{{ route('conference.guide', ['help', 'support', 'lang' => $lang]) }}">{{ __('Help Centre') }}</a>
+      <a href="{{ request()->fullUrlWithQuery(['lang' => $lang === 'vi' ? 'en' : 'vi']) }}"
+         hreflang="{{ $lang === 'vi' ? 'en' : 'vi' }}">{{ $lang === 'vi' ? 'English' : 'Tiếng Việt' }}</a>
+    </nav>
+  </div>
 </header>

@@ -3,6 +3,9 @@
 @section('content')
 <section class="wrap"><article class="card">
 <h1>{{ $vi ? 'Đăng ký theo nhóm' : 'Group registration' }}</h1>
+@if($testQuote = \App\Support\RegistrationPricing::testCheckout())
+    <p role="status">{{ $vi ? 'Thanh toán thử cho cả nhóm' : 'Test payment for the entire group' }} · {{ number_format($testQuote['total'], 2) }} USD.</p>
+@endif
 <p>{{ $vi ? 'Một người thanh toán và nhận hóa đơn chung. Mỗi đại biểu tự khai bài báo, chế độ ăn và visa.' : 'One payer receives a consolidated invoice. Each delegate completes their own papers, dietary needs and visa details.' }}</p>
 @if(!$payer)
 <a class="action" href="{{ route('delegate.show',['lang'=>app()->getLocale(),'next'=>'group']) }}">{{ $vi ? 'Đăng nhập bằng email của người trả tiền' : 'Sign in with the payer’s email' }}</a>
@@ -27,12 +30,22 @@
 @endforeach</div>
 <button type="button" data-add-member>{{ $vi ? 'Thêm đại biểu' : 'Add delegate' }}</button>
 <h2>{{ $vi ? 'Thông tin hóa đơn chung' : 'Group invoice details' }}</h2>
-@foreach(['buyer'=>__('Buyer or institution'),'address'=>__('Billing address'),'billing_email'=>__('Invoice email')] as $field=>$label)
+@foreach(['buyer'=>__('Buyer or institution'),'address'=>__('Billing address'),'billing_email'=>__('Invoice email'),'tax_id'=>__('Tax or VAT ID'),'po'=>__('Purchase order no.')] as $field=>$label)
 <label>{{ $label }} <input name="{{ $field }}" value="{{ old($field,$field === 'billing_email' ? $payer : '') }}"></label>
 @endforeach
+<fieldset class="payment-options"><legend>{{ $vi ? 'Phương thức thanh toán' : 'Payment method' }}</legend>
+@foreach(config('delegate_choices.payment_method') as $value => [$title, $description])
+    <label class="choice"><input type="radio" name="payment_method" value="{{ $value }}" @checked(old('payment_method') === $value)>
+        <span>{{ __($title) }}<small>{{ __($description) }}</small></span></label>
+@endforeach
+</fieldset>
 <div class="group-actions">
     <button name="action" value="draft">{{ __('Save draft') }}</button>
-    <button name="action" value="checkout">{{ $vi ? 'Thanh toán cho nhóm' : 'Pay for group' }}</button>
+    @if(config('aamas.payments_enabled'))
+        <button name="action" value="checkout">{{ $vi ? 'Thanh toán cho nhóm' : 'Pay for group' }}</button>
+    @else
+        <p>{{ $vi ? 'Có thể lưu nháp. Thanh toán chưa mở.' : 'You can save your draft. Payment is not open yet.' }}</p>
+    @endif
 </div>
 </form>
 @endif

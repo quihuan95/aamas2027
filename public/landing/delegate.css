@@ -68,6 +68,11 @@ form:has(input[name="package"][value="Main"]:checked) :is([data-field="day_1"],[
 .delegate-badge span {display:block; padding:5px 18px 20px; color:#485e70}
 
 .delegate .required-mark {color:#b42318;font-weight:700}
+.package-recommender { display: grid; gap: .75rem; padding: 1.25rem; border-radius: 8px; background: #eef3f8; }
+.package-recommender :is(h2, p) { margin: 0; }
+@media (min-width: 761px) {
+    .columns > .summary { position: sticky; top: 1rem; }
+}
 [data-group-members],[data-gala-guests] {display:grid;gap:1rem;min-width:0}
 [data-group-members] fieldset,[data-guest-index] {
     display:grid;

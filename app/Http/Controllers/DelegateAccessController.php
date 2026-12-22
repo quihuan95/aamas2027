@@ -17,7 +17,15 @@ class DelegateAccessController extends Controller
         app()->setLocale($locale);
         $email = $request->session()->get('delegate_email');
         if (! $email) {
+            $invoice = $request->integer('invoice');
+            if ($invoice > 0) {
+                $request->session()->put('registration_next_invoice', $invoice);
+            }
             return redirect()->route('delegate.show', ['lang' => $locale, 'next' => 'account']);
+        }
+        $invoice = $request->integer('invoice') ?: $request->session()->pull('registration_next_invoice');
+        if ($invoice && DB::table('delegate_charges')->where(['id' => $invoice, 'email' => $email])->exists()) {
+            return redirect()->route('delegate.invoice', [$invoice, 'lang' => $locale]);
         }
 
         $profile = DB::table('delegate_profiles')->where('email', $email)->first();
@@ -26,22 +34,25 @@ class DelegateAccessController extends Controller
             ? DB::table('delegate_charges')->where('email', $email)->orderByDesc('id')->get()
             : null;
 
-        $letter = Schema::hasTable('delegate_visa_letters') ? DB::table('delegate_visa_letters')->where('email',$email)->first() : null;
-        return response()->view('registration.account', compact('email','profile','charges','letter'))->header('Cache-Control','private, no-store');
+        $letter = Schema::hasTable('delegate_visa_letters') ? DB::table('delegate_visa_letters')->where('email',$email)->where('path', '!=', '')->first() : null;
+        $changes = $charges?->isNotEmpty() ? DB::table('registration_change_requests')->whereIn('charge_id', $charges->pluck('id'))
+            ->latest('id')->get(['charge_id', 'kind', 'status'])->groupBy('charge_id') : collect();
+
+        return response()->view('registration.account', compact('email','profile','charges','letter','changes'))->header('Cache-Control','private, no-store');
     }
 
     public function visaLetter(Request $request)
     {
         $email = $request->session()->get('delegate_email');
         abort_unless($email,403);
-        $letter = DB::table('delegate_visa_letters')->where('email',$email)->firstOrFail();
+        $letter = DB::table('delegate_visa_letters')->where('email',$email)->where('path', '!=', '')->firstOrFail();
         return \Illuminate\Support\Facades\Storage::disk('local')->download($letter->path,'AAMAS-2027-invitation.pdf',['Cache-Control'=>'private, no-store']);
     }
 
     public function verifyLetter(string $token)
     {
-        $letter = DB::table('delegate_visa_letters')->where('verification',$token)->firstOrFail();
-        return response('AAMAS 2027 · Visa invitation issued · '.$letter->created_at,200,['Content-Type'=>'text/plain; charset=UTF-8','Cache-Control'=>'no-store']);
+        $letter = DB::table('delegate_visa_letters')->where('verification',$token)->where('path', '!=', '')->firstOrFail();
+        return response('AAMAS 2027 · Visa invitation issued · '.$letter->updated_at,200,['Content-Type'=>'text/plain; charset=UTF-8','Cache-Control'=>'no-store']);
     }
 
     private function paidCharge(Request $request, int $id): object
@@ -58,6 +69,15 @@ class DelegateAccessController extends Controller
         return $id ? sprintf('AAMAS27-%06d', $id) : null;
     }
 
+    private function attendanceRegistrationId(object $charge): ?string
+    {
+        if (\Illuminate\Support\Str::startsWith($charge->invoice_ref, ['AAMAS27-G', 'UPGRADE-'])) {
+            return null;
+        }
+
+        return $this->registrationId($charge->email);
+    }
+
     public function submitted(Request $request)
     {
         $email = $request->session()->get('delegate_email');
@@ -65,28 +85,33 @@ class DelegateAccessController extends Controller
         abort_unless(DB::table('delegate_draft_steps')->where(['email'=>$email, 'step'=>8])->exists(), 404);
         app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
         $charge = Schema::hasTable('delegate_charges')
-            ? DB::table('delegate_charges')->where('email', $email)->latest('id')->first()
+            ? DB::table('delegate_charges')->where(['email' => $email, 'invoice_ref' => $this->registrationId($email)])->first()
             : null;
         if ($charge?->paid_at) {
             return redirect()->route('delegate.confirmation', ['charge'=>$charge->id,'lang'=>app()->getLocale()]);
         }
-        return response()->view('registration.confirmation', ['charge'=>null,'registrationId'=>$this->registrationId($email)])
+        return response()->view('registration.confirmation', ['charge' => null, 'registrationId' => null])
             ->header('Cache-Control','private, no-store');
     }
 
     public function document(Request $request, int $charge, string $kind)
     {
         $paid = $this->paidCharge($request, $charge);
+        $registrationId = $this->attendanceRegistrationId($paid);
+        abort_unless($registrationId, 404);
         if ($kind === 'qr') {
             $renderer = new \BaconQrCode\Renderer\ImageRenderer(new \BaconQrCode\Renderer\RendererStyle\RendererStyle(320),
                 new \BaconQrCode\Renderer\Image\SvgImageBackEnd());
-            $contents = (new \BaconQrCode\Writer($renderer))->writeString($this->registrationId($paid->email) ?? $paid->invoice_ref);
+            $contents = (new \BaconQrCode\Writer($renderer))->writeString($registrationId);
             $type = 'image/svg+xml';
             $filename = 'AAMAS-2027-QR.svg';
         } else {
+            $settings = \App\Support\RegistrationPricing::settings();
+            $start = \Carbon\CarbonImmutable::parse($settings['conference_start'])->format('Ymd');
+            $end = \Carbon\CarbonImmutable::parse($settings['conference_end'])->addDay()->format('Ymd');
             $contents = implode("\r\n", ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//AAMAS//Conference//EN',
                 'BEGIN:VEVENT','UID:aamas2027-conference@aamas2027.org','DTSTAMP:'.gmdate('Ymd\THis\Z'),
-                'DTSTART;VALUE=DATE:20270503','DTEND;VALUE=DATE:20270508','SUMMARY:AAMAS 2027',
+                'DTSTART;VALUE=DATE:'.$start,'DTEND;VALUE=DATE:'.$end,'SUMMARY:AAMAS 2027',
                 'LOCATION:JW Marriott Hotel Hanoi','END:VEVENT','END:VCALENDAR','']);
             $type = 'text/calendar; charset=UTF-8';
             $filename = 'AAMAS-2027.ics';
@@ -99,8 +124,11 @@ class DelegateAccessController extends Controller
         app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
         $paid = $this->paidCharge($request,$charge);
         $snapshot = $paid->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($paid->invoice_snapshot), true) : [];
-        $hasLetter = DB::table('delegate_visa_letters')->where('email',$paid->email)->exists();
-        return response()->view('registration.confirmation', ['hasLetter'=>$hasLetter,'snapshot'=>$snapshot,'charge'=>$paid,'registrationId'=>$this->registrationId($paid->email)])
+        $registrationId = $this->attendanceRegistrationId($paid);
+        $hasLetter = (bool) $registrationId && DB::table('delegate_visa_letters')
+            ->where('email',$paid->email)->where('path', '!=', '')->exists();
+
+        return response()->view('registration.confirmation', ['hasLetter'=>$hasLetter,'snapshot'=>$snapshot,'charge'=>$paid,'registrationId'=>$registrationId])
             ->header('Cache-Control','private, no-store');
     }
 
@@ -112,13 +140,24 @@ class DelegateAccessController extends Controller
         $snapshot = $invoice->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($invoice->invoice_snapshot), true) : [];
         $billing = $snapshot['billing'] ?? [];
         app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
-        return response()->view('registration.invoice', compact('invoice','billing','snapshot'))->header('Cache-Control','private, no-store');
+        $paymentStatus = DB::table('onepay_attempts')->where('charge_id', $charge)->orderByDesc('reference')->value('status');
+        $expired = $invoice->transfer_hold_until && now()->greaterThanOrEqualTo($invoice->transfer_hold_until);
+        $canPayCard = config('aamas.payments_enabled') && config('onepay.merchant') && config('onepay.access_code')
+            && config('onepay.secret') && !$invoice->paid_at && $invoice->amount_vnd > 0 && $paymentStatus !== 'processing'
+            && !in_array($billing['payment_method'] ?? '', ['International bank transfer', 'Domestic bank transfer'], true)
+            && (!$invoice->invoice_snapshot || now()->subDays(10)->lessThanOrEqualTo($invoice->created_at));
+
+        return response()->view('registration.invoice', compact('invoice','billing','snapshot','paymentStatus','expired','canPayCard'))
+            ->header('Cache-Control','private, no-store');
     }
 
     public function receipt(Request $request, int $charge)
     {
         $paid = $this->paidCharge($request,$charge);
-        $text = implode("\n", ['AAMAS 2027 — Payment receipt', $paid->invoice_ref, $paid->email,
+        $snapshot = $paid->invoice_snapshot
+            ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($paid->invoice_snapshot), true) : [];
+        $title = !empty($snapshot['test_mode']) ? 'AAMAS 2027 — TEST receipt — No real payment' : 'AAMAS 2027 — Payment receipt';
+        $text = implode("\n", [$title, $paid->invoice_ref, $paid->email,
             number_format($paid->amount_vnd).' VND', 'Paid: '.$paid->paid_at]);
         return response($text)->withHeaders(['Content-Type'=>'text/plain; charset=UTF-8',
             'Content-Disposition'=>'attachment; filename="AAMAS-receipt-'.$charge.'.txt"', 'Cache-Control'=>'private, no-store']);
@@ -130,8 +169,11 @@ class DelegateAccessController extends Controller
         $email = $request->session()->get('delegate_email');
         if ($request->query('next') === 'group') $request->session()->put('registration_next','group');
         $profile = $email ? DB::table('delegate_profiles')->where('email', $email)->first() : null;
+        $matchedAuthor = $email && Schema::hasTable('accepted_paper_authors')
+            && DB::table('accepted_paper_authors')->where('email', $email)->exists();
 
-        return view('registration.profile', compact('email','profile'));
+        return response()->view('registration.profile', compact('email','profile','matchedAuthor'))
+            ->header('Cache-Control', 'private, no-store');
     }
 
     public function affiliations(Request $request)
@@ -260,7 +302,7 @@ class DelegateAccessController extends Controller
 
     public function logout(Request $request)
     {
-        $request->session()->forget(['delegate_email', 'delegate_challenge', 'otp_retry_at','delegate_orcid','delegate_oauth']);
+        $request->session()->forget(['delegate_email', 'delegate_challenge', 'otp_retry_at','delegate_orcid','delegate_oauth','registration_next_invoice']);
         $request->session()->regenerate();
 
         return back();

@@ -4,7 +4,7 @@
 <section class="wrap mx-auto w-full max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
     <h1 class="mb-6 text-4xl font-bold">{{ $vi ? 'Đăng ký của tôi' : 'My Registration' }}</h1>
     <p>{{ $email }}</p>
-    <p class="my-4">{{ $profile ? ($vi ? 'Đã nhận đăng ký đại biểu.' : 'Delegate registration received.') : ($vi ? 'Hồ sơ chưa hoàn tất.' : 'Profile incomplete.') }}</p>
+    <p class="my-4">{{ $profile ? ($vi ? 'Đã lưu hồ sơ đại biểu.' : 'Your delegate profile is saved.') : ($vi ? 'Hồ sơ chưa hoàn tất.' : 'Profile incomplete.') }}</p>
     <a class="font-semibold text-primary underline" href="{{ route('delegate.show', ['lang'=>app()->getLocale()]) }}">{{ $vi ? 'Chỉnh sửa hồ sơ' : 'Edit profile' }}</a>
     <p>{{ __('Manage your registration, access documents and review the status of your selected papers and services.') }}</p>
     <div class="account-grid">
@@ -25,6 +25,8 @@
         <a href="{{ route('visa.verify',$letter->verification) }}">{{ $vi ? 'Xác thực thư' : 'Verify invitation' }}</a>
     @endif
     <h2 id="orders" class="mt-8 text-2xl font-bold">{{ $vi ? 'Đơn đăng ký và chứng từ' : 'Orders and documents' }}</h2>
+    @if(session('change_requested'))<p role="status">{{ session('change_requested') }}</p>@endif
+    @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
     @if ($charges === null)
     <p>{{ $vi ? 'Thông tin khoản thu hiện chưa khả dụng.' : 'Charge information is currently unavailable.' }}</p>
     @else
@@ -36,9 +38,35 @@
     <div class="registration-documents">
         <a href="{{ route('delegate.confirmation',['charge'=>$charge->id,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Xem xác nhận đăng ký' : 'View registration confirmation' }}</a>
         <a href="{{ route('delegate.receipt',$charge->id) }}">{{ $vi ? 'Tải biên nhận' : 'Download receipt' }}</a>
-        <a href="{{ route('delegate.document',[$charge->id,'qr']) }}">{{ $vi ? 'Tải mã QR' : 'Download QR code' }}</a>
-        <a href="{{ route('delegate.document',[$charge->id,'calendar']) }}">{{ $vi ? 'Tải lịch hội nghị' : 'Download calendar file' }}</a>
+        @if($profile && !\Illuminate\Support\Str::startsWith($charge->invoice_ref, ['AAMAS27-G', 'UPGRADE-']))
+            <a href="{{ route('delegate.document',[$charge->id,'qr']) }}">{{ $vi ? 'Tải mã QR' : 'Download QR code' }}</a>
+            <a href="{{ route('delegate.document',[$charge->id,'calendar']) }}">{{ $vi ? 'Tải lịch hội nghị' : 'Download calendar file' }}</a>
+        @endif
     </div>
+    <details>
+        <summary>{{ $vi ? 'Yêu cầu thay đổi hoặc hoàn tiền' : 'Request a change or refund' }}</summary>
+        <p><a href="{{ route('conference.guide', ['register', 'changes', 'lang' => app()->getLocale()]) }}">{{ __('Changes and refunds') }}</a></p>
+        @foreach($changes->get($charge->id, []) as $change)
+            <p>{{ config('aamas.change_types.'.$change->kind)[$vi ? 1 : 0] }} · {{ __(\Illuminate\Support\Str::headline($change->status)) }}</p>
+        @endforeach
+        <form method="post" enctype="multipart/form-data" action="{{ route('delegate.changes.store', [$charge->id, 'lang' => app()->getLocale()]) }}">
+            @csrf
+            <label>{{ $vi ? 'Loại yêu cầu' : 'Request type' }}
+                <select name="kind" required>
+                    @foreach(config('aamas.change_types') as $value => $label)
+                        <option value="{{ $value }}">{{ $label[$vi ? 1 : 0] }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>{{ $vi ? 'Nội dung yêu cầu' : 'Request details' }}
+                <textarea name="details" required maxlength="2000"></textarea>
+            </label>
+            <label>{{ $vi ? 'Minh chứng (bắt buộc nếu bị từ chối visa)' : 'Evidence (required for visa denial)' }}
+                <input type="file" name="evidence" accept=".pdf,.jpg,.jpeg,.png">
+            </label>
+            <button>{{ $vi ? 'Gửi yêu cầu' : 'Submit request' }}</button>
+        </form>
+    </details>
     @elseif($profile && $charge->invoice_ref === sprintf('AAMAS27-%06d',$profile->id))
     <a class="action" href="{{ route('draft.edit',[8,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Đến bước 8 · Thanh toán' : 'Go to step 8 · Payment' }}</a>
     @elseif(in_array($billing['payment_method'] ?? '', ['International bank transfer','Domestic bank transfer']))

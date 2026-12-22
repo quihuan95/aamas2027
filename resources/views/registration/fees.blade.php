@@ -1,11 +1,24 @@
 @extends('layouts.delegate')
-@section('title', __('Delegate registration').' · AAMAS 2027')
+@section('title', __('Delegate registration'))
 @section('content')
   <section class="wrap fee-page">
     <div class="card">
-@php($vi = app()->getLocale() === 'vi')
+@php
+    $vi = app()->getLocale() === 'vi';
+    $start = \Carbon\CarbonImmutable::parse($settings['conference_start']);
+    $end = \Carbon\CarbonImmutable::parse($settings['conference_end']);
+    $main = \Carbon\CarbonImmutable::parse($settings['main_start']);
+@endphp
 <h1>AAMAS 2027 · {{ $vi ? 'Phiếu đăng ký tham dự' : 'Registration form' }}</h1>
-<p>The 26th International Conference on Autonomous Agents and Multiagent Systems · 3–7 May 2027 · JW Marriott Hotel Hanoi, Vietnam</p>
+<p>{{ __('The 26th International Conference on Autonomous Agents and Multiagent Systems') }} ·
+    {{ $start->format($vi ? 'd/m/Y' : 'j M Y') }} – {{ $end->format($vi ? 'd/m/Y' : 'j M Y') }} ·
+    {{ __('JW Marriott Hotel Hanoi, Vietnam') }}</p>
+@if(!config('aamas.payments_enabled'))
+    <p role="status">{{ $vi ? 'Có thể điền và lưu nháp. Thanh toán chưa mở.' : 'You can complete and save a draft. Payment is not open yet.' }}</p>
+@elseif($testQuote = \App\Support\RegistrationPricing::testCheckout())
+    <p role="status"><strong>{{ $vi ? 'Thanh toán thử' : 'Test payment' }} · {{ number_format($testQuote['total'], 2) }} USD.</strong>
+        {{ $vi ? 'Áp dụng cho mỗi đơn cá nhân hoặc đơn nhóm. Không thu tiền thật.' : 'Applies per individual or group order. No real money is collected.' }}</p>
+@endif
 @include('registration.progress',['stage'=>0])
 @if ($deadline)
     <p class="mb-6"><strong>{{ app()->getLocale() === 'vi' ? 'Hạn Early (dự kiến)' : 'Early registration deadline (proposed)' }}</strong><br>
@@ -20,8 +33,8 @@
 <div class="reference-fees"><table><caption>{{ $vi ? 'Quyền lợi theo gói' : 'What is included' }}</caption>
 <thead><tr><th>{{ $vi ? 'Quyền lợi' : 'Benefit' }}</th><th>{{ $vi ? 'Gói có Main' : 'Main packages' }}</th><th>W/T only</th></tr></thead><tbody>
 @foreach([
-    ['Workshop/Tutorial (03–04/05)', $vi ? 'Theo số ngày chọn' : 'Selected days', $vi ? '1 hoặc 2 ngày' : '1 or 2 days'],
-    [$vi ? 'Hội nghị chính (05–07/05), tài liệu' : 'Main conference (5–7 May) and materials', __('Yes'), __('No')],
+    [($vi ? 'Workshop/Tutorial' : 'Workshops and tutorials').' ('.$start->format('d/m').' – '.$start->addDay()->format('d/m').')', $vi ? 'Theo số ngày chọn' : 'Selected days', $vi ? '1 hoặc 2 ngày' : '1 or 2 days'],
+    [($vi ? 'Hội nghị chính và tài liệu' : 'Main conference and materials').' ('.$main->format('d/m').' – '.$end->format('d/m').')', __('Yes'), __('No')],
     [$vi ? 'Giải lao và bữa trưa' : 'Tea breaks and lunch', __('Yes'), $vi ? 'Vào ngày W/T' : 'On W/T days'],
     ['Welcome Reception', __('Yes'), __('No')],
     ['Gala Dinner', $vi ? 'Có, mọi hạng' : 'All categories', $vi ? 'Có thể mua thêm' : 'Extra ticket available'],
@@ -33,16 +46,9 @@
 <p>{{ $vi ? 'Mỗi đại biểu được mua thêm tối đa '.$settings['limit'].' vé Gala Dinner, kể cả khi gói đã gồm vé.' : 'Each delegate may buy up to '.$settings['limit'].' extra Gala Dinner tickets, including delegates with a ticket in their package.' }} USD {{ $settings['gala'] }} / {{ $vi ? 'vé' : 'ticket' }}.</p>
 <div class="fee-actions">
     <a class="action" href="{{ route('delegate.show',['lang'=>app()->getLocale()]) }}">{{ $vi ? 'Đăng ký ngay' : 'Register now' }}</a>
-    <a class="action" href="{{ route('group.show',['lang'=>app()->getLocale()]) }}">{{ $vi ? 'Đăng ký theo nhóm' : 'Register for a Group' }}</a>
+    <a class="action" href="{{ route('group.show',['lang'=>app()->getLocale()]) }}">{{ $vi ? 'Đăng ký theo nhóm' : 'Register for a group' }}</a>
+    <a class="action outline" href="{{ route('delegate.account', ['lang' => app()->getLocale()]) }}">{{ __('My Registration') }}</a>
 </div>
-<article class="grid max-w-7xl gap-3 rounded-lg bg-gray-50 p-6"><h2 class="text-xl font-bold">{{ __('Find your attendance package') }}</h2>
-<label for="main">{{ __('Will you attend the main conference?') }}</label>
-<select class="rounded border bg-white p-2" id="main"><option value="1">{{ __('Yes') }}</option><option value="0">{{ __('No') }}</option></select>
-<label for="days">{{ __('How many workshop or tutorial days will you attend?') }}</label>
-<select class="rounded border bg-white p-2" id="days"><option>0</option><option>1</option><option>2</option></select>
-<label for="paper">{{ __('Will you register a main-track paper?') }}</label>
-<select class="rounded border bg-white p-2" id="paper"><option value="0">{{ __('No') }}</option><option value="1">{{ __('Yes') }}</option></select>
-<p><strong><output id="result" aria-live="polite"></output></strong></p></article>
 </section><section id="authors" class="mb-8 scroll-mt-24"><h2 class="mb-4 text-2xl font-bold">{{ __('For authors') }}</h2>
 {{ $vi ? 'Dùng email nộp bài để chọn bài được nhận và người trình bày. Mỗi đăng ký giữ chỗ hai bài. Mỗi hai bài tiếp theo cần thêm một Extra Paper Registration.' : 'Use your submission email to select accepted papers and their presenters. One registration covers two papers. Each additional pair requires an Extra Paper Registration.' }}
 </section><section id="hotel" class="mb-8 scroll-mt-24"><h2 class="mb-4 text-2xl font-bold">{{ __('Staying in Hanoi') }}</h2>

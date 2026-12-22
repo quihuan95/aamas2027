@@ -43,7 +43,7 @@ return [
         'before_payment' => ['Request the letter before payment', 'Yêu cầu thư trước thanh toán', 'checkbox'],
         'dob' => ['Date of birth', 'Ngày sinh', 'date'],
         'gender' => ['Gender', 'Giới tính', 'text'],
-        'nationality' => ['Nationality', 'Quốc tịch', 'text'],
+        'nationality' => ['Nationality', 'Quốc tịch', 'select', config('aamas.countries')],
         'arrival_date' => ['Arrival date', 'Ngày đến', 'date'],
         'departure_date' => ['Departure date', 'Ngày đi', 'date'],
         'port' => ['Port of entry', 'Cửa khẩu', 'text'],

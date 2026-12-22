@@ -4,7 +4,7 @@ if (paymentDialog) {
     paymentDialog.showModal();
 }
 
-if (document.querySelector("#packages #result")) {
+if (document.querySelector('[data-package-recommender]')) {
     const main = document.querySelector('#main');
     const days = document.querySelector('#days');
     const paper = document.querySelector('#paper');
@@ -102,6 +102,8 @@ if (logistics) {
         const passport = logistics.querySelector('.passport-fields');
         passport.hidden = !visa;
         passport.disabled = !visa;
+        const notice = passport.querySelector('[data-visa-exemptions]');
+        notice.hidden = !visa || !notice.dataset.visaExemptions.split(',').includes(passport.querySelector('[name="nationality"]').value);
     };
     logistics.addEventListener('change', sync);
     sync();
@@ -117,17 +119,29 @@ if (wizard) {
         const proof = wizard.querySelector('[data-field="proof"]');
         if (proof) {
             const category = wizard.elements.category.value;
-            proof.hidden = !['Student','Retired','Student/Retired','Local / LMIC'].includes(category);
+            const emailProof = wizard.querySelector('[data-proof-email]');
+            emailProof.hidden = emailProof.disabled = category !== 'Local / LMIC';
+            proof.hidden = !['Student','Retired','Student/Retired','Local / LMIC'].includes(category)
+                || (!emailProof.disabled && wizard.elements.proof_method.value === 'institutional_email');
+            proof.querySelector('input').disabled = proof.hidden;
+            proof.querySelectorAll('[data-proof-guidance]').forEach(hint => {
+                hint.hidden = ![hint.dataset.proofGuidance, 'Student/Retired'].includes(category);
+            });
         }
         if (wizard.elements.package) {
             const selected = wizard.elements.package.value;
+            const oneDay = ['Main + 1 W/T Day', 'W/T Only (1 day)'].includes(selected);
+            const otherDays = [...wizard.querySelectorAll('[data-field="day_1"] select,[data-field="day_2"] select')];
             wizard.querySelectorAll('[data-field="day_1"],[data-field="day_2"]').forEach(row => {
                 row.hidden = selected === 'Main';
-                row.querySelector('select').disabled = row.hidden;
+                const field = row.querySelector('select');
+                field.disabled = row.hidden || (oneDay && !field.value && otherDays.some(day => day !== field && day.value));
             });
             const dc = wizard.querySelector('[data-dc]');
-            dc.hidden = selected.startsWith('W/T Only');
-            dc.querySelector('input').disabled = dc.hidden;
+            if (dc) {
+                dc.hidden = selected.startsWith('W/T Only');
+                dc.querySelector('input').disabled = dc.hidden;
+            }
         }
         if (wizard.elements.service_cards) {
             wizard.querySelectorAll('.addon').forEach(card => {
@@ -231,7 +245,7 @@ if (paperAuthor) {
         fields.hidden = fields.disabled = !paperAuthor.checked;
         const warning = fields.querySelector('[data-paper-upgrade]');
         if (warning) warning.hidden = !fields.querySelector('[data-upgrade="1"]:checked:not(:disabled)');
-        const count = fields.querySelectorAll('[data-extra-eligible="1"]:checked:not(:disabled)').length;
+        const count = fields.querySelectorAll('[name="selected[]"]:checked:not(:disabled)').length;
         fields.querySelector('[data-extra-count]').textContent = Math.max(0, Math.ceil(count / 2) - 1);
     };
     paperAuthor.addEventListener('change', updatePapers);

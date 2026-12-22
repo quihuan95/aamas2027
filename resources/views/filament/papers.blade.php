@@ -18,5 +18,15 @@
 @empty
     <p>Chưa có yêu cầu chờ duyệt.</p>
 @endforelse
+<section class="staff-records">
+    <h2>Bài bắt buộc còn thiếu đăng ký đã xác nhận</h2>
+    <p>Hiển thị tối đa 50 bài theo mã bài.</p>
+    @forelse($uncovered as $paper)
+        <p>{{ $paper->paper_id }} · {{ $paper->title }} ·
+            {{ $paper->registered_by_email && (!$paper->transfer_hold_until || \Carbon\Carbon::parse($paper->transfer_hold_until)->isFuture()) ? 'Chờ thanh toán' : 'Chưa có người giữ chỗ' }}</p>
+    @empty
+        <p>Tất cả bài bắt buộc đã có đăng ký xác nhận.</p>
+    @endforelse
+</section>
 </div>
 </x-filament-panels::page>

@@ -42,6 +42,9 @@ class DelegateSocialController extends Controller
             $request->session()->regenerate();
             $request->session()->forget(['delegate_challenge','delegate_orcid']);
             $request->session()->put('delegate_email',strtolower($identity['email']));
+            if ($request->session()->has('registration_next_invoice')) {
+                return redirect()->route('delegate.account', ['lang' => $pending['lang']]);
+            }
             return $target;
         } catch (\Illuminate\Http\Client\HttpClientException $e) {
             return $target->withErrors(['email'=>$pending['lang'] === 'vi' ? 'Chưa đăng nhập được. Vui lòng thử lại hoặc dùng email.' : 'Sign-in is unavailable. Please retry or use email verification.']);

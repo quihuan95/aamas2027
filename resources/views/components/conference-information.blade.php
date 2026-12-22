@@ -1,22 +1,13 @@
-<section class="event-benefits" id="information">
-  <div class="event-container">
-    <h2 class="event-heading" data-lower-words>Conference information</h2>
-    <div class="benefits-grid" data-lower-reveal>
-      <article>
-        <div class="benefit-icon"><x-heroicon-o-ticket aria-hidden="true" /></div>
-        <h3>Registration packages</h3>
-        <p><a href="{{ route('registration.fees') }}">View delegate categories and fees</a></p>
-      </article>
-      <article>
-        <div class="benefit-icon"><x-heroicon-o-document-text aria-hidden="true" /></div>
-        <h3>For authors</h3>
-        <p><a href="{{ route('conference.guide', ['topic'=>'authors']) }}">Read paper registration requirements</a></p>
-      </article>
-      <article>
-        <div class="benefit-icon"><x-heroicon-o-map-pin aria-hidden="true" /></div>
-        <h3>Staying in Hanoi</h3>
-        <p><a href="{{ route('conference.guide', ['topic'=>'travel']) }}">Explore travel and accommodation information</a></p>
-      </article>
-    </div>
-  </div>
+@php($lang = app()->getLocale())
+<section class="conference-information" aria-labelledby="information-title">
+  <h2 id="information-title">{{ __('Conference information') }}</h2>
+  <dl class="information-links">
+    @foreach(['authors' => 'presenters', 'travel' => 'hotel', 'help' => 'support', 'on-site' => 'certificate'] as $topic => $section)
+      @php($entry = config("conference_guide.$topic.sections.$section"))
+      <div>
+        <dt>{{ config("conference_guide.$topic.label.$lang") }}</dt>
+        <dd><a href="{{ route('conference.guide', [$topic, $section, 'lang' => $lang]) }}">{{ $entry[$lang][0] }}</a></dd>
+      </div>
+    @endforeach
+  </dl>
 </section>
