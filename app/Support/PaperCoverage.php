@@ -2,10 +2,19 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class PaperCoverage
 {
+    public static function declaredAuthor(string $email): bool
+    {
+        $payload = DB::table('delegate_draft_steps')->where(['email' => $email, 'step' => 3])->value('payload');
+
+        return $payload && !empty(json_decode(Crypt::decryptString($payload), true, flags: JSON_THROW_ON_ERROR)['author']);
+    }
+
     public static function isMainTrack(object $paper): bool
     {
         return in_array(Str::slug($paper->track), ['main', 'main-track'], true);

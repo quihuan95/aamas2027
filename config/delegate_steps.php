@@ -8,7 +8,6 @@ return [
         'discount_code' => ['Scholarship or discount code', 'Mã học bổng hoặc giảm giá', 'text'],
     ]],
     4 => ['Papers', 'Bài báo', [
-        'author' => ['I am an author of an accepted paper','Tôi là tác giả bài được nhận','checkbox'],
         'paper_ids' => ['Paper IDs for verification (one per line)', 'Mã bài cần xác minh (mỗi mã một dòng)', 'textarea'],
         'presenters' => ['Presenter for each paper', 'Người trình bày từng bài', 'textarea'],
     ]],

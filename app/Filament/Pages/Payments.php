@@ -81,6 +81,9 @@ class Payments extends StaffPage
         $steps = DB::table('delegate_draft_steps')->where('email', $this->email)
             ->whereIn('step', [3,4,5,6,8])->pluck('payload','step')
             ->map(fn ($payload) => json_decode(\Illuminate\Support\Facades\Crypt::decryptString($payload), true));
+        if (empty($steps->get(3, [])['author'])) {
+            $steps->forget(4);
+        }
         $snapshot = [
             'quote' => \App\Support\RegistrationPricing::quote($steps->all()),
             'papers' => $steps->get(4,[])['selected'] ?? [],

@@ -168,7 +168,7 @@ if (wizard) {
 const priceForm = document.querySelector('form[data-preview]');
 if (priceForm) {
     const output = document.querySelector('[data-total]');
-    const fields = new Set(['category','package','selected[]','guest_dinners','transfer','transfer_direction','hotel','room','arrival','departure']);
+    const fields = new Set(['category','author','package','selected[]','guest_dinners','transfer','transfer_direction','hotel','room','arrival','departure']);
     let timer;
     let lastRequest;
     const updatePrice = () => {
@@ -239,17 +239,22 @@ if (directory) {
 }
 
 const paperAuthor = document.querySelector('[data-paper-author]');
-if (paperAuthor) {
-    const fields = document.querySelector('[data-paper-fields]');
+const paperStep = document.querySelector('[data-paper-step]');
+if (paperAuthor && paperStep) {
+    const togglePaperStep = () => { paperStep.hidden = !paperAuthor.checked; };
+    paperAuthor.addEventListener('change', togglePaperStep);
+    togglePaperStep();
+}
+
+const paperFields = document.querySelector('[data-paper-fields]');
+if (paperFields) {
     const updatePapers = () => {
-        fields.hidden = fields.disabled = !paperAuthor.checked;
-        const warning = fields.querySelector('[data-paper-upgrade]');
-        if (warning) warning.hidden = !fields.querySelector('[data-upgrade="1"]:checked:not(:disabled)');
-        const count = fields.querySelectorAll('[name="selected[]"]:checked:not(:disabled)').length;
-        fields.querySelector('[data-extra-count]').textContent = Math.max(0, Math.ceil(count / 2) - 1);
+        const warning = paperFields.querySelector('[data-paper-upgrade]');
+        if (warning) warning.hidden = !paperFields.querySelector('[data-upgrade="1"]:checked:not(:disabled)');
+        const count = paperFields.querySelectorAll('[name="selected[]"]:checked:not(:disabled)').length;
+        paperFields.querySelector('[data-extra-count]').textContent = Math.max(0, Math.ceil(count / 2) - 1);
     };
-    paperAuthor.addEventListener('change', updatePapers);
-    fields.addEventListener('change', updatePapers);
+    paperFields.addEventListener('change', updatePapers);
     updatePapers();
 }
 

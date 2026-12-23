@@ -155,7 +155,9 @@ class RegistrationPricing
             if ($paidByGroup && is_numeric($base)) $add(__('Covered by group registration'),1,-$base);
         }
         $services = $steps[6] ?? [];
-        if ($extra = ($steps[4]['extra_paper'] ?? 0)) $add(__('Extra Paper Registration'), $extra, $settings['extra']);
+        if (!empty($steps[3]['author']) && ($extra = ($steps[4]['extra_paper'] ?? 0))) {
+            $add(__('Extra Paper Registration'), $extra, $settings['extra']);
+        }
         if ($tickets = ($services['guest_dinners'] ?? 0)) $add(__('Gala Dinner'), $tickets, $settings['gala']);
         if (!empty($services['transfer'])) {
             $dir = $services['transfer_direction'] ?? '';

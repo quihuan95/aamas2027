@@ -59,7 +59,8 @@
     @foreach(['invitation_code','discount_code'] as $key)
         <label>{{ $section[2][$key][$i] }}<input name="{{ $key }}" value="{{ old($key,$saved->get(3,[])[$key] ?? '') }}"></label>
     @endforeach
-    <label class="consent-row"><input type="checkbox" role="switch" class="delegate-switch" name="author" value="1" @checked(old('author',$saved->get(3,[])['author'] ?? false))>
+    <input type="hidden" name="author" value="0">
+    <label class="consent-row"><input type="checkbox" role="switch" class="delegate-switch" name="author" value="1" data-paper-author @checked(old('author',$saved->get(3,[])['author'] ?? false))>
         <span>{{ $section[2]['author'][$i] }}</span></label>
     @include('registration.package-recommender')
     @break

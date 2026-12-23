@@ -7,7 +7,7 @@
     @endif
     @if ($email)
         @if($matchedAuthor)
-            <p role="status">{{ $vi ? 'Email đã xác thực khớp với danh sách tác giả. Bạn có thể chọn bài ở bước 4.' : 'Your verified email matches the author list. You can select your papers in step 4.' }}</p>
+            <p role="status">{{ $vi ? 'Email đã xác thực khớp với danh sách tác giả. Tích ô xác nhận tác giả ở bước 3 để chọn bài.' : 'Your verified email matches the author list. Select the author checkbox in step 3 to choose your papers.' }}</p>
         @endif
         <p>{{ $email }}</p>
         @if (session('saved'))<p role="status">{{ __('Registration saved') }}</p>@endif

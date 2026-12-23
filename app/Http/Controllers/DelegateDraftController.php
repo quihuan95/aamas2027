@@ -24,17 +24,19 @@ class DelegateDraftController extends Controller
         app()->setLocale($lang);
         $sections = config('delegate_steps');
         $section = $sections[$step];
+        $saved = DB::table('delegate_draft_steps')->where('email', $email)->pluck('payload','step')
+            ->map(fn ($value) => json_decode(Crypt::decryptString($value), true, flags: JSON_THROW_ON_ERROR));
+        $showPaperStep = !empty($saved->get(3, [])['author']);
+        if (!$showPaperStep) {
+            if ($step === 4) {
+                return redirect()->route('draft.edit', ['step' => 5, 'lang' => $lang]);
+            }
+            $saved->forget(4);
+        }
         if ($step === 4) {
             \App\Support\RegistrationPricing::releaseExpiredPaperHolds();
         }
-        $saved = DB::table('delegate_draft_steps')->where('email', $email)->pluck('payload','step')
-            ->map(fn ($value) => json_decode(Crypt::decryptString($value), true, flags: JSON_THROW_ON_ERROR));
         $papers = $step === 4 ? $this->authorPapers($email)->get() : collect();
-        $showPaperStep = !empty($saved->get(3, [])['author']) || !empty($saved->get(4, [])['author'])
-            || ($step === 4 ? $papers->isNotEmpty() : $this->authorPapers($email)->exists());
-        if ($step === 4 && !$showPaperStep) {
-            return redirect()->route('draft.edit', ['step'=>5,'lang'=>$lang]);
-        }
         $profile = DB::table('delegate_profiles')->where('email',$email)->first();
         $dcEligible = $step === 5 && \App\Support\RegistrationPricing::selectedForDoctoralConsortium($email, \App\Support\RegistrationPricing::settings());
         $invoice = $step === 8 ? DB::table('delegate_charges')
@@ -52,10 +54,17 @@ class DelegateDraftController extends Controller
         $steps = DB::table('delegate_draft_steps')->where('email',$email)->pluck('payload','step')
             ->map(fn ($value)=>json_decode(Crypt::decryptString($value),true))->all();
         if ($step === 3) {
-            $category = $request->validate(['category'=>['required',Rule::in(config('delegate_steps.3.2.category.3'))]])['category'];
+            $category = $request->validate([
+                'category' => ['required', Rule::in(config('delegate_steps.3.2.category.3'))],
+                'author' => ['sometimes', 'boolean'],
+            ])['category'];
             if (($steps[3]['category'] ?? '') !== $category) unset($steps[3]['proof_status']);
             $steps[3]['category'] = $category;
+            if ($request->has('author')) {
+                $steps[3]['author'] = $request->boolean('author');
+            }
         } elseif ($step === 4) {
+            abort_if(empty($steps[3]['author']), 403);
             $ids = $request->validate(['selected'=>'nullable|array','selected.*'=>'string|distinct|max:255'])['selected'] ?? [];
             $count = $this->authorPapers($email)->whereIn('p.paper_id', $ids)->count();
             $steps[4]['extra_paper'] = max(0,(int)ceil($count/2)-1);
@@ -77,6 +86,7 @@ class DelegateDraftController extends Controller
     {
         $email = $request->session()->get('delegate_email');
         abort_unless($email && DB::table('delegate_profiles')->where('email', $email)->exists(), 403);
+        abort_unless(PaperCoverage::declaredAuthor($email), 403);
         $query = trim($request->validate(['lookup'=>'required|string|max:1000'])['lookup']);
         $vi = $request->query('lang') === 'vi';
         $target = redirect()->route('draft.edit', ['step'=>4,'lang'=>$vi ? 'vi' : 'en']);
@@ -129,6 +139,9 @@ class DelegateDraftController extends Controller
         $email = $request->session()->get('delegate_email');
         abort_unless($email && DB::table('delegate_profiles')->where('email',$email)->exists(), 403);
         app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
+        if ($step === 4 && !PaperCoverage::declaredAuthor($email)) {
+            return redirect()->route('draft.edit', ['step' => 5, 'lang' => app()->getLocale()]);
+        }
         $pricing = \App\Support\RegistrationPricing::settings();
         $changeDeadline = \Carbon\CarbonImmutable::parse($pricing['conference_start'], 'Asia/Ho_Chi_Minh')->subDays(3);
         if (now('Asia/Ho_Chi_Minh')->greaterThanOrEqualTo($changeDeadline)
@@ -288,10 +301,6 @@ class DelegateDraftController extends Controller
         }
         if ($step === 4) {
             $ids = $request->validate(['selected'=>'nullable|array','selected.*'=>'string|distinct|max:255'])['selected'] ?? [];
-            if (array_key_exists('author',$data) && !$data['author']) {
-                $ids = [];
-                unset($data['paper_ids']);
-            }
             $papers = $this->authorPapers($email)->whereIn('p.paper_id',$ids)->get();
             abort_unless($papers->count() === count($ids), 422);
             if ($papers->contains(fn ($p) => $p->registered_by_email && $p->registered_by_email !== $email)) {
@@ -308,13 +317,14 @@ class DelegateDraftController extends Controller
             $data['main'] = $papers->contains(PaperCoverage::isMainTrack(...));
             $data['extra_paper'] = max(0, (int) ceil($papers->count() / 2) - 1);
         }
-        if ($step === 3 && $pricing['main_policy'] !== 'pending' && !\App\Support\RegistrationPricing::eligibleForMainPaper($data['category'], $pricing)) {
+        if ($step === 3 && !empty($data['author']) && $pricing['main_policy'] !== 'pending'
+            && !\App\Support\RegistrationPricing::eligibleForMainPaper($data['category'], $pricing)) {
             $payload = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4])->value('payload');
             if ($payload && (json_decode(Crypt::decryptString($payload),true)['main'] ?? false)) {
                 return back()->withErrors(['category'=>__('Upgrade to Regular, or ask a co-author to cover this paper.')]);
             }
         }
-        if ($step === 5 && str_starts_with($data['package'], 'W/T Only')) {
+        if ($step === 5 && str_starts_with($data['package'], 'W/T Only') && PaperCoverage::declaredAuthor($email)) {
             $payload = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4])->value('payload');
             if ($payload && (json_decode(Crypt::decryptString($payload),true)['main'] ?? false)) {
                 return back()->withErrors(['package'=>__('Main-track papers require a Main Conference package.')]);
@@ -347,10 +357,8 @@ class DelegateDraftController extends Controller
                 $prior = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4])->lockForUpdate()->first();
                 $priorData = $prior ? json_decode(Crypt::decryptString($prior->payload),true) : [];
                 $data['paper_reviews'] = $priorData['paper_reviews'] ?? [];
-                if ($data['author'] ?? true) {
-                    $requests = trim(($priorData['paper_ids'] ?? '')."\n".($data['paper_ids'] ?? ''));
-                    $data['paper_ids'] = implode("\n", array_unique(preg_split('/\R/', $requests, flags:PREG_SPLIT_NO_EMPTY)));
-                }
+                $requests = trim(($priorData['paper_ids'] ?? '')."\n".($data['paper_ids'] ?? ''));
+                $data['paper_ids'] = implode("\n", array_unique(preg_split('/\R/', $requests, flags:PREG_SPLIT_NO_EMPTY)));
             }
             DB::table('delegate_draft_steps')->upsert([[
                 'email'=>$email,'step'=>$step,'payload'=>Crypt::encryptString(json_encode($data,JSON_THROW_ON_ERROR)),
@@ -367,7 +375,7 @@ class DelegateDraftController extends Controller
         Log::channel('registration')->info('draft.step_saved', ['email'=>$email, 'step'=>$step]);
         $lang = $request->query('lang') === 'vi' ? 'vi' : 'en';
         return $step === 8 ? redirect()->route('delegate.submitted', compact('lang'))
-            : redirect()->route('draft.edit', ['step'=>$step === 3 && !$request->boolean('author') && !$this->authorPapers($email)->exists() ? 5 : $step+1,'lang'=>$lang]);
+            : redirect()->route('draft.edit', ['step' => $step === 3 && empty($data['author']) ? 5 : $step + 1, 'lang' => $lang]);
     }
 
     private function checkout(Request $request, string $email)
@@ -379,6 +387,9 @@ class DelegateDraftController extends Controller
             $reference = sprintf('AAMAS27-%06d',$profile->id);
             $steps = DB::table('delegate_draft_steps')->where('email',$email)->lockForUpdate()->pluck('payload','step')
                 ->map(fn ($payload)=>json_decode(Crypt::decryptString($payload),true))->all();
+            if (empty($steps[3]['author'])) {
+                unset($steps[4]);
+            }
             $choices = ['category'=>$steps[3]['category'] ?? '', 'discount'=>$steps[3]['discount_code'] ?? '',
                 'package'=>$steps[5]['package'] ?? '', 'services'=>$steps[6] ?? [], 'papers'=>$steps[4]['selected'] ?? [],'billing'=>$steps[8] ?? []];
             $existing = DB::table('delegate_charges')->where('invoice_ref',$reference)->first();

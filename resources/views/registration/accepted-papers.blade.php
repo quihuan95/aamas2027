@@ -1,17 +1,11 @@
 @php
     $vi = $lang === 'vi';
     $draft = $saved->get(4, []);
-    $author = old('author', $draft['author'] ?? ($papers->isNotEmpty() || !empty($saved->get(3, [])['author'])));
     $pricing = \App\Support\RegistrationPricing::settings();
     $extraPrice = $pricing['extra'];
     $showUpgrade = $pricing['main_policy'] === 'B'
         && !\App\Support\RegistrationPricing::eligibleForMainPaper($saved->get(3, [])['category'] ?? '', $pricing);
 @endphp
-<label class="consent-row">
-    <input type="hidden" name="author" value="0">
-    <input type="checkbox" role="switch" class="delegate-switch" name="author" value="1" data-paper-author @checked($author)>
-    <span>{{ $vi ? 'Tôi là tác giả bài được nhận' : 'I am an author of an accepted paper' }}</span>
-</label>
 <fieldset data-paper-fields>
     <p>{{ $vi ? 'Mỗi đăng ký giữ chỗ tối đa 2 bài.' : 'Each registration covers up to 2 papers.' }}</p>
     <div class="paper-table-scroll"><table class="coverage-table">

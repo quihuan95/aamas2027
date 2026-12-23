@@ -18,6 +18,7 @@
         ['Hotel & services',route('draft.edit',[6,'lang'=>app()->getLocale()]),'Review accommodation and optional services.'],
         ['Attendance & certificate',route('conference.guide',['on-site','certificate','lang'=>app()->getLocale()]),'Check certificate availability.']
     ] as [$label,$url,$description])
+    @continue($label === 'Paper coverage' && !$showPaperStep)
     <article class="card"><a href="{{ $url }}">{{ __($label) }}</a><p>{{ __($description) }}</p></article>
     @endforeach</div>
     @if($letter)

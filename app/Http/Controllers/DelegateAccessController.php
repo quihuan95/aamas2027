@@ -37,8 +37,9 @@ class DelegateAccessController extends Controller
         $letter = Schema::hasTable('delegate_visa_letters') ? DB::table('delegate_visa_letters')->where('email',$email)->where('path', '!=', '')->first() : null;
         $changes = $charges?->isNotEmpty() ? DB::table('registration_change_requests')->whereIn('charge_id', $charges->pluck('id'))
             ->latest('id')->get(['charge_id', 'kind', 'status'])->groupBy('charge_id') : collect();
+        $showPaperStep = $profile && \App\Support\PaperCoverage::declaredAuthor($email);
 
-        return response()->view('registration.account', compact('email','profile','charges','letter','changes'))->header('Cache-Control','private, no-store');
+        return response()->view('registration.account', compact('email','profile','charges','letter','changes','showPaperStep'))->header('Cache-Control','private, no-store');
     }
 
     public function visaLetter(Request $request)

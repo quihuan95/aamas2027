@@ -38,6 +38,8 @@ class DelegateDraftTest extends TestCase
             DB::table('accepted_papers')->insert(['paper_id'=>$id,'title'=>"Paper $id",'track'=>$id === 'C' ? 'workshop' : 'main','paper_type'=>'full']);
             DB::table('accepted_paper_authors')->insert(['paper_id'=>$id,'email'=>$email]);
         }
+        $this->post(route('draft.save', 3), ['category' => 'Regular', 'author' => 1])
+            ->assertRedirect(route('draft.edit', ['step' => 4, 'lang' => 'en']));
         $this->post(route('draft.save',4), ['selected'=>['A','B','C']])->assertRedirect(route('draft.edit',['step'=>5,'lang'=>'en']));
         $paperDraft = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4])->value('payload');
         $this->assertSame(1,json_decode(Crypt::decryptString($paperDraft),true)['extra_paper']);
@@ -48,7 +50,7 @@ class DelegateDraftTest extends TestCase
             ->assertSee('value="B" disabled', false)->assertSeeText('Presenter');
         $this->post(route('draft.save',4), ['selected'=>['B']])->assertSessionHasErrors('selected');
         $this->get(route('draft.edit',3))->assertOk()->assertDontSee('name="package"',false);
-        $this->post(route('draft.save',3), ['category'=>'Regular'])->assertRedirect(route('draft.edit',['step'=>4,'lang'=>'en']));
+        $this->post(route('draft.save',3), ['category'=>'Regular', 'author'=>1])->assertRedirect(route('draft.edit',['step'=>4,'lang'=>'en']));
         $this->get(route('draft.edit',5))->assertOk()->assertSeeText('Gala Dinner included');
         $this->post(route('draft.save',5), ['package'=>'Main + 1 W/T Day','day_1'=>'A','day_2'=>'B'])->assertSessionHasErrors('day_1');
         $this->post(route('draft.save',5), ['package'=>'Main + 2 W/T Days','day_1'=>'Workshop 1','day_2'=>'Workshop 2'])
@@ -166,10 +168,10 @@ class DelegateDraftTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->get(route('draft.edit',4))->assertRedirect(route('draft.edit',['step'=>5,'lang'=>'en']));
         $this->post(route('draft.save',3),['category'=>'Industry','author'=>1])->assertRedirect(route('draft.edit',['step'=>4,'lang'=>'en']));
-        foreach (['en'=>['I am an author of an accepted paper','Title','Cover','Presenter','Find by Paper ID'],
-                  'vi'=>['Tôi là tác giả bài được nhận','Tên bài','Giữ chỗ','Người trình bày','Tìm theo Paper ID']] as $lang=>$labels) {
+        foreach (['en'=>['Title','Cover','Presenter','Find by Paper ID'],
+                  'vi'=>['Tên bài','Giữ chỗ','Người trình bày','Tìm theo Paper ID']] as $lang=>$labels) {
             $this->get(route('draft.edit',['step'=>4,'lang'=>$lang]))->assertOk()
-                ->assertSeeTextInOrder([$labels[0],'Paper ID',$labels[1],'Track',$labels[2],$labels[3],$labels[4],'Extra Paper Registration']);
+                ->assertSeeTextInOrder(['Paper ID',$labels[0],'Track',$labels[1],$labels[2],$labels[3],'Extra Paper Registration']);
         }
         DB::table('accepted_papers')->insert(['paper_id'=>'R1','title'=>'Sample paper','track'=>'main','paper_type'=>'full']);
         $this->post(route('draft.save',4),['author'=>1,'paper_ids'=>'R1'])->assertSessionHasNoErrors();
@@ -204,6 +206,7 @@ class DelegateDraftTest extends TestCase
         ])->assertSessionHasNoErrors();
         $this->assertDatabaseHas('delegate_profiles',['email'=>$email,'gala_dinner'=>'yes','dietary_requirements'=>'Vegan','orcid'=>'0000-0002-1825-0097']);
         $this->get(route('delegate.show'))->assertSee('value="0000 0002 1825 0097"', false);
+        $this->post(route('draft.save', 3), ['category' => 'Regular', 'author' => 1])->assertSessionHasNoErrors();
         config(['services.paper_sheet.id'=>'sample-sheet']);
         \Illuminate\Support\Facades\Http::fakeSequence()
             ->push(['access_token'=>'test-token'])
@@ -220,5 +223,37 @@ class DelegateDraftTest extends TestCase
         $id = DB::table('delegate_charges')->insertGetId(['invoice_ref'=>'TEST-INVOICE','email'=>$email,'amount_vnd'=>1250000]);
         $this->get(route('delegate.invoice',$id))->assertOk()->assertSeeText('TEST-INVOICE')->assertSeeText('1,250,000 VND');
         $this->withSession(['delegate_email'=>'another@example.org'])->get(route('delegate.invoice',$id))->assertNotFound();
+    }
+
+    public function test_step_four_requires_the_checkbox_even_for_an_email_on_the_author_list(): void
+    {
+        $email = 'matched-author@example.org';
+        $this->withSession(['delegate_email' => $email])->post(route('delegate.save'), [
+            'given_name' => 'An', 'family_name' => 'Le', 'badge_name' => 'An Le',
+            'affiliation' => 'Example University', 'country' => 'VN',
+        ])->assertSessionHasNoErrors();
+        DB::table('accepted_papers')->insert([
+            'paper_id' => 'MAIN1', 'title' => 'Main paper', 'track' => 'main', 'paper_type' => 'full',
+        ]);
+        DB::table('accepted_paper_authors')->insert(['paper_id' => 'MAIN1', 'email' => $email]);
+
+        $step4 = route('draft.edit', ['step' => 4, 'lang' => 'en']);
+        $step5 = route('draft.edit', ['step' => 5, 'lang' => 'en']);
+        $this->post(route('draft.save', 3), ['category' => 'Regular'])->assertRedirect($step5);
+        $this->get($step4)->assertRedirect($step5);
+        $this->get($step5)->assertOk()->assertDontSee('progress-number">4', false);
+        $this->get(route('delegate.account'))->assertOk()->assertDontSee($step4, false);
+
+        $this->post(route('draft.save', 3), ['category' => 'Regular', 'author' => 1])->assertRedirect($step4);
+        $this->get($step4)->assertOk()->assertSeeText('Main paper');
+        $this->post(route('draft.save', 4), ['selected' => ['MAIN1']])->assertRedirect($step5);
+
+        $this->post(route('draft.save', 3), ['category' => 'Regular', 'author' => 0])->assertRedirect($step5);
+        $this->post(route('draft.save', 4), ['selected' => ['different']])->assertRedirect($step5);
+        $this->postJson(route('draft.preview', 4), ['selected' => ['MAIN1']])->assertForbidden();
+        $this->post(route('papers.lookup'), ['lookup' => 'MAIN1'])->assertForbidden();
+        $this->post(route('draft.save', 5), ['package' => 'W/T Only (1 day)', 'day_1' => 'Workshop 1'])
+            ->assertSessionHasNoErrors();
+        $this->assertDatabaseHas('delegate_draft_steps', ['email' => $email, 'step' => 4]);
     }
 }
