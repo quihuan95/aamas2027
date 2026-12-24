@@ -71,7 +71,7 @@ class DelegateDraftTest extends TestCase
         $this->get(route('draft.edit',7))->assertSee('role="switch"',false)->assertSee('name="sponsors"',false);
         $this->post($url,['visa'=>1])->assertSessionHasErrors(['passport']);
         $this->post($url,['visa'=>1,'passport_name'=>'Example Delegate','passport'=>'SAMPLE123',
-            'expiry'=>'2031-03-01','conduct'=>1,'terms'=>1,'privacy'=>1,'nationality'=>'VN','dob'=>'1990-01-01','gender'=>'F','port'=>'Noi Bai','arrival_date'=>'2027-05-02','departure_date'=>'2027-05-08'])->assertRedirect(route('draft.edit',['step'=>8,'lang'=>'en']));
+            'expiry'=>'2027-05-09','conduct'=>1,'terms'=>1,'privacy'=>1,'nationality'=>'VN','dob'=>'1990-01-01','gender'=>'F','port'=>'Noi Bai','arrival_date'=>'2027-05-02','departure_date'=>'2027-05-08'])->assertRedirect(route('draft.edit',['step'=>8,'lang'=>'en']))->assertSessionHasNoErrors();
         $this->get(route('draft.edit',8))->assertSeeText('VietQR')->assertSeeText('SWIFT transfer')
             ->assertSeeText('Bank-transfer orders hold the displayed price for 10 days.')->assertDontSee('SAMPLE123');
         $this->post(route('draft.save',8), ['policies'=>1,'buyer'=>'Example','address'=>'Hanoi','billing_email'=>'test@example.org',
@@ -130,7 +130,7 @@ class DelegateDraftTest extends TestCase
         $this->postJson(route('draft.preview',6),['guest_dinners'=>1])->assertOk()->assertJsonPath('total',910);
         $this->assertSame(775.0,\App\Support\RegistrationPricing::quote([3=>['category'=>'Student','proof_status'=>'rejected'],5=>['package'=>'Main']])['total']);
         $consent = ['terms'=>1,'privacy'=>1,'conduct'=>1];
-        $this->post(route('draft.save',7),$consent+['visa'=>1,'expiry'=>'2027-11-06'])->assertSessionHasErrors('expiry');
+        $this->post(route('draft.save',7),$consent+['visa'=>1,'expiry'=>'2027-11-06'])->assertSessionHasErrors('passport');
         $this->post(route('draft.save',7),$consent)->assertSessionHasNoErrors();
         $billing = ['buyer'=>'Example','address'=>'Hanoi','billing_email'=>$email,'payment_method'=>'International bank transfer','action'=>'checkout'];
         $this->post(route('draft.save',8),$billing)->assertRedirect(route('draft.edit',['step'=>8,'lang'=>'en']));

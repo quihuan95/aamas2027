@@ -216,8 +216,6 @@ class DelegateDraftController extends Controller
                 $rules[$key][] = 'required_if:visa,1';
             }
             $rules['before_payment'] = ['exclude_unless:visa,1','nullable','boolean'];
-            $passportExpiry = \Carbon\CarbonImmutable::parse($pricing['conference_end'])->addMonthsNoOverflow(6)->toDateString();
-            $rules['expiry'][] = 'after_or_equal:'.$passportExpiry;
             $rules['dob'][] = 'before:today';
             $rules['departure_date'][] = 'after_or_equal:arrival_date';
             $rules['allergies'][] = 'required_if:diet,Allergy';

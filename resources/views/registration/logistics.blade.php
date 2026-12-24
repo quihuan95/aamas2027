@@ -1,7 +1,6 @@
 @php
     $vi = $lang === 'vi';
     $policies = \App\Support\RegistrationPricing::settings();
-    $expiryDate = \Carbon\CarbonImmutable::parse($policies['conference_end'])->addMonthsNoOverflow(6)->toDateString();
     $exemptions = preg_split('/[\s,;]+/', $policies['visa_exemptions'] ?? '', flags: PREG_SPLIT_NO_EMPTY);
     $previous = $saved->get(7,[]);
     $state = old('logistics_form') ? session()->getOldInput() : $previous;
@@ -16,6 +15,7 @@
 @foreach(['before_payment','passport_name','dob','gender','nationality','passport','expiry','arrival_date','departure_date','port'] as $field)
     @include('registration.logistics-field')
 @endforeach
+<p data-passport-expiry-warning role="status" hidden>{{ $vi ? 'Hộ chiếu của bạn còn hiệu lực dưới 6 tháng kể từ ngày khởi hành.' : 'Your passport is valid for less than 6 months from departure' }}</p>
 <p data-visa-exemptions="{{ implode(',', $exemptions) }}" role="status" @if(!in_array(strtoupper($state['nationality'] ?? $previous['nationality'] ?? $profile->country), $exemptions, true)) hidden @endif>{{ $vi ? 'Quốc tịch này có thể thuộc diện miễn thị thực. Kiểm tra điều kiện và thời gian lưu trú trước khi đi.' : 'This nationality may qualify for visa exemption. Check eligibility and permitted stay before travelling.' }}</p>
 <a href="https://evisa.xuatnhapcanh.gov.vn">{{ $vi ? 'Hướng dẫn e-visa Việt Nam' : 'Vietnam e-visa instructions' }}</a>
 </fieldset>

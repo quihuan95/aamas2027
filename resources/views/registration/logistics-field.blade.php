@@ -18,7 +18,7 @@
 @if($spec[2] === 'select')
     <select name="{{ $field }}">@foreach($spec[3] as $option)<option value="{{ $option }}" @selected($value === $option)>{{ $field === 'nationality' ? \Locale::getDisplayRegion('und_'.$option, app()->getLocale()) : __($option) }}</option>@endforeach</select>
 @else
-    <input type="{{ $spec[2] }}" name="{{ $field }}" value="{{ $value }}" @if($field === 'expiry') min="{{ $expiryDate }}" @endif>
+    <input type="{{ $spec[2] }}" name="{{ $field }}" value="{{ $value }}">
 @endif
 </label>
 @endif

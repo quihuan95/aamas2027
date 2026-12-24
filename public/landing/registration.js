@@ -104,8 +104,24 @@ if (logistics) {
         passport.disabled = !visa;
         const notice = passport.querySelector('[data-visa-exemptions]');
         notice.hidden = !visa || !notice.dataset.visaExemptions.split(',').includes(passport.querySelector('[name="nationality"]').value);
+        const expiry = passport.querySelector('[name="expiry"]').value;
+        const departure = passport.querySelector('[name="departure_date"]').value;
+        const warning = passport.querySelector('[data-passport-expiry-warning]');
+        warning.hidden = true;
+        if (visa && /^\d{4}-\d{2}-\d{2}$/.test(expiry) && /^\d{4}-\d{2}-\d{2}$/.test(departure)) {
+            const threshold = new Date(`${departure}T00:00:00`);
+            const expiryDate = new Date(`${expiry}T00:00:00`);
+            if (!Number.isNaN(threshold.getTime()) && !Number.isNaN(expiryDate.getTime())) {
+                const day = threshold.getDate();
+                threshold.setDate(1);
+                threshold.setMonth(threshold.getMonth() + 6);
+                threshold.setDate(Math.min(day, new Date(threshold.getFullYear(), threshold.getMonth() + 1, 0).getDate()));
+                warning.hidden = expiryDate >= threshold;
+            }
+        }
     };
     logistics.addEventListener('change', sync);
+    logistics.addEventListener('input', sync);
     sync();
 }
 const wizard = document.querySelector('.delegate .columns form');
