@@ -13,6 +13,7 @@ body.delegate{margin:0;background:#f4f7fa;color:#172f47;font:16px/1.5 Geist,Aria
 .delegate .form-errors {background:#fff1ef;border:1px solid #ca6157;border-left:5px solid #b44238;border-radius:6px;color:#8f3028;padding:14px 18px;margin:0 0 18px}
 .delegate .form-errors ul {margin:8px 0 0;padding-left:22px}.delegate .form-errors li+li {margin-top:4px}
 .delegate input[aria-invalid="true"] {border-color:#b44238!important}.delegate .field-error {display:block;color:#8f3028;font-size:13px;margin-top:5px;text-transform:none;letter-spacing:normal}
+.delegate [data-submit-status] {color:#485e70;font-size:14px}.delegate button[data-submit-locked] {opacity:.65;cursor:wait}
 form:has([data-paper-author]:not(:checked)) [data-paper-fields] {display:none}
 @media(max-width:900px){.delegate .paper-row{grid-template-columns:auto 1fr}.paper-row input{grid-row:1/4}.paper-details,.paper-status{grid-column:2;text-align:left}}
 
@@ -39,6 +40,9 @@ form:has(input[name="package"][value="Main"]:checked) :is([data-field="day_1"],[
 .delegate .consent-row {display:flex;align-items:center;gap:12px;cursor:pointer}
 .passport-fields,.payment-options {border:1px solid #dee5ec;border-radius:8px;padding:16px;min-width:0}
 .passport-fields legend,.payment-options legend {padding:0 .4em;font-weight:650}
+.payment-option .payment-details{display:none;margin:8px 0 0 20px;padding:14px 16px;border:1px solid #cfe4e2;border-radius:8px;background:#f3faf9}
+.payment-option:has(input[name="payment_method"]:checked) .payment-details{display:block}
+.payment-details strong{display:block;color:#0c4f4a}.payment-details p{margin:6px 0 0}.payment-details img{display:block;max-width:100%;height:auto;margin-top:10px}
 .passport-fields,.billing-fields {display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .delegate-logistics:not(:has([name=visa]:checked)) .passport-fields {display:none}
 @media(max-width:600px){.passport-fields,.billing-fields{grid-template-columns:1fr}}

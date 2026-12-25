@@ -118,6 +118,12 @@ class GroupRegistrationController extends Controller
             }
             return $id;
         },3);
+        if ($id && $pay && ($data['payment_method'] ?? null) === 'International card'
+            && config('onepay.merchant') && config('onepay.access_code') && config('onepay.secret')
+            && DB::table('delegate_charges')->where('id', $id)->whereNull('paid_at')->exists()) {
+            return app(OnepayController::class)->start($request, $id);
+        }
+
         return $id ? redirect()->route('delegate.account',compact('lang')) : redirect()->route('group.show',compact('lang'));
     }
 }

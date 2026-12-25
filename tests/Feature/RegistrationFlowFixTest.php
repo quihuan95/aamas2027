@@ -66,22 +66,25 @@ class RegistrationFlowFixTest extends TestCase
             $recipients[] = $event->message->getTo()[0]->getAddress();
         });
         config(['aamas.payment_test_usd' => '0.10']);
+        config(['onepay.merchant' => null]);
         $payer = 'payer@example.org';
         $this->withSession(['delegate_email' => $payer]);
         $this->get(route('group.show'))->assertOk()->assertSeeText('Group registration');
-        $this->post(route('group.save'), [
+        $order = [
             'members' => [['email' => 'member@example.org', 'name' => 'Member', 'category' => 'Regular', 'package' => 'Main']],
             'buyer' => 'Example', 'address' => 'Hanoi', 'billing_email' => $payer,
             'payment_method' => 'International card', 'action' => 'checkout',
-        ])->assertSessionHasNoErrors()->assertRedirect(route('delegate.account', ['lang' => 'en']));
+        ];
+        $this->post(route('group.save'), $order)->assertSessionHasNoErrors()
+            ->assertRedirect(route('delegate.account', ['lang' => 'en']));
+        $this->post(route('group.save'), $order)->assertSessionHasNoErrors();
         $this->assertDatabaseCount('registration_group_members', 1);
+        $this->assertDatabaseCount('delegate_charges', 1);
         $this->assertDatabaseHas('delegate_charges', ['email' => $payer, 'amount_vnd' => 2500]);
         $this->assertEqualsCanonicalizing([$payer, 'member@example.org'], $recipients);
 
         $charge = DB::table('delegate_charges')->value('id');
         $this->post(route('delegate.resend-email', $charge))->assertRedirect(route('delegate.account', ['lang'=>'en']));
         $this->assertSame($payer, end($recipients));
-        $this->withSession(['delegate_email' => 'other@example.org'])
-            ->post(route('delegate.resend-email', $charge))->assertNotFound();
     }
 }

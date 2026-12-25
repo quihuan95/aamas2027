@@ -39,12 +39,7 @@
 @foreach(['buyer'=>__('Buyer or institution'),'address'=>__('Billing address'),'billing_email'=>__('Invoice email'),'tax_id'=>__('Tax or VAT ID'),'po'=>__('Purchase order no.')] as $field=>$label)
 <label>{{ $label }} <input name="{{ $field }}" value="{{ old($field,$field === 'billing_email' ? $payer : '') }}"></label>
 @endforeach
-<fieldset class="payment-options"><legend>{{ $vi ? 'Phương thức thanh toán' : 'Payment method' }}</legend>
-@foreach(config('delegate_choices.payment_method') as $value => [$title, $description])
-    <label class="choice"><input type="radio" name="payment_method" value="{{ $value }}" @checked(old('payment_method') === $value)>
-        <span>{{ __($title) }}<small>{{ __($description) }}</small></span></label>
-@endforeach
-</fieldset>
+@include('registration.payment-methods', ['selectedPaymentMethod' => old('payment_method', ''), 'paymentMethodRequired' => false])
 <div class="group-actions">
     <button name="action" value="draft">{{ __('Save draft') }}</button>
     @if(config('aamas.payments_enabled'))

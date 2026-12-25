@@ -4,6 +4,60 @@ if (paymentDialog) {
     paymentDialog.showModal();
 }
 
+// A valid submission may take time (especially checkout and email). Keep its
+// submitter value when disabling buttons, so Save draft and Pay stay distinct.
+document.querySelectorAll('form[method="post"]').forEach(form => {
+    let externalSubmitter;
+    const unlock = () => {
+        delete form.dataset.submitting;
+        form.removeAttribute('aria-busy');
+        form.querySelectorAll('[data-submit-locked]').forEach(button => {
+            button.disabled = false;
+            delete button.dataset.submitLocked;
+        });
+        form.querySelector('[data-submit-action]')?.remove();
+        form.querySelector('[data-submit-status]')?.remove();
+        if (externalSubmitter) {
+            externalSubmitter.disabled = false;
+            delete externalSubmitter.dataset.submitLocked;
+            externalSubmitter = undefined;
+        }
+    };
+    form.addEventListener('submit', event => {
+        if (form.dataset.submitting) {
+            event.preventDefault();
+            return;
+        }
+        const submitter = event.submitter;
+        if (submitter?.name) {
+            const action = document.createElement('input');
+            action.type = 'hidden';
+            action.name = submitter.name;
+            action.value = submitter.value;
+            action.dataset.submitAction = '';
+            form.append(action);
+        }
+        form.dataset.submitting = 'true';
+        form.setAttribute('aria-busy', 'true');
+        form.querySelectorAll('button[type="submit"], button:not([type]), input[type="submit"]').forEach(button => {
+            if (button.disabled) return;
+            button.disabled = true;
+            button.dataset.submitLocked = '';
+        });
+        if (submitter && !form.contains(submitter) && !submitter.disabled) {
+            submitter.disabled = true;
+            submitter.dataset.submitLocked = '';
+            externalSubmitter = submitter;
+        }
+        const status = document.createElement('span');
+        status.dataset.submitStatus = '';
+        status.setAttribute('role', 'status');
+        status.textContent = document.documentElement.lang === 'vi' ? 'Đang xử lý…' : 'Submitting…';
+        form.append(status);
+    });
+    window.addEventListener('pageshow', event => { if (event.persisted) unlock(); });
+});
+
 if (document.querySelector('[data-package-recommender]')) {
     const main = document.querySelector('#main');
     const days = document.querySelector('#days');

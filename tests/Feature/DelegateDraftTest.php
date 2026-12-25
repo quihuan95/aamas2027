@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Tests\TestCase;
 
 class DelegateDraftTest extends TestCase
@@ -74,11 +76,23 @@ class DelegateDraftTest extends TestCase
             'expiry'=>'2027-05-09','conduct'=>1,'terms'=>1,'privacy'=>1,'nationality'=>'VN','dob'=>'1990-01-01','gender'=>'F','port'=>'Noi Bai','arrival_date'=>'2027-05-02','departure_date'=>'2027-05-08'])->assertRedirect(route('draft.edit',['step'=>8,'lang'=>'en']))->assertSessionHasNoErrors();
         $this->get(route('draft.edit',8))->assertSeeText('VietQR')->assertSeeText('SWIFT transfer')
             ->assertSeeText('Bank-transfer orders hold the displayed price for 10 days.')->assertDontSee('SAMPLE123');
-        $this->post(route('draft.save',8), ['policies'=>1,'buyer'=>'Example','address'=>'Hanoi','billing_email'=>'test@example.org',
-            'payment_method'=>'International bank transfer'])->assertRedirect(route('delegate.submitted',['lang'=>'en']));
+        $draftEmails = [];
+        Event::listen(MessageSent::class, function ($event) use (&$draftEmails) {
+            if (str_contains($event->message->getSubject(), 'Registration draft saved')) {
+                $draftEmails[] = $event->message;
+            }
+        });
+        $billing = ['policies'=>1,'buyer'=>'Example','address'=>'Hanoi','billing_email'=>'test@example.org',
+            'payment_method'=>'International bank transfer'];
+        $this->post(route('draft.save',8), $billing)->assertRedirect(route('delegate.submitted',['lang'=>'en']));
+        $this->assertCount(1, $draftEmails);
+        $this->assertSame($email, $draftEmails[0]->getTo()[0]->getAddress());
+        $this->assertStringContainsString('registration details have been saved as a draft', $draftEmails[0]->getTextBody());
         $this->get(route('delegate.submitted'))->assertOk()
             ->assertSeeText('You can continue editing the draft in My Registration.')
             ->assertDontSeeText('Registration ID:')->assertDontSeeText('Download receipt');
+        $this->post(route('draft.save',8), $billing)->assertRedirect(route('delegate.submitted',['lang'=>'en']));
+        $this->assertCount(1, $draftEmails);
         $this->get(route('draft.edit',8))->assertSee('value="International bank transfer" checked',false);
 
         $this->post($url,['passport'=>'discard-me','diet'=>'Vegan','conduct'=>1,'terms'=>1,'privacy'=>1])->assertRedirect();

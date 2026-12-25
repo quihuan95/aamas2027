@@ -66,6 +66,28 @@ class RegistrationPaymentSandboxTest extends TestCase
         $this->get(route('delegate.receipt', $charges->first()->id))->assertOk()->assertSeeText('TEST receipt');
     }
 
+    public function test_group_card_checkout_redirects_to_onepay(): void
+    {
+        config([
+            'aamas.payment_test_usd' => '0.10',
+            'onepay.endpoint' => 'https://mtf.onepay.vn/paygate/vpcpay.op',
+            'onepay.merchant' => 'TEST',
+            'onepay.access_code' => 'test-code',
+            'onepay.secret' => bin2hex(random_bytes(16)),
+        ]);
+        $payer = 'group-payer@example.org';
+        $this->withSession(['delegate_email' => $payer]);
+        $response = $this->post(route('group.save'), $this->billing($payer, 'International card') + [
+            'members' => [['email' => 'member@example.org', 'name' => 'Member', 'category' => 'Regular', 'package' => 'Main']],
+        ])->assertRedirect();
+
+        $location = $response->headers->get('Location');
+        $this->assertSame('mtf.onepay.vn', parse_url($location, PHP_URL_HOST));
+        parse_str(parse_url($location, PHP_URL_QUERY), $gateway);
+        $this->assertSame('250000', $gateway['vpc_Amount']);
+        $this->assertDatabaseCount('onepay_attempts', 1);
+    }
+
     private function completeRegistration(string $email): void
     {
         $this->withSession(['delegate_email' => $email])->post(route('delegate.save'), [

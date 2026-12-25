@@ -14,8 +14,8 @@ class RegistrationNotices
     {
         $vi = $lang === 'vi';
         $body = $vi
-            ? 'Bản nháp đăng ký AAMAS 2027 đã được lưu. Đăng nhập để tiếp tục và hoàn tất thanh toán: '
-            : 'Your AAMAS 2027 registration draft was saved. Sign in to continue and complete payment: ';
+            ? 'Thông tin đăng ký AAMAS 2027 của bạn đã được lưu thành bản nháp. Đăng ký chỉ hoàn tất sau khi thanh toán được xác nhận. Bạn có thể tiếp tục chỉnh sửa trong My Registration: '
+            : 'Your AAMAS 2027 registration details have been saved as a draft. Registration is complete only after payment is confirmed. You can continue editing in My Registration: ';
         Mail::raw($body.route('delegate.account', compact('lang')),
             fn ($message) => $message->to($email)->subject($vi ? 'AAMAS 2027 · Đã lưu bản nháp' : 'AAMAS 2027 · Registration draft saved'));
     }

@@ -17,10 +17,7 @@
 <input name="{{ $key }}" type="{{ $key==='billing_email' ? 'email' : 'text' }}" @required(!in_array($key,['tax_id','po'])) value="{{ old($key,$saved->get(8,[])[$key] ?? ['buyer'=>$profile->affiliation, 'billing_email'=>$profile->email][$key] ?? '') }}" @if($key==='tax_id') placeholder="{{ $vi ? 'Không bắt buộc' : 'Optional' }}" @endif></label>
 @endforeach
 </div>
-<fieldset class="payment-options"><legend>{{ $vi ? 'Chọn phương thức thanh toán' : 'Select payment method' }}</legend>
-@foreach(config('delegate_choices.payment_method') as $value=>[$title,$description])
-<label class="choice"><input type="radio" required name="payment_method" value="{{ $value }}" @checked(old('payment_method',$saved->get(8,[])['payment_method'] ?? '')===$value)><span>{{ __($title) }}<small>{{ __($description) }}</small></span></label>
-@endforeach</fieldset>
+@include('registration.payment-methods', ['selectedPaymentMethod' => old('payment_method', $saved->get(8,[])['payment_method'] ?? '')])
 @php($exchange = \App\Support\RegistrationPricing::exchangeRate(\App\Support\RegistrationPricing::settings()))
 @if($exchange !== null)
 <p>{{ \App\Support\RegistrationPricing::testCheckout() ? ($vi ? 'Tỷ giá thử nghiệm' : 'Test exchange rate') : ($vi ? 'Tỷ giá áp dụng' : 'Exchange rate') }} · {{ number_format($exchange, 2, $vi ? ',' : '.', $vi ? '.' : ',') }} VND / USD</p>
