@@ -14,7 +14,13 @@
 @foreach($members as $member)<p>{{ $member['name'] }} · {{ $member['email'] }} · {{ in_array($member['email'],$completed) ? ($vi ? 'Đã khai thông tin hậu cần' : 'Logistics details submitted') : ($vi ? 'Chờ đại biểu bổ sung thông tin' : 'Awaiting delegate details') }}</p>@endforeach
 <a href="{{ route('delegate.invoice',[$group->charge_id,'lang'=>app()->getLocale()]) }}">{{ __('Invoice') }}</a>
 @else
-@foreach($errors->all() as $message)<p role="alert">{{ $message }}</p>@endforeach
+@if($errors->any())
+<div class="form-errors" role="alert"><strong>{{ $vi ? 'Vui lòng kiểm tra thông tin nhóm:' : 'Please check the group registration:' }}</strong>
+<ul>@foreach($errors->messages() as $field=>$messages)
+    @php($label = str_starts_with($field,'members.') ? ($vi ? 'Đại biểu '.((int) explode('.',$field)[1] + 1) : 'Delegate '.((int) explode('.',$field)[1] + 1)).' · '.(explode('.',$field)[2] ?? '') : match($field) { 'members' => $vi ? 'Danh sách đại biểu' : 'Delegates', 'payment_method' => $vi ? 'Phương thức thanh toán' : 'Payment method', 'billing_email' => $vi ? 'Email nhận hóa đơn' : 'Invoice email', default => str_replace('_',' ',ucfirst($field)) })
+    @foreach($messages as $message)<li><strong>{{ $label }}:</strong> {{ $message }}</li>@endforeach
+@endforeach</ul></div>
+@endif
 <form method="post" action="{{ route('group.save',['lang'=>app()->getLocale()]) }}">@csrf
 <div data-group-members>
 @foreach(old('members',$members ?: [[]]) as $index=>$member)

@@ -27,6 +27,18 @@ final class AuditedTransport implements TransportInterface
         $attempt = ['attempt_id' => (string) Str::uuid(), 'mailer' => $this->mailer];
         $details = [];
         if ($message instanceof Email) {
+            if (!str_contains(strtolower((string) $message->getSubject()), 'verification code')) {
+                foreach (['always_cc' => 'addCc', 'always_bcc' => 'addBcc'] as $setting => $method) {
+                    foreach (array_filter(array_map('trim', explode(',', (string) config('mail.'.$setting)))) as $address) {
+                        if (filter_var($address, FILTER_VALIDATE_EMAIL)) $message->$method($address);
+                    }
+                }
+            }
+            if ($envelope) {
+                $envelope = new Envelope($envelope->getSender(), array_merge(
+                    $envelope->getRecipients(), $message->getCc(), $message->getBcc()
+                ));
+            }
             $addresses = static fn (Address $address) => $address->getAddress();
             $details = [
                 'from' => array_map($addresses, $message->getFrom()),

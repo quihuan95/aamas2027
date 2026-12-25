@@ -166,7 +166,7 @@ class DelegateDraftTest extends TestCase
         $this->withSession(['delegate_email'=>$email])->post(route('delegate.save'), [
             'given_name'=>'Mai','family_name'=>'Le','badge_name'=>'Mai Le','country'=>'VN','affiliation'=>'University',
         ])->assertSessionHasNoErrors();
-        $this->get(route('draft.edit',4))->assertRedirect(route('draft.edit',['step'=>5,'lang'=>'en']));
+        $this->get(route('draft.edit',4))->assertOk();
         $this->post(route('draft.save',3),['category'=>'Industry','author'=>1])->assertRedirect(route('draft.edit',['step'=>4,'lang'=>'en']));
         foreach (['en'=>['Title','Cover','Presenter','Find by Paper ID'],
                   'vi'=>['Tên bài','Giữ chỗ','Người trình bày','Tìm theo Paper ID']] as $lang=>$labels) {
@@ -240,9 +240,9 @@ class DelegateDraftTest extends TestCase
         $step4 = route('draft.edit', ['step' => 4, 'lang' => 'en']);
         $step5 = route('draft.edit', ['step' => 5, 'lang' => 'en']);
         $this->post(route('draft.save', 3), ['category' => 'Regular'])->assertRedirect($step5);
-        $this->get($step4)->assertRedirect($step5);
-        $this->get($step5)->assertOk()->assertDontSee('progress-number">4', false);
-        $this->get(route('delegate.account'))->assertOk()->assertDontSee($step4, false);
+        $this->get($step4)->assertOk();
+        $this->get($step5)->assertOk()->assertSee('progress-number">4', false);
+        $this->get(route('delegate.account'))->assertOk()->assertSee($step4, false);
 
         $this->post(route('draft.save', 3), ['category' => 'Regular', 'author' => 1])->assertRedirect($step4);
         $this->get($step4)->assertOk()->assertSeeText('Main paper');

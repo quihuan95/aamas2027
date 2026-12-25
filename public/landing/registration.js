@@ -283,7 +283,8 @@ document.querySelectorAll('[data-invoice-field]').forEach(output => {
 
 const roster = document.querySelector('[data-group-members]');
 if (roster) {
-    let next = roster.children.length;
+    let next = Math.max(-1, ...Array.from(roster.querySelectorAll('[name^="members["]'))
+        .map(field => Number(field.name.match(/^members\[(\d+)\]/)?.[1] ?? -1))) + 1;
     document.querySelector('[data-add-member]').addEventListener('click', () => {
         const member = roster.firstElementChild.cloneNode(true);
         member.querySelectorAll('[name]').forEach(field => {

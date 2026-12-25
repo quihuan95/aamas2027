@@ -11,6 +11,22 @@ use Illuminate\Support\Facades\Schema;
 
 class DelegateAccessController extends Controller
 {
+    public function resendEmail(Request $request, int $charge)
+    {
+        $email = $request->session()->get('delegate_email');
+        abort_unless($email, 403);
+        $bill = DB::table('delegate_charges')->where(['id'=>$charge, 'email'=>$email])->firstOrFail();
+        $lang = $request->query('lang') === 'vi' ? 'vi' : 'en';
+        $snapshot = $bill->invoice_snapshot
+            ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($bill->invoice_snapshot), true) : [];
+        if ($bill->paid_at) \App\Mail\RegistrationNotices::paymentConfirmed($charge, $lang);
+        elseif (in_array($snapshot['billing']['payment_method'] ?? '', ['International bank transfer','Domestic bank transfer'], true)) {
+            \App\Mail\RegistrationNotices::bankOrder($charge, $lang);
+        } else \App\Mail\RegistrationNotices::cardOrder($charge, $lang);
+
+        return redirect()->route('delegate.account', ['lang'=>$lang])->with('email_resent', true);
+    }
+
     public function account(Request $request)
     {
         $locale = $request->query('lang') === 'vi' ? 'vi' : 'en';
@@ -234,6 +250,9 @@ class DelegateAccessController extends Controller
         if ($request->input('next') === 'account') {
             return redirect()->route('delegate.account', ['lang' => $request->input('lang') === 'vi' ? 'vi' : 'en']);
         }
+        if ($request->session()->pull('registration_next') === 'group') {
+            return redirect()->route('group.show', ['lang' => $request->input('lang') === 'vi' ? 'vi' : 'en']);
+        }
 
         return back();
     }
@@ -298,7 +317,7 @@ class DelegateAccessController extends Controller
         if ($request->session()->pull('registration_next') === 'group') {
             return redirect()->route('group.show',['lang'=>$request->query('lang') === 'vi' ? 'vi' : 'en']);
         }
-        return redirect()->route('draft.edit', ['step'=>3,'lang'=>$request->query('lang') === 'vi' ? 'vi' : 'en'])->with('saved', true);
+        return redirect()->route('draft.edit', ['step'=>4,'lang'=>$request->query('lang') === 'vi' ? 'vi' : 'en'])->with('saved', true);
     }
 
     public function logout(Request $request)

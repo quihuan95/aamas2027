@@ -27,12 +27,6 @@ class DelegateDraftController extends Controller
         $saved = DB::table('delegate_draft_steps')->where('email', $email)->pluck('payload','step')
             ->map(fn ($value) => json_decode(Crypt::decryptString($value), true, flags: JSON_THROW_ON_ERROR));
         $showPaperStep = !empty($saved->get(3, [])['author']);
-        if (!$showPaperStep) {
-            if ($step === 4) {
-                return redirect()->route('draft.edit', ['step' => 5, 'lang' => $lang]);
-            }
-            $saved->forget(4);
-        }
         if ($step === 4) {
             \App\Support\RegistrationPricing::releaseExpiredPaperHolds();
         }
@@ -139,9 +133,6 @@ class DelegateDraftController extends Controller
         $email = $request->session()->get('delegate_email');
         abort_unless($email && DB::table('delegate_profiles')->where('email',$email)->exists(), 403);
         app()->setLocale($request->query('lang') === 'vi' ? 'vi' : 'en');
-        if ($step === 4 && !PaperCoverage::declaredAuthor($email)) {
-            return redirect()->route('draft.edit', ['step' => 5, 'lang' => app()->getLocale()]);
-        }
         $pricing = \App\Support\RegistrationPricing::settings();
         $changeDeadline = \Carbon\CarbonImmutable::parse($pricing['conference_start'], 'Asia/Ho_Chi_Minh')->subDays(3);
         if (now('Asia/Ho_Chi_Minh')->greaterThanOrEqualTo($changeDeadline)
@@ -189,6 +180,7 @@ class DelegateDraftController extends Controller
             $rules['doctoral_consortium'][] = 'prohibited';
         }
         if ($step === 3) $rules['invitation_code'][] = 'required_if:category,Invited/Scholarship';
+        if ($step === 4) $rules['author'] = ['sometimes', 'boolean'];
         if ($step === 6) {
             $rules['transfer_direction'][] = 'required_if:transfer,1';
             $rules['departure'][] = 'after:arrival';
@@ -241,9 +233,17 @@ class DelegateDraftController extends Controller
             $response = back()->withErrors($validator);
             if ($step === 7) return $response->withInput($request->only(['visa','logistics_form','conduct','terms','privacy','attendee_list','sponsors','photos','volunteer','wheelchair','interpreter','nursing']));
             if ($step === 8) return $response->withInput($request->only(array_keys($fields)));
+            if ($step === 4) return $response->withInput($request->only([...array_keys($fields), 'author', 'selected', 'paper_presenters']));
             return $step === 6 ? $response->withInput($request->only([...array_keys($fields), 'service_cards','dinner_enabled'])) : $response->withInput($request->only(array_keys($fields)));
         }
         $data = $validator->validated();
+        if ($step === 4 && !$request->has('author')) {
+            $data['author'] = PaperCoverage::declaredAuthor($email);
+        }
+        if ($step === 3 && !$request->has('author')) {
+            $previous = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>3])->value('payload');
+            $data['author'] = $previous ? (bool) (json_decode(Crypt::decryptString($previous), true)['author'] ?? false) : false;
+        }
         if ($step === 6 && !empty($data['guest_dinners']) && config('aamas.payments_enabled')
             && $data['guest_dinners'] > \App\Support\RegistrationPricing::remainingGalaTickets($pricing)) {
             return back()->withInput($request->only([...array_keys($fields), 'service_cards', 'dinner_enabled', 'guests']))
@@ -287,17 +287,19 @@ class DelegateDraftController extends Controller
         }
         if ($step === 3) {
             $codes = \App\Support\RegistrationPricing::codes($pricing);
+            $codeErrors = [];
             foreach (['discount_code','invitation_code'] as $field) {
                 if (empty($data[$field])) continue;
                 $entry = $codes[$data[$field]] ?? null;
-                if (!$entry) return back()->withInput()->withErrors([$field=>__('Unrecognised code.')]);
-                if ($entry['email'] && $entry['email'] !== strtolower($email)) return back()->withInput()->withErrors([$field=>__('This code was issued to another email.')]);
+                if (!$entry) $codeErrors[$field] = __('Unrecognised code.');
+                elseif ($entry['email'] && $entry['email'] !== strtolower($email)) $codeErrors[$field] = __('This code was issued to another email.');
             }
+            if ($codeErrors) return back()->withInput()->withErrors($codeErrors);
         }
         if ($step === 5 && !empty($data['doctoral_consortium'])) {
             if (!\App\Support\RegistrationPricing::selectedForDoctoralConsortium($email, $pricing)) return back()->withInput()->withErrors(['doctoral_consortium'=>__('Doctoral Consortium selection has not been confirmed for this email.')]);
         }
-        if ($step === 4) {
+        if ($step === 4 && !empty($data['author'])) {
             $ids = $request->validate(['selected'=>'nullable|array','selected.*'=>'string|distinct|max:255'])['selected'] ?? [];
             $papers = $this->authorPapers($email)->whereIn('p.paper_id',$ids)->get();
             abort_unless($papers->count() === count($ids), 422);
@@ -306,7 +308,7 @@ class DelegateDraftController extends Controller
             }
             $categoryPayload = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>3])->value('payload');
             $category = $categoryPayload ? json_decode(Crypt::decryptString($categoryPayload),true)['category'] ?? null : null;
-            if ($papers->contains(PaperCoverage::isMainTrack(...)) && $pricing['main_policy'] !== 'pending' && !\App\Support\RegistrationPricing::eligibleForMainPaper($category ?? '', $pricing)) {
+            if ($category && $papers->contains(PaperCoverage::isMainTrack(...)) && $pricing['main_policy'] !== 'pending' && !\App\Support\RegistrationPricing::eligibleForMainPaper($category, $pricing)) {
                 return back()->withErrors(['selected'=>__('Upgrade to Regular, or ask a co-author to cover this paper.')]);
             }
             $presenters = $request->validate(['paper_presenters'=>'nullable|array','paper_presenters.*'=>'nullable|string|max:255'])['paper_presenters'] ?? [];
@@ -349,7 +351,18 @@ class DelegateDraftController extends Controller
                 $data['proof_reason'] = $oldProof['proof_reason'];
             }
         }
+        $firstBillingSave = $step === 8 && !DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>8])->exists();
         DB::transaction(function () use ($email,$step,$data) {
+            if ($step === 4) {
+                $priorCategory = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>3])->lockForUpdate()->value('payload');
+                $categoryData = $priorCategory ? json_decode(Crypt::decryptString($priorCategory), true) : [];
+                $categoryData['author'] = (bool) $data['author'];
+                DB::table('delegate_draft_steps')->upsert([[
+                    'email'=>$email,'step'=>3,'payload'=>Crypt::encryptString(json_encode($categoryData,JSON_THROW_ON_ERROR)),
+                    'created_at'=>now(),'updated_at'=>now(),
+                ]], ['email','step'], ['payload','updated_at']);
+                unset($data['author']);
+            }
             if ($step === 4) {
                 DB::table('delegate_profiles')->where('email',$email)->lockForUpdate()->first();
                 $prior = DB::table('delegate_draft_steps')->where(['email'=>$email,'step'=>4])->lockForUpdate()->first();
@@ -370,10 +383,15 @@ class DelegateDraftController extends Controller
 
             return $this->checkout($request, $email);
         }
+        if ($firstBillingSave) {
+            RegistrationNotices::draftSaved($email, app()->getLocale());
+        }
         Log::channel('registration')->info('draft.step_saved', ['email'=>$email, 'step'=>$step]);
         $lang = $request->query('lang') === 'vi' ? 'vi' : 'en';
+        $next = $step === 4 ? ($request->has('author') ? 3 : 5)
+            : ($step === 3 && $request->has('author') && !empty($data['author']) ? 4 : ($step === 3 ? 5 : $step + 1));
         return $step === 8 ? redirect()->route('delegate.submitted', compact('lang'))
-            : redirect()->route('draft.edit', ['step' => $step === 3 && empty($data['author']) ? 5 : $step + 1, 'lang' => $lang]);
+            : redirect()->route('draft.edit', ['step' => $next, 'lang' => $lang]);
     }
 
     private function checkout(Request $request, string $email)
@@ -485,6 +503,9 @@ class DelegateDraftController extends Controller
             } elseif ($quote['total'] == 0) {
                 $lang = app()->getLocale();
                 dispatch(fn () => RegistrationNotices::paymentConfirmed($id, $lang))->afterCommit();
+            } else {
+                $lang = app()->getLocale();
+                dispatch(fn () => RegistrationNotices::cardOrder($id, $lang))->afterCommit();
             }
             foreach ($allocations as [$item,$day,$quantity]) {
                 DB::table('registration_allocations')->insert(['charge_id'=>$id,'item'=>$item,'day'=>$day,'quantity'=>$quantity,'expires_at'=>now()->addDays(10)]);

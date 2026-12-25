@@ -26,6 +26,7 @@
         <a href="{{ route('visa.verify',$letter->verification) }}">{{ $vi ? 'Xác thực thư' : 'Verify invitation' }}</a>
     @endif
     <h2 id="orders" class="mt-8 text-2xl font-bold">{{ $vi ? 'Đơn đăng ký và chứng từ' : 'Orders and documents' }}</h2>
+    @if(session('email_resent'))<p role="status">{{ $vi ? 'Đã gửi lại email đến địa chỉ đăng nhập của bạn.' : 'Email sent again to your signed-in address.' }}</p>@endif
     @if(session('change_requested'))<p role="status">{{ session('change_requested') }}</p>@endif
     @foreach($errors->all() as $error)<p role="alert">{{ $error }}</p>@endforeach
     @if ($charges === null)
@@ -35,6 +36,9 @@
     @php($billing = $charge->invoice_snapshot ? json_decode(\Illuminate\Support\Facades\Crypt::decryptString($charge->invoice_snapshot),true)['billing'] ?? [] : [])
     <article><h3>{{ $charge->invoice_ref }}</h3><p>{{ number_format($charge->amount_vnd) }} VND</p>
     <a href="{{ route('delegate.invoice',[$charge->id,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Xem và in hóa đơn' : 'View and print invoice' }}</a>
+    <form method="post" action="{{ route('delegate.resend-email',['charge'=>$charge->id,'lang'=>app()->getLocale()]) }}">@csrf
+        <button>{{ $vi ? 'Gửi lại email đơn đăng ký' : 'Resend order email' }}</button>
+    </form>
     @if($charge->paid_at)<p>{{ $vi ? 'Đã thanh toán' : 'Paid' }}</p>
     <div class="registration-documents">
         <a href="{{ route('delegate.confirmation',['charge'=>$charge->id,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Xem xác nhận đăng ký' : 'View registration confirmation' }}</a>
@@ -77,6 +81,6 @@
     @else<p>{{ $vi ? 'Đang chờ mở cổng OnePay.' : 'OnePay checkout is awaiting activation.' }}</p>@endif</article>
     @empty<p>{{ $vi ? 'Chưa có khoản thu.' : 'No charges have been issued.' }}</p>@endforelse
     @endif
-@if($profile)<p><a class="bg-primary" href="{{ route('draft.edit',['step'=>3,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Tiếp tục đăng ký' : 'Continue registration' }}</a></p>@endif
+@if($profile)<p><a class="bg-primary" href="{{ route('draft.edit',['step'=>4,'lang'=>app()->getLocale()]) }}">{{ $vi ? 'Tiếp tục đăng ký' : 'Continue registration' }}</a></p>@endif
 </section>
 @endsection

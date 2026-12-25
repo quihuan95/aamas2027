@@ -10,6 +10,28 @@ use Illuminate\Support\Str;
 
 class RegistrationNotices
 {
+    public static function draftSaved(string $email, string $lang): void
+    {
+        $vi = $lang === 'vi';
+        $body = $vi
+            ? 'Bản nháp đăng ký AAMAS 2027 đã được lưu. Đăng nhập để tiếp tục và hoàn tất thanh toán: '
+            : 'Your AAMAS 2027 registration draft was saved. Sign in to continue and complete payment: ';
+        Mail::raw($body.route('delegate.account', compact('lang')),
+            fn ($message) => $message->to($email)->subject($vi ? 'AAMAS 2027 · Đã lưu bản nháp' : 'AAMAS 2027 · Registration draft saved'));
+    }
+
+    public static function cardOrder(int $chargeId, string $lang): void
+    {
+        $charge = DB::table('delegate_charges')->find($chargeId);
+        $snapshot = json_decode(Crypt::decryptString($charge->invoice_snapshot), true, flags: JSON_THROW_ON_ERROR);
+        $vi = $lang === 'vi';
+        $body = $vi
+            ? 'Đơn đăng ký AAMAS 2027 đã được tạo và đang chờ thanh toán thẻ. Xem trạng thái và hóa đơn: '
+            : 'Your AAMAS 2027 order was created and is awaiting card payment. View its status and invoice: ';
+        Mail::raw($body.route('delegate.account', compact('lang')),
+            fn ($message) => $message->to($charge->email)->subject((!empty($snapshot['test_mode']) ? '[TEST] ' : '').($vi ? 'AAMAS 2027 · Đơn đăng ký đang chờ thanh toán' : 'AAMAS 2027 · Order awaiting payment')));
+    }
+
     public static function bankOrder(int $chargeId, string $lang): void
     {
         $charge = DB::table('delegate_charges')->find($chargeId);

@@ -1,9 +1,15 @@
-@extends('layouts.wizard',['stage'=>$step])
+@extends('layouts.wizard',['stage'=>$step === 4 ? 3 : ($step === 3 ? 4 : $step)])
 @section('heading',$section[$lang === 'vi' ? 1 : 0])
 @section('form')
 @php($i = $lang === 'vi' ? 1 : 0)
 @if($errors->any())
-<ul role="alert">@foreach($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
+<div class="form-errors" role="alert" tabindex="-1">
+    <strong>{{ $i ? 'Vui lòng kiểm tra các trường sau:' : 'Please check these fields:' }}</strong>
+    <ul>@foreach($errors->messages() as $field=>$messages)
+        @php($label = $section[2][$field][$i] ?? match($field) { 'proof' => $i ? 'Minh chứng' : 'Proof of status', 'selected' => $i ? 'Bài báo' : 'Papers', 'checkout' => $i ? 'Thanh toán' : 'Payment', default => str_replace('_',' ',ucfirst($field)) })
+        @foreach($messages as $message)<li><strong>{{ $label }}:</strong> {{ $message }}</li>@endforeach
+    @endforeach</ul>
+</div>
 @endif
 @if($step === 8 && $invoice)
     @include('registration.invoice-sheet', [
@@ -57,14 +63,16 @@
         <p role="status">{{ $i ? 'Minh chứng bị từ chối' : 'Proof declined' }} · {{ $saved->get(3, [])['proof_reason'] ?? '' }}</p>
     @endif
     @foreach(['invitation_code','discount_code'] as $key)
-        <label>{{ $section[2][$key][$i] }}<input name="{{ $key }}" value="{{ old($key,$saved->get(3,[])[$key] ?? '') }}"></label>
+        <label>{{ $section[2][$key][$i] }}<input name="{{ $key }}" value="{{ old($key,$saved->get(3,[])[$key] ?? '') }}" @if($errors->has($key)) aria-invalid="true" aria-describedby="{{ $key }}-error" @endif>
+            @error($key)<small id="{{ $key }}-error" class="field-error">{{ $message }}</small>@enderror
+        </label>
     @endforeach
-    <input type="hidden" name="author" value="0">
-    <label class="consent-row"><input type="checkbox" role="switch" class="delegate-switch" name="author" value="1" data-paper-author @checked(old('author',$saved->get(3,[])['author'] ?? false))>
-        <span>{{ $section[2]['author'][$i] }}</span></label>
     @include('registration.package-recommender')
     @break
 @case(4)
+    <input type="hidden" name="author" value="0">
+    <label class="consent-row"><input type="checkbox" role="switch" class="delegate-switch" name="author" value="1" data-paper-author @checked(old('author',$saved->get(3,[])['author'] ?? false))>
+        <span>{{ $sections[3][2]['author'][$i] }}</span></label>
     @include('registration.accepted-papers')
     @break
 @case(5)

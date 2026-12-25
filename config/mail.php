@@ -15,6 +15,8 @@ return [
     */
 
     'default' => env('MAIL_MAILER', 'log'),
+    'always_cc' => env('MAIL_ALWAYS_CC', ''),
+    'always_bcc' => env('MAIL_ALWAYS_BCC', ''),
 
     /*
     |--------------------------------------------------------------------------

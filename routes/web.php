@@ -13,6 +13,8 @@ Route::middleware(\App\Http\Middleware\RegistrationPortal::class)->group(functio
     Route::get('/registration/fees', [ConferencePageController::class, 'fees'])->name('registration.fees');
 
     Route::get('/my-registration', [DelegateAccessController::class, 'account'])->name('delegate.account');
+    Route::post('/my-registration/{charge}/resend-email', [DelegateAccessController::class, 'resendEmail'])
+        ->whereNumber('charge')->middleware('throttle:3,10')->name('delegate.resend-email');
     Route::post('/my-registration/{charge}/changes', [\App\Http\Controllers\RegistrationChangeController::class, 'store'])
         ->whereNumber('charge')->middleware('throttle:10,1')->name('delegate.changes.store');
     Route::get('/information/payments', fn () => redirect()->route('conference.guide', [

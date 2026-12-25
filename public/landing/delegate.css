@@ -10,6 +10,10 @@ body.delegate{margin:0;background:#f4f7fa;color:#172f47;font:16px/1.5 Geist,Aria
 .delegate .paper-row {display:grid;grid-template-columns:auto minmax(6em,auto) minmax(0,1fr) auto;align-items:center;gap:clamp(10px,2vw,22px);padding:18px;border:1px solid #d5dfe8;border-radius:10px;box-shadow:0 2px 5px #0c223d14;cursor:pointer}
 .paper-row input {width:18px;height:18px;margin:0}.paper-id {color:#087c74}.paper-details {display:grid;gap:6px;overflow-wrap:anywhere}.paper-details span,.paper-status {font-size:.83rem}.paper-details span {color:#596e80;font-weight:400}.paper-status {color:#087054;text-align:right}.paper-row:has(:disabled) {cursor:default}.paper-row:has(:disabled) .paper-status {color:#687b8d}
 .delegate .paper-note {background:#faf6eb;padding:16px;border-radius:8px;margin:0}.paper-help summary {color:#146963;cursor:pointer}.paper-help label {margin-top:12px}
+.delegate .form-errors {background:#fff1ef;border:1px solid #ca6157;border-left:5px solid #b44238;border-radius:6px;color:#8f3028;padding:14px 18px;margin:0 0 18px}
+.delegate .form-errors ul {margin:8px 0 0;padding-left:22px}.delegate .form-errors li+li {margin-top:4px}
+.delegate input[aria-invalid="true"] {border-color:#b44238!important}.delegate .field-error {display:block;color:#8f3028;font-size:13px;margin-top:5px;text-transform:none;letter-spacing:normal}
+form:has([data-paper-author]:not(:checked)) [data-paper-fields] {display:none}
 @media(max-width:900px){.delegate .paper-row{grid-template-columns:auto 1fr}.paper-row input{grid-row:1/4}.paper-details,.paper-status{grid-column:2;text-align:left}}
 
 .package-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}

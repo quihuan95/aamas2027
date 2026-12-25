@@ -56,8 +56,6 @@ class GroupRegistrationController extends Controller
         unset($member);
         $exchange = $pay ? RegistrationPricing::exchangeRate(RegistrationPricing::settings()) : null;
         $id = DB::transaction(function () use ($payer,$members,$pay,$data,$lang,$exchange) {
-            $profile = DB::table('delegate_profiles')->where('email',$payer)->lockForUpdate()->first();
-            if (!$profile) throw \Illuminate\Validation\ValidationException::withMessages(['members'=>__('Please complete your delegate profile first.')]);
             $group = DB::table('registration_groups')->where('payer',$payer)->latest('id')->lockForUpdate()->first();
             if ($group?->charge_id) return $group->charge_id;
             $newData = ['roster'=>Crypt::encryptString(json_encode($members,JSON_THROW_ON_ERROR)),'updated_at'=>now()];
@@ -106,6 +104,8 @@ class GroupRegistrationController extends Controller
                 dispatch(fn () => RegistrationNotices::bankOrder($id, $lang))->afterCommit();
             } elseif ($total == 0) {
                 dispatch(fn () => RegistrationNotices::paymentConfirmed($id, $lang))->afterCommit();
+            } else {
+                dispatch(fn () => RegistrationNotices::cardOrder($id, $lang))->afterCommit();
             }
             foreach ($members as $member) {
                 $url = route('delegate.show',compact('lang'));
