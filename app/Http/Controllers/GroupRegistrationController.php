@@ -89,7 +89,7 @@ class GroupRegistrationController extends Controller
                 $total += $quote['total'];
                 $rows[] = [$member['name'].' · '.$quote['rows'][0][0],1,$quote['total'],$quote['total']];
             }
-            $quote = $testQuote ?? ['rows'=>$rows,'total'=>$total];
+            $quote = $testQuote ?? RegistrationPricing::withOnepayFee(['rows'=>$rows,'total'=>$total], $data['payment_method']);
             $total = $quote['total'];
             $snapshot = ['billing'=>array_intersect_key($data,array_flip(['buyer','address','billing_email','po','tax_id','payment_method'])),
                 'quote'=>$quote,'exchange_rate'=>$exchange,'group_id'=>$groupId,

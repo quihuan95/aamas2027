@@ -43,6 +43,7 @@ form:has(input[name="package"][value="Main"]:checked) :is([data-field="day_1"],[
 .payment-option .payment-details{display:none;margin:8px 0 0 20px;padding:14px 16px;border:1px solid #cfe4e2;border-radius:8px;background:#f3faf9}
 .payment-option:has(input[name="payment_method"]:checked) .payment-details{display:block}
 .payment-details strong{display:block;color:#0c4f4a}.payment-details p{margin:6px 0 0}.payment-details img{display:block;max-width:100%;height:auto;margin-top:10px}
+.payment-option .onepay-details{border-color:#bfd7fc;background:#f4f8ff}.onepay-details strong{color:#174a9c}.onepay-details p{color:#315ea8}
 .passport-fields,.billing-fields {display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .delegate-logistics:not(:has([name=visa]:checked)) .passport-fields {display:none}
 @media(max-width:600px){.passport-fields,.billing-fields{grid-template-columns:1fr}}

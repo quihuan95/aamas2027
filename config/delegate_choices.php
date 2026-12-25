@@ -16,7 +16,7 @@ return [
  'W/T Only (2 days)'=>['Workshop / Tutorial Only · 2 days','Both W/T days','No Gala Dinner · Tea breaks and lunch on selected days'],
  'W/T Only'=>['Workshop / Tutorial Only','One or two W/T days','Tea breaks and lunch on selected W/T day(s)']],
  'payment_method'=>[
- 'International card'=>['International card','Visa / Mastercard / JCB / Amex · 3-D Secure'],
+ 'International card'=>['OnePay (Credit / Debit Card / Domestic ATM / QR Code)','Visa, Mastercard, JCB, American Express, domestic ATM cards or QR Code · processed in VND'],
  'International bank transfer'=>['International bank transfer','SWIFT transfer · Sender pays bank charges'],
  'Domestic bank transfer'=>['Domestic bank transfer','VietQR']],
 ];

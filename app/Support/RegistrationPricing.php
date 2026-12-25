@@ -173,10 +173,23 @@ class RegistrationPricing
             $add(__('Discount').' · '.$code,1,$amount === null ? null : -min(array_sum(array_column($rows,3)), $amount));
         }
         $amounts = array_column($rows,3);
-        return [
+        return self::withOnepayFee([
             'rows' => $rows,
             'total' => in_array(null, $amounts, true) ? null : array_sum($amounts),
             'regular_rate' => $settings['rates']['Regular'][$package][$index] ?? null,
-        ];
+        ], $steps[8]['payment_method'] ?? null);
+    }
+
+    public static function withOnepayFee(array $quote, ?string $paymentMethod): array
+    {
+        if ($paymentMethod !== 'International card' || !is_numeric($quote['total'] ?? null) || $quote['total'] <= 0) {
+            return $quote;
+        }
+
+        $fee = round($quote['total'] * 0.06, 2);
+        $quote['rows'][] = [__('OnePay platform fee (6%)'), 1, $fee, $fee];
+        $quote['total'] = round($quote['total'] + $fee, 2);
+
+        return $quote;
     }
 }

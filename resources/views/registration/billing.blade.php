@@ -1,9 +1,12 @@
 @php
     $vi = $lang === 'vi';
+    $billing = array_replace(['buyer'=>$profile->affiliation, 'billing_email'=>$profile->email], $saved->get(8,[]), session()->getOldInput());
+    $quoteSteps = $saved->all();
+    $quoteSteps[8] = $billing;
 @endphp
 @include('registration.invoice-sheet', [
-    'quote'=>\App\Support\RegistrationPricing::quote($saved->all(),session('delegate_email')), 'invoice'=>null,
-    'billing'=>array_replace(['buyer'=>$profile->affiliation, 'billing_email'=>$profile->email], $saved->get(8,[]), session()->getOldInput()),
+    'quote'=>\App\Support\RegistrationPricing::quote($quoteSteps,session('delegate_email')), 'invoice'=>null,
+    'billing'=>$billing,
     'package'=>$saved->get(5,[])['package'] ?? null,
     'services'=>$saved->get(6,[]),
     'extraPapers'=>$saved->get(4,[])['extra_paper'] ?? 0,

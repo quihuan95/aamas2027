@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\Payments;
 use App\Models\User;
+use App\Support\RegistrationPricing;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -13,6 +14,16 @@ use Tests\TestCase;
 class RegistrationPaymentSandboxTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_onepay_fee_is_six_percent_of_a_live_card_quote(): void
+    {
+        $base = ['rows' => [['Registration', 1, 100, 100]], 'total' => 100];
+        $card = RegistrationPricing::withOnepayFee($base, 'International card');
+
+        $this->assertSame(106.0, $card['total']);
+        $this->assertSame(['OnePay platform fee (6%)', 1, 6.0, 6.0], $card['rows'][1]);
+        $this->assertSame($base, RegistrationPricing::withOnepayFee($base, 'Domestic bank transfer'));
+    }
 
     public function test_card_charge_uses_the_fixed_sandbox_price_and_mtf_gateway(): void
     {
